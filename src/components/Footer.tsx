@@ -9,6 +9,7 @@ import type { Locale } from '@/i18n/routing'
 import type { SolutionPage } from '@/lib/queries'
 import type { Footer as FooterType, SiteSetting } from '@/payload-types'
 
+import { CatalogueForm } from './CatalogueForm'
 import { CMSLink } from './CMSLink'
 import { CookieSettingsButton } from './consent/CookieSettingsButton'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -28,11 +29,14 @@ type Props = {
   settings: SiteSetting
   /** site-settings.solutions, resolved by the layout. Empty = no "Solutions" column. */
   solutions: SolutionPage[]
+  /** Catalogue form (issue #69). Null while the language has no catalogue PDF. */
+  catalogue?: { consentText?: string | null } | null
 }
 
-export const Footer: React.FC<Props> = ({ footer, settings, solutions }) => {
+export const Footer: React.FC<Props> = ({ footer, settings, solutions, catalogue }) => {
   const locale = useLocale() as Locale
   const t = useTranslations('footer')
+  const tCatalogue = useTranslations('catalogue')
   const columns = footer.columns ?? []
   const legalLinks = footer.legalLinks ?? []
   const memberships = settings.memberships ?? []
@@ -40,6 +44,17 @@ export const Footer: React.FC<Props> = ({ footer, settings, solutions }) => {
 
   return (
     <footer className="bg-surface-dark text-text-invert-60">
+      {catalogue && (
+        <div className="border-b border-border-invert-12">
+          <div className="container-site grid gap-6 py-10 lg:grid-cols-[1fr_1.2fr] lg:items-start lg:gap-12">
+            <div>
+              <h2 className="text-lg font-semibold text-text-invert">{tCatalogue('heading')}</h2>
+              <p className="mt-2 text-sm text-text-invert-60">{tCatalogue('text')}</p>
+            </div>
+            <CatalogueForm consentText={catalogue.consentText} variant="compact" />
+          </div>
+        </div>
+      )}
       {/* One track for the brand column plus one per link column, the Solutions column included. */}
       <div
         className="container-site grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_repeat(var(--footer-columns),minmax(0,1fr))]"

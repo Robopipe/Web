@@ -127,5 +127,21 @@
     "marketingText": "Google Ads měří výsledky reklam a ukazuje vám naše reklamy na jiných webech.",
     "save": "Uložit volbu",
     "close": "Zavřít"
+  },
+  "forms": {
+    "privacyNotice": "Jak s údaji zacházíme, popisují <link>zásady ochrany osobních údajů</link>."
+  },
+  "catalogue": {
+    "heading": "Stáhnout katalog a ceník",
+    "text": "Pošleme vám PDF s oběma variantami kontroly a ceníkem.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "jan.novak@firma.cz",
+    "emailInvalid": "Zadejte platný e-mail",
+    "submit": "Poslat katalog",
+    "submitting": "Odesílám…",
+    "successTitle": "Katalog je na cestě",
+    "successText": "Odkaz na PDF jsme poslali na váš e-mail.",
+    "error": "Odeslání se nezdařilo. Zkuste to prosím znovu.",
+    "rateLimit": "Příliš mnoho pokusů. Zkuste to prosím později."
   }
 }

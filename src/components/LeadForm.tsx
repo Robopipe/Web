@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
+import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import React, { useActionState, useEffect, useRef } from 'react'
 
@@ -8,6 +9,7 @@ import { submitLead, type LeadFormState } from '@/actions/submitLead'
 import type { Locale } from '@/i18n/routing'
 import { sendAdsUserData, trackEvent } from '@/lib/analytics'
 import { appendPageSource } from '@/lib/leadSource'
+import { privacyPath } from '@/lib/paths'
 
 const initialState: LeadFormState = { status: 'idle' }
 
@@ -25,6 +27,7 @@ type Props = {
 export const LeadForm: React.FC<Props> = ({ microcopy }) => {
   const t = useTranslations('contact')
   const tIndustries = useTranslations('industries')
+  const tForms = useTranslations('forms')
   const locale = useLocale() as Locale
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -265,6 +268,18 @@ export const LeadForm: React.FC<Props> = ({ microcopy }) => {
         </button>
         {microcopy && <p className="text-[13px] text-text-55">{microcopy}</p>}
       </div>
+      <p className="text-[13px] text-text-55">
+        {tForms.rich('privacyNotice', {
+          link: (chunks) => (
+            <Link
+              href={privacyPath(locale)}
+              className="text-brand-fg underline hover:text-brand-fg-hover"
+            >
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
     </form>
   )
 }

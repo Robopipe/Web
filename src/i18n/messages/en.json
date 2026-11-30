@@ -127,5 +127,21 @@
     "marketingText": "Google Ads measures ad results and shows you our ads on other sites.",
     "save": "Save choice",
     "close": "Close"
+  },
+  "forms": {
+    "privacyNotice": "Our <link>privacy policy</link> explains how we handle your data."
+  },
+  "catalogue": {
+    "heading": "Download the catalogue and price list",
+    "text": "We will email you a PDF with both inspection variants and the price list.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@company.com",
+    "emailInvalid": "Please enter a valid email",
+    "submit": "Send the catalogue",
+    "submitting": "Sending…",
+    "successTitle": "The catalogue is on its way",
+    "successText": "We sent the link to the PDF to your email.",
+    "error": "Sending failed. Please try again.",
+    "rateLimit": "Too many attempts. Please try again later."
   }
 }

@@ -49,6 +49,11 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
               feature.icon && feature.icon in iconData ? (feature.icon as IconName) : null
             const framed = feature.imageStyle === 'framed'
             const hasImage = feature.image && typeof feature.image !== 'number'
+            const points = feature.points ?? []
+            const hasPoints = points.length > 0
+            const linkClasses = `underline underline-offset-2 wrap-anywhere ${
+              dark ? 'text-brand hover:text-text-invert' : 'text-brand-fg hover:text-brand-fg-hover'
+            }`
 
             return (
               <div
@@ -94,26 +99,49 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
                   >
                     {feature.title}
                   </FeatureHeading>
-                  {(feature.text || feature.link?.label) && (
+                  {(feature.text || (feature.link?.label && !hasPoints)) && (
                     <p
                       className={`mt-2 text-sm leading-relaxed ${
                         dark ? 'text-text-invert-60' : 'text-text-60'
                       }`}
                     >
                       {feature.text}
-                      {feature.link?.label && (
+                      {feature.link?.label && !hasPoints && (
                         <>
                           {feature.text ? ' ' : null}
-                          <CMSLink
-                            link={feature.link}
-                            className={`underline underline-offset-2 wrap-anywhere ${
-                              dark
-                                ? 'text-brand hover:text-text-invert'
-                                : 'text-brand-fg hover:text-brand-fg-hover'
-                            }`}
-                          />
+                          <CMSLink link={feature.link} className={linkClasses} />
                         </>
                       )}
+                    </p>
+                  )}
+                  {/* Card with facts (issue #69): the facts, then the link on its own line. */}
+                  {hasPoints && (
+                    <ul
+                      className={`mt-4 space-y-2 text-sm ${dark ? 'text-text-invert' : 'text-text-90'}`}
+                    >
+                      {points.map((point, pi) => (
+                        <li key={point.id ?? pi} className="flex items-start gap-2">
+                          <svg
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                            className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? 'text-brand' : 'text-brand-fg'}`}
+                          >
+                            <path
+                              d="M3 8.5l3.5 3.5L13 4.5"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                          <span>{point.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {hasPoints && feature.link?.label && (
+                    <p className="mt-4 text-sm font-medium">
+                      <CMSLink link={feature.link} className={linkClasses} />
                     </p>
                   )}
                 </div>

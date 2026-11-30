@@ -25,16 +25,29 @@ const Cell: React.FC<{ value: string | null | undefined }> = ({ value }) => {
 
 export const PlanComparisonComponent: React.FC<PlanComparisonBlock> = ({
   heading,
+  text,
   columns,
   groups,
+  isVariantComparison,
 }) => {
   const cols = columns ?? []
 
   return (
-    <section className="container-site py-16 lg:py-24">
-      {heading && <h2 className="mb-10 text-center">{heading}</h2>}
+    <section
+      className="container-site py-16 lg:py-24"
+      id={isVariantComparison ? 'variants' : undefined}
+    >
+      {heading && <h2 className={`text-center ${text ? 'mb-4' : 'mb-10'}`}>{heading}</h2>}
+      {text && (
+        <p className="mx-auto mb-10 max-w-2xl text-center text-base whitespace-pre-line text-text-60">
+          {text}
+        </p>
+      )}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+        {/* Two columns fit a phone screen. More columns scroll sideways. */}
+        <table
+          className={`w-full border-collapse text-sm ${cols.length > 2 ? 'min-w-[640px]' : ''}`}
+        >
           <thead>
             <tr className="border-b border-border-12">
               <th className="py-4 pr-4 text-left font-medium text-text-60" scope="col" />
