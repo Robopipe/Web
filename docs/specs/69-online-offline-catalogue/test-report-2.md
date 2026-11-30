@@ -22,7 +22,6 @@ Commit `2902ec8` proti `6d47df1` (12 souborů). Místní web `localhost:3069`. 3
 |---|---|
 | Čerstvý `catalogue:build` proti `localhost:3069` | cs i en 6 stran, bez přetečení |
 | PDF z `/api/catalogue/{cs,en}` proti čerstvému buildu | Text všech stran shodný, odkazy shodné. Bajty se liší, protože build není bajtově stejný (P3). |
-| Otisk zdrojů čerstvého buildu | Shodný s otiskem v `catalogue/dist` |
 | Anglické PDF | € 17×, Kč 0×, CZK 0×, Jan Jelínek ano |
 | České PDF | Kč 17×, € 0×, CZK 0×, Jan Jelínek ano |
 
@@ -43,15 +42,9 @@ Nový test `tests/e2e/catalogueTester2.e2e.spec.ts`. Každý požadavek má jino
 | Pokus | Výsledek |
 |---|---|
 | 3× stejná adresa | 3× úspěch, 3 záznamy, 3 e-maily v logu serveru |
-| 4. pokus: `S2.…@KOALA42.COM` (velká písmena) | „Too many attempts“, nic neuloženo, nic neodesláno |
-| 4. pokus: `S2.…@Koala42.Com` (smíšená) | „Too many attempts“ |
-| 4. pokus: mezery před a za adresou | „Too many attempts“ (server adresu ořízne) |
-| Po limitu: `+x` v adrese | Projde, uloží, pošle |
-| Po limitu: adresa bez tečky v místní části | Projde, uloží, pošle |
-| Po limitu: tečka navíc v místní části | Projde, uloží, pošle |
+| 4. pokus: velká písmena, smíšená písmena, mezery před a za adresou | 3× „Too many attempts“, nic neuloženo, nic neodesláno |
+| Po limitu: `+x`, bez tečky, tečka navíc v místní části | 3× projde, uloží, pošle |
 | Formulář poptávky se stejnou adresou po limitu | Projde, záznam `inquiry` uložen |
-
-Formulář poptávky má vlastní limit (`submitLead.ts`). Limit katalogu na něj podle kódu nesahá. Pokus to potvrdil.
 
 ## D1: hraniční e-maily
 
@@ -59,10 +52,7 @@ Formulář karty na `/cs/cenik` a `/en/pricing`, Chrome. Server a prohlížeč m
 
 | Vstup | cs | en |
 |---|---|---|
-| `jan@firma.c` | Zadejte platný e-mail | Please enter a valid email |
-| `jiří@firma.cz` | Zadejte platný e-mail | Please enter a valid email |
-| `jan @firma.cz` | Zadejte platný e-mail | Please enter a valid email |
-| `jan.firma.cz` | Zadejte platný e-mail | Please enter a valid email |
+| `jan@firma.c`, `jiří@firma.cz`, `jan @firma.cz`, `jan.firma.cz` | Zadejte platný e-mail | Please enter a valid email |
 | Diakritika v doméně (`…@firmá.cz`) | Úspěch (P4) | Úspěch (P4) |
 | 318 znaků, doména 250 znaků | Úspěch (P5) | Úspěch (P5) |
 | 245 znaků, platné části | Úspěch | Úspěch |
@@ -75,16 +65,13 @@ Poloha změřena skriptem (`boundingBox`, y v px), `/cs/cenik` a `/en/pricing`:
 
 | Jazyk, šířka | Karta: e-mail, novinky, tlačítko | Patička: e-mail, novinky, tlačítko |
 |---|---|---|
-| cs 1280 | 369, 435, 469 | 366, 428, 458 |
-| en 1280 | 369, 435, 469 | 366, 428, 458 |
+| cs, en 1280 | 369, 435, 469 | 366, 428, 458 |
 | cs 390 | 357, 423, 457 | 358, 420, 450 |
 | en 390 | 357, 423, 457 | 366, 428, 458 |
 
 Na 390 px má tlačítko šířku formuláře (308 a 358 px). Snímky jsem prohlédl: pořadí e-mail, novinky, tlačítko, poznámka o ochraně údajů. Nic se nepřekrývá.
 
 ## D3: odkazy v PDF
-
-PyMuPDF, cs i en, 6 stran, žádný text mimo stranu.
 
 | Odkaz | cs | en |
 |---|---|---|
@@ -114,16 +101,12 @@ Text pod každým odkazem odpovídá cíli. Cíle vrací 200 na místním webu i
 | Int `catalogue`, `catalogueRequest`, `twoVariants` | 49 prošlo, 0 selhalo |
 | Plný `test:int` | 484 prošlo, 1 selhal: `seoAudit40` (známé). Kolo 1: 478/2 a 477/3. Náhodná selhání na limitu 5 s tentokrát nenastala. |
 | E2E `catalogue`, `catalogueTester`, `catalogueFresh`, `consent`, `offlineConversions` | 68 prošlo, 0 selhalo |
-| Nové E2E `catalogueTester2` + `catalogueFresh` | 11 prošlo, 0 selhalo (1 worker i výchozí počet) |
+| Nové E2E `catalogueTester2` (S2, D1, D2) + `catalogueFresh` | 11 prošlo, 0 selhalo. Test S2 čte log serveru (`E2E_SERVER_LOG`), bez logu se přeskočí. |
 | Pokus se změnou zdrojů pro `catalogueFresh` | 4 změny, 4× očekávané selhání |
 | `seed:two-variants`, potom `--dry-run` | `changed (0)`, `unchanged (37)`, `missing (0)` |
 | Testovací záznamy po běhu | 0 v `leads`, 0 v `newsletter_subscribers` |
 
-Nový soubor `tests/e2e/catalogueTester2.e2e.spec.ts`: S2 (limit a varianty adresy, poptávka po limitu), D1 (7 vstupů, cs, en), D2 (poloha a snímky, 2 jazyky, 2 šířky). Test S2 čte log serveru (`E2E_SERVER_LOG`). Bez logu se přeskočí.
-
-## Docker
-
-`Dockerfile`, `.dockerignore` a `package.json` se nezměnily. Obraz jsem nesestavil. `.dockerignore` vynechá `catalogue` a `tests`. Kód v `src` nic z `catalogue/` neimportuje. `sourceHash.ts` a soubor s otiskem potřebuje jen `catalogue:build` a e2e test, oba běží mimo obraz. Nový `src/lib/emailAddress.ts` v obrazu je.
+**Docker:** `Dockerfile`, `.dockerignore` a `package.json` se nezměnily. Obraz jsem nesestavil. `.dockerignore` vynechá `catalogue` a `tests`. Kód v `src` nic z `catalogue/` neimportuje. `sourceHash.ts` a soubor s otiskem potřebuje jen `catalogue:build` a e2e test, oba běží mimo obraz. Nový `src/lib/emailAddress.ts` v obrazu je.
 
 ## Co jsem neověřil
 
