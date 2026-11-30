@@ -30,7 +30,7 @@ export const MobileNav: React.FC<Props> = ({ header }) => {
   const cta = header.cta?.link
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         aria-expanded={open}

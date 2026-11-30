@@ -184,6 +184,64 @@ for (const locale of ['cs', 'en'] as const) {
     }
   })
 
+  test(`header (${locale}): below 1280 px the mobile menu, from 1280 px one line next to the logo`, async ({
+    page,
+  }) => {
+    const header = page.locator('header')
+    const main = page.getByRole('navigation', { name: 'Main' })
+    const toggle = header.locator('button[aria-expanded]')
+
+    for (const width of [1024, 1279]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(p.home)
+      await expect(main, `${width}`).toBeHidden()
+      await expect(toggle, `${width}`).toBeVisible()
+      await toggle.click()
+      await expect(page.getByRole('navigation', { name: 'Mobile' }).getByRole('link')).toHaveText([
+        ...p.nav,
+        /.+/,
+        /.+/,
+      ])
+    }
+
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(p.home)
+      await expect(main, `${width}`).toBeVisible()
+      await expect(toggle, `${width}`).toBeHidden()
+      const layout = await header.evaluate((el) => {
+        // No named helper here: the tsx loader adds __name(), which the page does not have.
+        const range = document.createRange()
+        const logo = el.querySelector('a[aria-label]')!.getBoundingClientRect()
+        const links = [...el.querySelectorAll('a')]
+          .slice(1)
+          .filter((a) => a.getBoundingClientRect().width > 0)
+          .map((a) => {
+            range.selectNodeContents(a)
+            const tops = [...range.getClientRects()].map((r) => Math.round(r.top))
+            const box = a.getBoundingClientRect()
+            return {
+              text: a.textContent?.trim(),
+              left: box.left,
+              right: box.right,
+              lines: new Set(tops).size,
+            }
+          })
+        return { logoRight: logo.right, links }
+      })
+      // 7 menu items, the login link and the CTA
+      expect(layout.links, `${width}`).toHaveLength(9)
+      expect(layout.links[0].left, `${width}`).toBeGreaterThanOrEqual(layout.logoRight)
+      for (const [i, link] of layout.links.entries()) {
+        expect(link.lines, `${width} ${link.text}`).toBe(1)
+        if (i > 0)
+          expect(link.left, `${width} ${link.text}`).toBeGreaterThanOrEqual(
+            layout.links[i - 1].right,
+          )
+      }
+    }
+  })
+
   test(`criterion 5 (${locale}): the stable link opens the PDF of the language`, async () => {
     const response = await session.get(`/api/catalogue/${locale}`, { maxRedirects: 0 })
     expect(response.status()).toBe(302)

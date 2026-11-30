@@ -1,6 +1,6 @@
 # #69 Dvě varianty kontroly a katalog: implementace
 
-Stav k 30. 11. 2026. Kroky 1 až 11 plánu jsou hotové. Změna zadání od Filipa z 30. 11. 12:06 je hotová (oddíl níže). Krok 12 (seed a PDF do produkce) zůstává na schválení Filipa a Lukáše.
+Stav k 30. 11. 2026. Kroky 1 až 11 plánu jsou hotové. Změna zadání od Filipa z 30. 11. 12:06 je hotová (oddíl níže). Oprava hlavičky se 7 položkami je hotová. Krok 12 (seed a PDF do produkce) zůstává na schválení Filipa a Lukáše.
 
 ## Co je hotové
 
@@ -59,6 +59,34 @@ Snímky proti `next start` se 7 položkami. Pro srovnání jsou uloženy snímky
 | 390 (mobilní menu) | Všech 7 položek pod sebou, bez chyby. `mobile-menu-cs-390.png` | Všech 7 položek pod sebou, bez chyby. `mobile-menu-en-390.png` |
 
 Desktopové menu se ukáže od 1024 px (`lg`). Produkce s 5 položkami se vejde na obou šířkách. Řešení (kratší popisky, menší mezery, přechod na mobilní menu do 1280 px) je rozhodnutí pro Filipa.
+
+### Oprava hlavičky (30. 11. odpoledne)
+
+Filip rozhodl: desktopové menu od 1280 px, pod 1280 px mobilní menu. Popisky, data menu a seed jsou beze změny.
+
+| Změna | Soubor |
+|---|---|
+| Desktopové menu, odkaz Přihlášení a tlačítko se ukážou od `xl` (1280 px). Tlačítko menu a panel mobilního menu mají `xl:hidden`. | `src/components/Header.tsx`, `src/components/MobileNav.tsx` |
+| Položky menu a Přihlášení mají `whitespace-nowrap`. Odsazení položky `px-3` je nyní `px-2`, mezera v menu `gap-1` je `gap-0.5`, mezery v hlavičce `gap-4` jsou `gap-3`. | `src/components/Header.tsx` |
+| Nový e2e test: pod 1280 px je vidět tlačítko mobilního menu se 7 položkami. Od 1280 px je 9 odkazů na jednom řádku, bez překryvu s logem a mezi sebou. | `tests/e2e/catalogue.e2e.spec.ts` |
+
+Obsah hlavičky má od 1152 px stále šířku 1088 px (`container-site`). Vzhled na 1280 px, 1440 px a 1920 px je proto stejný. Anglický řádek potřeboval 1149 px. Po změně zbývá na 1280 px mezi logem a první položkou 31 px (en) a 92 px (cs).
+
+Snímky proti `next start`, změřeno skriptem (rámečky odkazů, počet řádků textu):
+
+| Šířka | cs | en |
+|---|---|---|
+| 1024 | Mobilní menu. `header-cs-1024.png`, otevřené menu `mobile-menu-cs-1024.png` (9 odkazů, každý na 1 řádku) | Totéž. `header-en-1024.png`, `mobile-menu-en-1024.png` |
+| 1279 | Mobilní menu. `header-cs-1279.png` | Mobilní menu. `header-en-1279.png` |
+| 1280 | Jeden řádek, logo a první položka 92 px. `header-cs-1280.png` | Jeden řádek, logo a první položka 31 px. `header-en-1280.png` |
+| 1440 | Stejné jako 1280. `header-cs-1440.png` | Stejné jako 1280. `header-en-1440.png` |
+| 390 | Otevřené menu, 9 odkazů, bez vodorovného posunu. `mobile-menu-cs-390.png` | Totéž. `mobile-menu-en-390.png` |
+
+Tlačítko „Domluvit demo“ v liště je vidět na všech šířkách, také na telefonu. Třída `.inline-flex` stojí v CSS za `.hidden`, proto `hidden` nic neskryje. Tak to bylo už před změnou (`hidden lg:inline-flex`) a produkce to tak má. Neměnil jsem to.
+
+E2E na tomto stroji potřebují `PLAYWRIGHT_CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`. Chromium od Playwright není stažený.
+
+Výsledky: `npm run lint` 0 chyb (2 stará varování). `twoVariants.int` 15 prošlo. E2E `catalogue`, `consent`, `offlineConversions` proti `next start`: 60 prošlo, 0 selhalo.
 
 ## Odchylky od architektury
 
