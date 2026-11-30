@@ -104,9 +104,27 @@ Anglické položky menu jsou nyní „Small batches“ a „Conveyor lines“. T
 
 Místní databáze měla starší verzi textů z předchozího seedu. Seed proto hlásil `missing (6)` a nic nezapsal. Jednorázový skript (není v repu) vrátil 6 nahrazených textů na produkční znění. Odstranil staré připojené odstavce (Detekce vad, Ochrana osobních údajů) a přepsal 2 anglické popisky menu. Seed nepřepíše vyplněný popisek. Potom `seed:two-variants` prošel a `--dry-run` hlásí `changed (0)`, `missing (0)`. Produkce seed #69 ještě nemá, tam tento krok není potřeba.
 
-Katalog PDF: `catalogue:build` selže pro cs i en. Strana 4 (Parametry) přeteče o 8 px. Vysvětlení u řádku „Internet“ má nyní dva řádky místo jednoho. Na náhledu se nic neořízne, ale kontrola sestavení PDF nevytvoří. Texty jsem neměnil. Náhledy bez kontroly: `texty-diag-robopipe-catalogue-*` ve výstupní složce. Rozhodnutí (kratší text nebo menší mezery) je na Filipovi.
+Katalog PDF (opraveno, viz další oddíl): `catalogue:build` selže pro cs i en. Strana 4 (Parametry) přeteče o 8 px. Vysvětlení u řádku „Internet“ má nyní dva řádky místo jednoho. Na náhledu se nic neořízne, ale kontrola sestavení PDF nevytvoří. Texty jsem neměnil. Náhledy bez kontroly: `texty-diag-robopipe-catalogue-*` ve výstupní složce. Rozhodnutí (kratší text nebo menší mezery) je na Filipovi.
 
 Výsledky: `npm run lint` 0 chyb (2 stará varování). Int `twoVariants` 15, `catalogue` 7, `catalogueRequest` 21: 43 prošlo. E2E `catalogue`, `consent`, `offlineConversions` proti `next start`: 60 prošlo, 0 selhalo. Hlavička en na 1280 px: jeden řádek, mezi logem a první položkou 101 px. Snímky `texty-*-1280.png`.
+
+### Ceny v eurech, kontakt a oprava strany 4 (30. 11. odpoledne)
+
+Rozhodli Filip a Arthur.
+
+| Změna | Soubory |
+|---|---|
+| Vysvětlení u řádku „Internet“ má znovu krátký text. Strana 4 se vejde. Mezery a kontrola přetečení jsou beze změny. | `catalogue/content/{cs,en}.json` |
+| Anglické texty mají cenu za fotku v eurech: €0.006 za fotku, v tarifu Pro vyhodnocení za €200 měsíčně. České texty zůstávají v Kč. | `seed-assets/copy/two-variants/en.json` (`photoPrices`, `replacements[2]`, `faqUpdates[6]`), `catalogue/content/en.json` |
+| Anglický katalog: příklady €450 a €690, nová poznámka pod ceníkem. `pricesAtWriting.locale` je nyní `en`, ceny se tedy porovnají s anglickým Ceníkem. Kód to už uměl. | `catalogue/content/en.json` |
+| Katalog, strana 6: kontaktní osoba Jan Jelínek. E-mail a telefon jdou z nastavení webu jako dříve. | `catalogue/content/{cs,en}.json` |
+| Testy: ceny podle jazyka, nový test „cs v Kč, en v €“. | `tests/int/catalogue.int.spec.ts`, `tests/int/twoVariants.int.spec.ts`, `tests/e2e/catalogue.e2e.spec.ts` |
+
+Anglická cena za fotku je v administraci v bloku Pricing table na stránce `pricing` (en), pole `photoPrice` u tarifů Standard a Pro. Seed ji zapíše z `photoPrices`. `catalogue:build` ji porovná s `pricesAtWriting`.
+
+Místní databáze měla anglický text Kusové výroby s cenou v CZK. Seed nahrazuje jen produkční znění, proto hlásil `missing (1)`. Jednorázový SQL příkaz (není v repu) vrátil tento text na produkční znění. Potom seed prošel a `--dry-run` hlásí `changed (0)`, `missing (0)`.
+
+Výsledky: `npm run lint` 0 chyb (2 stará varování). Int `twoVariants` 16, `catalogue` 7, `catalogueRequest` 21: 44 prošlo. E2E `catalogue`, `consent`, `offlineConversions` proti `next start`: 60 prošlo. `catalogue:build` s kontrolou: cs i en 6 stran. Žádná anglická stránka v sitemap místního webu neukazuje CZK. Snímky `eur-*.png`, PDF a náhledy `robopipe-catalogue-*` ve výstupní složce.
 
 ## Odchylky od architektury
 
@@ -118,8 +136,8 @@ Výsledky: `npm run lint` 0 chyb (2 stará varování). Int `twoVariants` 15, `c
 | „Stačí ukázat několik kusů“ | `replacements` na úvodní stránce | Odpověď je v Častých otázkách („Můžeme nové produkty přidávat sami?“), proto `faqUpdates`. Stejné tvrzení v kartě „Nastavíte si sami“ mění `replacements`. | Odpověď na úvodní stránce v produkci není. |
 | Časté otázky Kusové výroby | Jen dvě otázky o internetu | Upraveny i dvě otázky s „online model“ a CAD. Tři nové otázky (kam jdou snímky, cena vyhodnocení, přechod) seed vytvoří a přidá na Ceník a Kusovou výrobu. | Kritéria 3, 4, 10 |
 | Kusová výroba | Cena | Věta s cenou je v textu stránky | Zadání chce cenu na stránce. Při změně ceny je to druhé místo k úpravě. |
-| Ceny v angličtině | – | Cena za fotku je v Kč (CZK 0.15), tarify na webu v €. Příklady v en katalogu jsou v Kč, `pricesAtWriting.locale = cs`. | Fakta mají jen Kč. Cenu v € nevymýšlím. |
-| Katalog, strana 6 | Kontakt | Bez jména osoby, jen e-mail a telefon z nastavení webu | V produkci je kontakt Jan Jelínek. E-mail Lukáše Řezníka neznám. |
+| Ceny v angličtině | – | Cena za fotku je v € (€0.006), stejně jako tarify na webu. Příklady v en katalogu jsou v €, `pricesAtWriting.locale = en`. | Rozhodnutí Filipa a Arthura z 30. 11. |
+| Katalog, strana 6 | Kontakt | Jan Jelínek, e-mail a telefon z nastavení webu | Rozhodnutí Filipa a Arthura z 30. 11. |
 | Katalog, logo | `public/logo.svg` | `public/logo-white.svg` na tmavé obálce | Čitelnost |
 | `catalogue:upload` | Jen `--remote` | Také místní databáze (Local API) a `--dry-run` | Ověření na místní verzi |
 | `catalogue:build` | – | Volba `--preview` uloží PNG každé strany | Na stroji není `pdftoppm` |

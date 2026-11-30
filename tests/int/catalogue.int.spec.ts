@@ -36,19 +36,28 @@ const facts = (locale: 'cs' | 'en') => {
   ])!
 }
 
-const tiers = [
-  { name: 'Standard', price: '9 900 Kč', photoPrice: copy.cs.photoPrices.Standard, cta: { label: 'x' } },
-  { name: 'Pro', price: '14 900 Kč', photoPrice: copy.cs.photoPrices.Pro, cta: { label: 'x' } },
-]
+/** The tiers of the pricing page per locale: Czech prices in Kč, English prices in €. */
+const tiersOf = {
+  cs: [
+    { name: 'Standard', price: '9 900 Kč', photoPrice: copy.cs.photoPrices.Standard, cta: { label: 'x' } },
+    { name: 'Pro', price: '14 900 Kč', photoPrice: copy.cs.photoPrices.Pro, cta: { label: 'x' } },
+  ],
+  en: [
+    { name: 'Standard', price: '€390', photoPrice: copy.en.photoPrices.Standard, cta: { label: 'x' } },
+    { name: 'Pro', price: '€590', photoPrice: copy.en.photoPrices.Pro, cta: { label: 'x' } },
+  ],
+}
+const tiers = tiersOf.cs
 
 describe('catalogue', () => {
   it('criterion 9: the examples were written with the prices of the product brief', () => {
     for (const locale of ['cs', 'en'] as const) {
-      expect(priceDifferences(content(locale).pricesAtWriting.tiers, tiers)).toEqual([])
+      expect(content(locale).pricesAtWriting.locale).toBe(locale)
+      expect(priceDifferences(content(locale).pricesAtWriting.tiers, tiersOf[locale])).toEqual([])
     }
   })
 
-  it('criterion 9: the example totals follow from the brief (9 900, 14 900, 0,15, 5 000 Kč)', () => {
+  it('criterion 9: the example totals follow from the brief (cs in Kč, en in €)', () => {
     const standard = 9900 + 10_000 * 0.15
     const pro = 14_900 + Math.max(0, 50_000 * 0.15 - 5000)
     expect(standard).toBe(11_400)
@@ -57,8 +66,11 @@ describe('catalogue', () => {
     expect(cs1.total).toContain('11 400 Kč')
     expect(cs2.total).toContain('17 400 Kč')
     const [en1, en2] = content('en').examples
-    expect(en1.total).toContain('CZK 11,400')
-    expect(en2.total).toContain('CZK 17,400')
+    expect(390 + 10_000 * 0.006).toBeCloseTo(450)
+    expect(590 + Math.max(0, 50_000 * 0.006 - 200)).toBeCloseTo(690)
+    expect(en1.total).toContain('€450')
+    expect(en2.total).toContain('€690')
+    expect(JSON.stringify(content('en'))).not.toMatch(/CZK|Kč/)
   })
 
   it('reports a changed admin price, so nobody ships old examples', () => {
@@ -84,7 +96,7 @@ describe('catalogue', () => {
       locale,
       content: content(locale),
       facts: facts(locale),
-      tiers,
+      tiers: tiersOf[locale],
       references: [{ customer: 'A <b>', title: 'T', excerpt: null }],
       contact: { email: 'info@example.com', phone: null },
       tokens: { brand: '#cef94c' },
@@ -95,7 +107,8 @@ describe('catalogue', () => {
     expect(html).toContain('--color-brand: #cef94c;')
     expect(html).toContain('A &lt;b&gt;')
     for (const row of facts(locale).rows) expect(html).toContain(row.values[0])
-    expect(html).toContain(tiers[1].photoPrice)
+    expect(html).toContain(tiersOf[locale][1].photoPrice)
+    expect(html).toContain('Jan Jelínek')
     expect(html).not.toMatch(/online model|offline model|až 5 sekund|up to 5 seconds|10 sekund|10 seconds/i)
   })
 

@@ -52,7 +52,7 @@ const PAGES = {
       'Blog',
       'Contact',
     ],
-    photoPrice: ['CZK 0.15 per photo from the first one', 'evaluation worth CZK 5,000 per month'],
+    photoPrice: ['€0.006 per photo from the first one', 'evaluation worth €200 per month'],
   },
 } as const
 

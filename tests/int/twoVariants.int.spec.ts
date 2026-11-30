@@ -139,6 +139,16 @@ describe('seed:two-variants', () => {
     }
   })
 
+  it('photo price: cs texts in Kč, en texts in € like the en plan prices', () => {
+    const texts = (c: TwoVariantsCopy) =>
+      JSON.stringify([c.photoPrices, c.replacements.map((r) => r.new), c.faqUpdates])
+    expect(texts(copy.cs)).toContain('0,15 Kč')
+    expect(texts(copy.cs)).not.toContain('€')
+    expect(texts(copy.en)).toContain('€0.006')
+    expect(texts(copy.en)).toContain('€200')
+    expect(texts(copy.en)).not.toMatch(/CZK|Kč/)
+  })
+
   it('criteria 3 and 4: the new texts use the variant names and "within 5 seconds"', () => {
     for (const c of [copy.cs, copy.en]) {
       const { replacements, faqUpdates, ...rest } = c

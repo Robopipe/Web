@@ -83,7 +83,7 @@
       "With One-Photo Inspection, you check a new part from one photo. For Line-Speed Inspection, you capture a set of parts, label them and train the model.",
       "With One-Photo Inspection, Google Cloud processes the images. With Line-Speed Inspection, the model runs on the unit at the line.",
       "Within 5 seconds is enough where an operator places parts by hand. On a belt, Line-Speed Inspection checks every part within 50 ms.",
-      "One-Photo Inspection needs internet at the station. Line-Speed Inspection also runs in halls with no network.",
+      "One-Photo Inspection needs an internet connection. Line-Speed Inspection also works offline.",
       "With One-Photo Inspection, every image goes to Google Cloud. With Line-Speed Inspection, images never leave the plant without your consent.",
       "Both variants run on the same IP67 camera with the same monthly plan."
     ]
@@ -95,38 +95,38 @@
     "priceLabel": "Monthly price per camera",
     "photoLabel": "One-Photo Inspection",
     "examplesHeading": "Calculation examples",
-    "footnote": "Prices exclude VAT. Examples are shown in CZK, matching the per-photo fee. See current pricing at robopipe.io/en/pricing."
+    "footnote": "Prices exclude VAT. See current pricing at robopipe.io/en/pricing."
   },
   "examples": [
     {
       "title": "Standard, 1 camera, 10,000 photos per month",
       "lines": [
-        "Standard plan: CZK 9,900",
-        "10,000 photos × CZK 0.15: CZK 1,500"
+        "Standard plan: €390",
+        "10,000 photos × €0.006: €60"
       ],
-      "total": "Total CZK 11,400 per month"
+      "total": "Total €450 per month"
     },
     {
       "title": "Pro, 1 camera, 50,000 photos per month",
       "lines": [
-        "Pro plan: CZK 14,900",
-        "50,000 photos × CZK 0.15: CZK 7,500",
-        "Included in the plan: evaluation worth CZK 5,000",
-        "Extra: CZK 7,500 − CZK 5,000 = CZK 2,500"
+        "Pro plan: €590",
+        "50,000 photos × €0.006: €300",
+        "Included in the plan: evaluation worth €200",
+        "Extra: €300 − €200 = €100"
       ],
-      "total": "Total CZK 17,400 per month"
+      "total": "Total €690 per month"
     }
   ],
   "pricesAtWriting": {
-    "locale": "cs",
+    "locale": "en",
     "tiers": {
       "Standard": {
-        "price": "9 900 Kč",
-        "photoPrice": "Kontrola z jedné fotky: 0,15 Kč za každou fotku od první"
+        "price": "€390",
+        "photoPrice": "One-Photo Inspection: €0.006 per photo from the first one"
       },
       "Pro": {
-        "price": "14 900 Kč",
-        "photoPrice": "Kontrola z jedné fotky: vyhodnocení za 5 000 Kč měsíčně v ceně (asi 33 000 fotek). Další fotka 0,15 Kč"
+        "price": "€590",
+        "photoPrice": "One-Photo Inspection: evaluation worth €200 per month included (about 33,000 photos). Each additional photo €0.006"
       }
     }
   },
@@ -135,7 +135,7 @@
     "referencesHeading": "Where Robopipe inspects",
     "contactHeading": "Contact",
     "lead": "We will gladly help you choose a variant and run a demo on your own products.",
-    "person": "",
+    "person": "Jan Jelínek",
     "cta": "Book a demo: robopipe.io/en/contact"
   }
 }

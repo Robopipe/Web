@@ -18,8 +18,8 @@
     ]
   },
   "photoPrices": {
-    "Standard": "One-Photo Inspection: CZK 0.15 per photo from the first one",
-    "Pro": "One-Photo Inspection: evaluation worth CZK 5,000 per month included (about 33,000 photos). Each additional photo CZK 0.15"
+    "Standard": "One-Photo Inspection: €0.006 per photo from the first one",
+    "Pro": "One-Photo Inspection: evaluation worth €200 per month included (about 33,000 photos). Each additional photo €0.006"
   },
   "twoPaths": {
     "heading": "Two ways to inspect quality",
@@ -60,7 +60,7 @@
     {
       "slug": "camera-quality-control-small-batch-production",
       "old": "The operator places the part under the camera, and the camera detects the new part and starts the check itself. The operator does not press anything, and the workstation does not need a sensor. For small-batch production, Robopipe uses an online model that is smarter than the model on a control unit and requires an internet connection. Checking one part takes up to 5 seconds. At a manual workstation where the operator places the part, this does not matter. The operator sees the result on a tablet or shop-floor screen. The ",
-      "new": "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses One-Photo Inspection. Google Cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each photo costs CZK 0.15 from the first one. The Pro plan includes evaluation worth CZK 5,000 per month, and each additional photo costs CZK 0.15. The operator sees the result on a tablet or shop-floor screen. The "
+      "new": "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses One-Photo Inspection. Google Cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each photo costs €0.006 from the first one. The Pro plan includes evaluation worth €200 per month, and each additional photo costs €0.006. The operator sees the result on a tablet or shop-floor screen. The "
     },
     {
       "slug": "camera-quality-control-small-batch-production",
@@ -130,7 +130,7 @@
     {
       "key": "evaluation-price",
       "question": "How much does photo evaluation cost?",
-      "answer": "With One-Photo Inspection, each photo on the Standard plan costs CZK 0.15 from the first one. The Pro plan includes evaluation worth CZK 5,000 per month, or about 33,000 photos. Each additional photo costs CZK 0.15. Line-Speed Inspection has no fee per photo."
+      "answer": "With One-Photo Inspection, each photo on the Standard plan costs €0.006 from the first one. The Pro plan includes evaluation worth €200 per month, or about 33,000 photos. Each additional photo costs €0.006. Line-Speed Inspection has no fee per photo."
     },
     {
       "key": "switch-variant",

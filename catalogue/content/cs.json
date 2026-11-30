@@ -83,7 +83,7 @@
       "U kontroly z jedné fotky spustíte nový díl hned z jednoho snímku. Pro kontrolu v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model.",
       "U kontroly z jedné fotky snímky zpracuje cloud Google. U kontroly v taktu linky běží model přímo v jednotce u linky.",
       "Do 5 sekund stačí tam, kde obsluha pokládá kusy ručně. Na pásu kontrola v taktu linky zkontroluje každý kus do 50 ms.",
-      "Pracoviště s kontrolou z jedné fotky musí být připojené k internetu. Kontrola v taktu linky běží i v hale bez sítě.",
+      "Kontrola z jedné fotky potřebuje připojení k internetu. Kontrola v taktu linky funguje i offline.",
       "U kontroly z jedné fotky odchází každý snímek do cloudu Google. U kontroly v taktu linky snímky bez vašeho souhlasu neopouštějí závod.",
       "Obě varianty běží na stejné kameře IP67 se stejným měsíčním tarifem."
     ]
@@ -135,7 +135,7 @@
     "referencesHeading": "Kde Robopipe kontroluje",
     "contactHeading": "Kontakt",
     "lead": "Rádi vám pomůžeme vybrat variantu a domluvíme ukázku na vašich výrobcích.",
-    "person": "",
+    "person": "Jan Jelínek",
     "cta": "Domluvte si ukázku: robopipe.io/cs/kontakt"
   }
 }
