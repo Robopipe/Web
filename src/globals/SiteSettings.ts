@@ -75,6 +75,50 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
+      name: 'catalogue',
+      type: 'group',
+      admin: {
+        description:
+          'Catalogue and price list form (issue #69). Without a PDF for a language, the form is hidden in that language.',
+      },
+      fields: [
+        {
+          name: 'file',
+          type: 'upload',
+          relationTo: 'media',
+          localized: true,
+          admin: {
+            description:
+              'Catalogue PDF for this language. Links in emails go to /api/catalogue/{locale}, so a new file replaces the old one everywhere.',
+          },
+        },
+        {
+          name: 'emailSubject',
+          type: 'text',
+          localized: true,
+          admin: { description: 'Subject of the email with the catalogue link.' },
+        },
+        {
+          name: 'emailBody',
+          type: 'textarea',
+          localized: true,
+          admin: {
+            description:
+              'Text of the email. {link} marks the catalogue link. Without {link}, the link goes at the end.',
+          },
+        },
+        {
+          name: 'newsletterConsentText',
+          type: 'textarea',
+          localized: true,
+          admin: {
+            description:
+              'Label of the newsletter checkbox. The lead stores this exact text with the consent.',
+          },
+        },
+      ],
+    },
+    {
       name: 'socials',
       type: 'array',
       fields: [

@@ -14,6 +14,21 @@ export const PlanComparison: Block = {
       localized: true,
     },
     {
+      name: 'text',
+      type: 'textarea',
+      localized: true,
+      admin: { description: 'Short text under the heading. Line breaks stay.' },
+    },
+    {
+      name: 'isVariantComparison',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Comparison of the two inspection variants (issue #69). /llms.txt and the catalogue PDF read the first such block on the pricing page.',
+      },
+    },
+    {
       name: 'columns',
       type: 'array',
       required: true,

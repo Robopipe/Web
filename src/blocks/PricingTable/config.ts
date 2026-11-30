@@ -75,6 +75,15 @@ export const PricingTable: Block = {
           },
         },
         {
+          name: 'photoPrice',
+          type: 'text',
+          localized: true,
+          admin: {
+            description:
+              'Price of One-Photo Inspection in this tier, e.g. "0,15 Kč per photo". Shown under the billing note (issue #69).',
+          },
+        },
+        {
           name: 'featuresLeadIn',
           type: 'text',
           localized: true,

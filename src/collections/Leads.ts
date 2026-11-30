@@ -5,11 +5,21 @@ import { closedAtOnChange, isGoogleAdsLead, type LeadForAds } from '@/lib/google
 import { isBusinessEmail, isTestLead } from '@/lib/leadEmail'
 import { REFERRER_MAX_LENGTH, UTM_MAX_LENGTH } from '@/lib/leadSource'
 
+/** Name and message are required for an inquiry. A catalogue request has only the email. */
+const requiredForInquiry = (
+  value: string | null | undefined,
+  { siblingData }: { siblingData: Partial<{ kind?: string | null }> },
+): string | true => {
+  if (siblingData?.kind === 'catalogue') return true
+  return typeof value === 'string' && value.trim() ? true : 'This field is required.'
+}
+
 export const Leads: CollectionConfig = {
   slug: 'leads',
   admin: {
     useAsTitle: 'email',
     defaultColumns: [
+      'kind',
       'name',
       'email',
       'company',
@@ -20,7 +30,7 @@ export const Leads: CollectionConfig = {
       'createdAt',
     ],
     group: 'Sales',
-    description: 'Inquiries submitted through the contact form.',
+    description: 'Inquiries from the contact form and catalogue requests (issue #69).',
   },
   access: {
     // Created exclusively via the server action (Local API with overrideAccess),
@@ -32,9 +42,23 @@ export const Leads: CollectionConfig = {
   },
   fields: [
     {
+      name: 'kind',
+      label: 'Type',
+      type: 'select',
+      defaultValue: 'inquiry',
+      options: [
+        { label: 'Inquiry', value: 'inquiry' },
+        { label: 'Catalogue', value: 'catalogue' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'Inquiry from the contact form, or a catalogue request (issue #69).',
+      },
+    },
+    {
       name: 'name',
       type: 'text',
-      required: true,
+      validate: requiredForInquiry,
     },
     {
       name: 'email',
@@ -52,7 +76,7 @@ export const Leads: CollectionConfig = {
     {
       name: 'message',
       type: 'textarea',
-      required: true,
+      validate: requiredForInquiry,
     },
     {
       name: 'industry',
@@ -177,6 +201,39 @@ export const Leads: CollectionConfig = {
           admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
         },
       ],
+    },
+    {
+      name: 'newsletterConsent',
+      type: 'group',
+      admin: {
+        position: 'sidebar',
+        description: 'Newsletter consent from the catalogue form. Set by the form, read-only.',
+      },
+      access: { create: () => false, update: () => false },
+      fields: [
+        { name: 'given', type: 'checkbox', defaultValue: false, admin: { readOnly: true } },
+        {
+          name: 'givenAt',
+          type: 'date',
+          admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+        },
+        {
+          name: 'text',
+          type: 'textarea',
+          admin: { readOnly: true, description: 'Exact wording the visitor saw.' },
+        },
+      ],
+    },
+    {
+      name: 'catalogueSentAt',
+      type: 'date',
+      access: { create: () => false, update: () => false },
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'Empty = the catalogue email was not sent.',
+      },
     },
     {
       name: 'businessEmail',

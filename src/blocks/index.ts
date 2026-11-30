@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 import { BlogTeaser } from './BlogTeaser/config'
 import { CaseStudyGrid } from './CaseStudyGrid/config'
+import { CatalogueForm } from './CatalogueForm/config'
 import { ContactForm } from './ContactForm/config'
 import { Content } from './Content/config'
 import { CTABanner } from './CTABanner/config'
@@ -41,4 +42,5 @@ export const pageBlocks: Block[] = [
   BlogTeaser,
   CTABanner,
   ContactForm,
+  CatalogueForm,
 ]

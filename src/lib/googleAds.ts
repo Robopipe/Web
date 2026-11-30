@@ -14,7 +14,7 @@ export const EXPORT_WINDOW_DAYS = 90
 
 export type LeadAttribution = NonNullable<Lead['attribution']>
 
-export type LeadForAds = Pick<Lead, 'email' | 'name' | 'attribution'>
+export type LeadForAds = Pick<Lead, 'email' | 'name' | 'attribution'> & Partial<Pick<Lead, 'kind'>>
 
 export type ExportLead = Pick<Lead, 'id' | 'email' | 'createdAt' | 'attribution'> &
   Partial<Pick<Lead, 'closedCustomer' | 'closedAt' | 'closedValue'>>
@@ -82,11 +82,16 @@ export const attributionFromCookies = (
   return attribution
 }
 
-/** The only rule: marketing consent, company email, not a test lead. A click ID is not required (scenario 4). */
+/**
+ * The only rule: an inquiry with marketing consent, company email, not a test lead. A click ID
+ * is not required (scenario 4). A catalogue request is not a conversion (issue #69). A lead
+ * without `kind` (stored before #69) is an inquiry.
+ */
 export const isGoogleAdsLead = (lead: LeadForAds): boolean =>
+  lead.kind !== 'catalogue' &&
   lead.attribution?.consentMarketing === true &&
   isBusinessEmail(lead.email) &&
-  !isTestLead({ email: lead.email, name: lead.name })
+  !isTestLead({ email: lead.email, name: lead.name ?? '' })
 
 /** Fixed order. The names are the headers that the Data Manager maps to its fields. */
 export const EXPORT_COLUMNS = [

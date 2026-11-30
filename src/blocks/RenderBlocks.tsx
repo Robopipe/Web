@@ -4,6 +4,7 @@ import type { Page } from '@/payload-types'
 
 import { BlogTeaserComponent } from './BlogTeaser/Component'
 import { CaseStudyGridComponent } from './CaseStudyGrid/Component'
+import { CatalogueFormComponent } from './CatalogueForm/Component'
 import { ContactFormComponent } from './ContactForm/Component'
 import { ContentComponent } from './Content/Component'
 import { CTABannerComponent } from './CTABanner/Component'
@@ -45,6 +46,7 @@ const components: Record<LayoutBlock['blockType'], React.FC<any>> = {
   blogTeaser: BlogTeaserComponent,
   ctaBanner: CTABannerComponent,
   contactForm: ContactFormComponent,
+  catalogueForm: CatalogueFormComponent,
 }
 
 export const RenderBlocks: React.FC<{ blocks: Page['layout'] | null | undefined }> = ({

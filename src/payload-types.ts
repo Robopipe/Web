@@ -188,6 +188,7 @@ export interface Page {
     | BlogTeaserBlock
     | CTABannerBlock
     | ContactFormBlock
+    | CatalogueFormBlock
   )[];
   /**
    * Overrides for search engines and social sharing. Falls back to the document title/excerpt.
@@ -464,6 +465,15 @@ export interface FeatureGridBlock {
       | null;
     title: string;
     text?: string | null;
+    /**
+     * Up to 3 short facts listed under the text.
+     */
+    points?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
     link?: {
       label?: string | null;
       type?: ('internal' | 'external') | null;
@@ -789,6 +799,10 @@ export interface PricingTableBlock {
          */
         subNote?: string | null;
         /**
+         * Price of One-Photo Inspection in this tier, e.g. "0,15 Kč per photo". Shown under the billing note (issue #69).
+         */
+        photoPrice?: string | null;
+        /**
          * Bold lead-in above features, e.g. "Everything in Standard and".
          */
         featuresLeadIn?: string | null;
@@ -831,6 +845,14 @@ export interface PricingTableBlock {
  */
 export interface PlanComparisonBlock {
   heading?: string | null;
+  /**
+   * Short text under the heading. Line breaks stay.
+   */
+  text?: string | null;
+  /**
+   * Comparison of the two inspection variants (issue #69). /llms.txt and the catalogue PDF read the first such block on the pricing page.
+   */
+  isVariantComparison?: boolean | null;
   /**
    * Tier names, in column order.
    */
@@ -1116,6 +1138,20 @@ export interface ContactFormBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogueFormBlock".
+ */
+export interface CatalogueFormBlock {
+  heading?: string | null;
+  /**
+   * Short text above the form.
+   */
+  text?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'catalogueForm';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
@@ -1252,18 +1288,22 @@ export interface BlogTopic {
   createdAt: string;
 }
 /**
- * Inquiries submitted through the contact form.
+ * Inquiries from the contact form and catalogue requests (issue #69).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
  */
 export interface Lead {
   id: number;
-  name: string;
+  /**
+   * Inquiry from the contact form, or a catalogue request (issue #69).
+   */
+  kind?: ('inquiry' | 'catalogue') | null;
+  name?: string | null;
   email: string;
   company?: string | null;
   phone?: string | null;
-  message: string;
+  message?: string | null;
   industry?: ('food' | 'pharma' | 'retail' | 'logistics' | 'other') | null;
   /**
    * Pricing tier the visitor clicked before submitting, if any.
@@ -1299,6 +1339,21 @@ export interface Lead {
     sourceFrom?: ('landing' | 'formPage') | null;
     landedAt?: string | null;
   };
+  /**
+   * Newsletter consent from the catalogue form. Set by the form, read-only.
+   */
+  newsletterConsent?: {
+    given?: boolean | null;
+    givenAt?: string | null;
+    /**
+     * Exact wording the visitor saw.
+     */
+    text?: string | null;
+  };
+  /**
+   * Empty = the catalogue email was not sent.
+   */
+  catalogueSentAt?: string | null;
   /**
    * Email domain is not a public mail service.
    */
@@ -1632,6 +1687,7 @@ export interface PagesSelect<T extends boolean = true> {
         blogTeaser?: T | BlogTeaserBlockSelect<T>;
         ctaBanner?: T | CTABannerBlockSelect<T>;
         contactForm?: T | ContactFormBlockSelect<T>;
+        catalogueForm?: T | CatalogueFormBlockSelect<T>;
       };
   seo?:
     | T
@@ -1702,6 +1758,12 @@ export interface FeatureGridBlockSelect<T extends boolean = true> {
         icon?: T;
         title?: T;
         text?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
         link?:
           | T
           | {
@@ -1915,6 +1977,7 @@ export interface PricingTableBlockSelect<T extends boolean = true> {
         price?: T;
         period?: T;
         subNote?: T;
+        photoPrice?: T;
         featuresLeadIn?: T;
         features?:
           | T
@@ -1946,6 +2009,8 @@ export interface PricingTableBlockSelect<T extends boolean = true> {
  */
 export interface PlanComparisonBlockSelect<T extends boolean = true> {
   heading?: T;
+  text?: T;
+  isVariantComparison?: T;
   columns?:
     | T
     | {
@@ -2056,6 +2121,16 @@ export interface ContactFormBlockSelect<T extends boolean = true> {
   heading?: T;
   microcopy?: T;
   showSidebar?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogueFormBlock_select".
+ */
+export interface CatalogueFormBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
   id?: T;
   blockName?: T;
 }
@@ -2190,6 +2265,7 @@ export interface FaqsSelect<T extends boolean = true> {
  * via the `definition` "leads_select".
  */
 export interface LeadsSelect<T extends boolean = true> {
+  kind?: T;
   name?: T;
   email?: T;
   company?: T;
@@ -2217,6 +2293,14 @@ export interface LeadsSelect<T extends boolean = true> {
         sourceFrom?: T;
         landedAt?: T;
       };
+  newsletterConsent?:
+    | T
+    | {
+        given?: T;
+        givenAt?: T;
+        text?: T;
+      };
+  catalogueSentAt?: T;
   businessEmail?: T;
   testLead?: T;
   googleAdsExport?: T;
@@ -2558,6 +2642,27 @@ export interface SiteSetting {
      */
     bookingPerson?: string | null;
   };
+  /**
+   * Catalogue and price list form (issue #69). Without a PDF for a language, the form is hidden in that language.
+   */
+  catalogue?: {
+    /**
+     * Catalogue PDF for this language. Links in emails go to /api/catalogue/{locale}, so a new file replaces the old one everywhere.
+     */
+    file?: (number | null) | Media;
+    /**
+     * Subject of the email with the catalogue link.
+     */
+    emailSubject?: string | null;
+    /**
+     * Text of the email. {link} marks the catalogue link. Without {link}, the link goes at the end.
+     */
+    emailBody?: string | null;
+    /**
+     * Label of the newsletter checkbox. The lead stores this exact text with the consent.
+     */
+    newsletterConsentText?: string | null;
+  };
   socials?:
     | {
         platform: 'linkedin' | 'github' | 'youtube' | 'x' | 'facebook' | 'instagram';
@@ -2815,6 +2920,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         mapImage?: T;
         bookingUrl?: T;
         bookingPerson?: T;
+      };
+  catalogue?:
+    | T
+    | {
+        file?: T;
+        emailSubject?: T;
+        emailBody?: T;
+        newsletterConsentText?: T;
       };
   socials?:
     | T

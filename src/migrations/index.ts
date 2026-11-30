@@ -17,6 +17,7 @@ import * as migration_20261112_194530_indexnow_key from './20261112_194530_index
 import * as migration_20261113_081752_closed_customer from './20261113_081752_closed_customer';
 import * as migration_20261113_090651_closed_value from './20261113_090651_closed_value';
 import * as migration_20261120_085941_lead_source from './20261120_085941_lead_source';
+import * as migration_20261130_104219_two_variants_catalogue from './20261130_104219_two_variants_catalogue';
 
 export const migrations = [
   {
@@ -112,6 +113,11 @@ export const migrations = [
   {
     up: migration_20261120_085941_lead_source.up,
     down: migration_20261120_085941_lead_source.down,
-    name: '20261120_085941_lead_source'
+    name: '20261120_085941_lead_source',
+  },
+  {
+    up: migration_20261130_104219_two_variants_catalogue.up,
+    down: migration_20261130_104219_two_variants_catalogue.down,
+    name: '20261130_104219_two_variants_catalogue'
   },
 ];
