@@ -1,27 +1,30 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useSyncExternalStore } from 'react'
 
 import { CatalogueForm } from './CatalogueForm'
 
+/** Page changes (client navigation, Suspense content) can add or remove the inquiry form. */
+const subscribe = (onChange: () => void) => {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.body, { childList: true, subtree: true })
+  return () => observer.disconnect()
+}
+
+// `section#contact` wraps LeadForm (ContactForm block, case study). The server renders it,
+// so it is in the page before LeadForm itself renders on the client.
+const noInquiryForm = () => !document.getElementById('contact')
+const onServer = () => false
+
 /**
  * The catalogue form in the footer (issue #69). A page with the inquiry form keeps that one
- * form: the footer form shows only after the client found no inquiry form section on the page. Before
- * that check the footer renders nothing, so a page never has two submit buttons at once.
+ * form: the footer form shows only on the client and only while the page has no inquiry form
+ * section. A page therefore never has two submit buttons at once.
  */
 export const FooterCatalogue: React.FC<{ consentText?: string | null }> = ({ consentText }) => {
   const t = useTranslations('catalogue')
-  const pathname = usePathname()
-  const [show, setShow] = useState(false)
-
-  // The footer stays mounted across client navigation: check again on each page.
-  useEffect(() => {
-    // `section#contact` wraps LeadForm (ContactForm block, case study). The server renders it,
-    // so it is in the page before LeadForm itself renders on the client.
-    setShow(!document.getElementById('contact'))
-  }, [pathname])
+  const show = useSyncExternalStore(subscribe, noInquiryForm, onServer)
 
   if (!show) return null
   return (
