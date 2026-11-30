@@ -1900,14 +1900,9 @@ Under the GDPR you have the right to access, correct, delete and port your data,
   const headerData = (loc: 'cs' | 'en') =>
     withRowIds(
       {
+        // No "Úvod" item, as in production (removeHomeNavItem.ts). seed:two-variants adds
+        // two items before "Ceník" and the limit is 7 (issue #69).
         navItems: [
-          {
-            link: {
-              label: loc === 'cs' ? 'Úvod' : 'Home',
-              type: 'internal' as const,
-              page: homePage.id,
-            },
-          },
           {
             link: {
               label: loc === 'cs' ? 'Obory' : 'Industries',

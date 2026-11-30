@@ -4,7 +4,7 @@ import path from 'node:path'
 import { markdownToLexical } from '@/jobs/markdown'
 import type { Locale } from '@/i18n/routing'
 import { PRICING_SLUGS, PRIVACY_SLUGS } from '@/lib/paths'
-import type { Faq, Page } from '@/payload-types'
+import type { Faq, Header, Page } from '@/payload-types'
 
 import type { SeoGeoClient } from './remoteClient'
 
@@ -42,9 +42,17 @@ export type TwoVariantsCopy = {
    * FAQ has the question and adds it to the first FAQ block of each page.
    */
   faqUpdates: { key: string; question: string; answer: string; pages?: string[] }[]
+  /** Header items before "Ceník", in this order. `page` is the slug in this locale. */
+  navItems: { label: string; page: string }[]
 }
 
 export type TwoVariantsReport = { changed: string[]; unchanged: string[]; missing: string[] }
+
+/**
+ * Name of the Google Ads conversion action for a catalogue request (issue #69, change by Filip on
+ * 30. 11.). No diacritics, as the other names. The seed never sets the value: Filip sets it.
+ */
+export const CATALOGUE_CONVERSION_NAME = 'Stazeni katalogu'
 
 /** `blockName` that marks the "Two paths" block on the home page. */
 export const TWO_PATHS_BLOCK_NAME = 'Two paths (#69)'
@@ -63,8 +71,7 @@ type Layout = Page['layout']
 type Block = Layout[number]
 type Node = { type?: string; text?: string; children?: Node[] }
 
-const plainText = (node: Node): string =>
-  node.text ?? (node.children ?? []).map(plainText).join('')
+const plainText = (node: Node): string => node.text ?? (node.children ?? []).map(plainText).join('')
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 
@@ -203,7 +210,8 @@ export const applyPricing = (layout: Layout, copy: TwoVariantsCopy, pass: Pass):
   for (const name of Object.keys(copy.photoPrices)) {
     const hasTier = step.layout.some(
       (block) =>
-        block.blockType === 'pricingTable' && (block.tiers ?? []).some((tier) => tier.name === name),
+        block.blockType === 'pricingTable' &&
+        (block.tiers ?? []).some((tier) => tier.name === name),
     )
     if (!hasTier) step.missing.push(`pricing tier "${name}"`)
   }
@@ -260,7 +268,12 @@ export const applyTwoPaths = (
       title: card.title,
       text: card.text,
       points: card.points.map((text) => ({ text })),
-      link: { ...old?.features[i]?.link, label: card.linkLabel, type: 'internal', page: pageIds[i] },
+      link: {
+        ...old?.features[i]?.link,
+        label: card.linkLabel,
+        type: 'internal',
+        page: pageIds[i],
+      },
     })),
   } as Block
 
@@ -321,6 +334,51 @@ export const applyTextFixes = async (
     step.changes.push(`appended "${texts[0]?.slice(0, 40)}…"`)
   }
   return step
+}
+
+type NavItem = NonNullable<Header['navItems']>[number]
+
+const pageIdOf = (page: NavItem['link']['page']): number | null =>
+  page == null ? null : typeof page === 'object' ? page.id : page
+
+/**
+ * Header items of #69 (change by Filip on 30. 11.). The cs pass adds a missing item before the
+ * pricing item (at the end without one). An item with the same target page is never added
+ * twice. The en pass only fills an empty en label. A label that someone edited stays.
+ */
+export const applyNavItems = (
+  items: NavItem[],
+  wanted: { label: string; pageId: number }[],
+  pricingId: number | null,
+  pass: Pass,
+): { items: NavItem[]; changes: string[]; missing: string[] } => {
+  const result = [...items]
+  const changes: string[] = []
+  const missing: string[] = []
+  const indexOf = (pageId: number) =>
+    result.findIndex(
+      (item) => item.link?.type === 'internal' && pageIdOf(item.link.page) === pageId,
+    )
+  for (const { label, pageId } of wanted) {
+    const at = indexOf(pageId)
+    if (at >= 0) {
+      if (!result[at].link.label) {
+        result[at] = { ...result[at], link: { ...result[at].link, label } }
+        changes.push(`label "${label}"`)
+      }
+      continue
+    }
+    if (!pass.canInsert) {
+      if (pass.dryRun) changes.push(`label "${label}" (with the cs insert)`)
+      else missing.push(`item "${label}": missing, run the cs pass first`)
+      continue
+    }
+    const pricing = pricingId === null ? -1 : indexOf(pricingId)
+    const item: NavItem = { link: { label, type: 'internal', page: pageId, newTab: false } }
+    result.splice(pricing >= 0 ? pricing : result.length, 0, item)
+    changes.push(`added "${label}"`)
+  }
+  return { items: result, changes, missing }
 }
 
 const findPage = async (client: SeoGeoClient, slug: string, locale: Locale) => {
@@ -454,6 +512,57 @@ const runTwoVariants = async (
       depth: 0,
       data: { catalogue: { ...current, ...wanted } },
     })
+  }
+
+  // 6. Header: "Kusová výroba" and "Pásová výroba" before "Ceník" (change by Filip on 30. 11.).
+  for (const locale of LOCALES) {
+    const pass: Pass = { locale, canInsert: locale === 'cs', dryRun }
+    const label = `${locale} header.navItems`
+    const wanted: { label: string; pageId: number }[] = []
+    for (const item of copy[locale].navItems) {
+      const page = await findPage(client, item.page, locale)
+      if (page) wanted.push({ label: item.label, pageId: page.id })
+      else report.missing.push(`${label}: page "${item.page}"`)
+    }
+    const pricing = await findPage(client, PRICING_SLUGS[locale], locale)
+    const header = await client.findGlobal({
+      slug: 'header',
+      locale,
+      fallbackLocale: false,
+      depth: 0,
+    })
+    const step = applyNavItems(header.navItems ?? [], wanted, pricing?.id ?? null, pass)
+    report.missing.push(...step.missing.map((item) => `${label}: ${item}`))
+    if (step.missing.length && !dryRun) continue
+    if (!step.changes.length) {
+      report.unchanged.push(label)
+      continue
+    }
+    report.changed.push(`${label}: ${step.changes.join('; ')}`)
+    if (dryRun) continue
+    await client.updateGlobal({ slug: 'header', locale, depth: 0, data: { navItems: step.items } })
+  }
+
+  // 7. Name of the catalogue conversion action. Only into an empty field: the value and any
+  // later rename belong to the admin.
+  const settings = await client.findGlobal({ slug: 'site-settings', depth: 0 })
+  const conversionLabel = 'site-settings.measurement.catalogueConversionName'
+  if (settings.measurement?.catalogueConversionName?.trim()) {
+    report.unchanged.push(conversionLabel)
+  } else {
+    report.changed.push(`${conversionLabel}: "${CATALOGUE_CONVERSION_NAME}"`)
+    if (!dryRun) {
+      await client.updateGlobal({
+        slug: 'site-settings',
+        depth: 0,
+        data: {
+          measurement: {
+            ...settings.measurement,
+            catalogueConversionName: CATALOGUE_CONVERSION_NAME,
+          },
+        },
+      })
+    }
   }
 
   return report

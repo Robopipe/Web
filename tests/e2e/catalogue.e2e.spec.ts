@@ -25,6 +25,15 @@ const PAGES = {
     rule: 'Jeden kus za 5 sekund nebo pomaleji? Stačí jedna fotka.',
     twoPaths: 'Dvě cesty ke kontrole kvality',
     links: ['/cs/kamerova-kontrola-kusova-vyroba', '/cs/kamerova-kontrola-kvality'],
+    nav: [
+      'Obory',
+      'Případové studie',
+      'Kusová výroba',
+      'Pásová výroba',
+      'Ceník',
+      'Blog',
+      'Kontakt',
+    ],
     photoPrice: ['0,15 Kč za každou fotku od první', 'vyhodnocení za 5 000 Kč měsíčně v ceně'],
   },
   en: {
@@ -34,6 +43,15 @@ const PAGES = {
     rule: 'One part every 5 seconds or slower? One photo is enough.',
     twoPaths: 'Two ways to inspect quality',
     links: ['/en/camera-quality-control-small-batch-production', '/en/camera-quality-inspection'],
+    nav: [
+      'Industries',
+      'Case studies',
+      'Piece production',
+      'Conveyor production',
+      'Pricing',
+      'Blog',
+      'Contact',
+    ],
     photoPrice: ['CZK 0.15 per photo from the first one', 'evaluation worth CZK 5,000 per month'],
   },
 } as const
@@ -73,7 +91,13 @@ const events = (page: Page) =>
 
 const declineCookies = async (page: Page) => {
   const button = page.getByRole('button', { name: /Odmítnout|Reject|Jen nezbytné|Only necessary/i })
-  if (await button.first().isVisible().catch(() => false)) await button.first().click()
+  if (
+    await button
+      .first()
+      .isVisible()
+      .catch(() => false)
+  )
+    await button.first().click()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -142,6 +166,21 @@ for (const locale of ['cs', 'en'] as const) {
     }
     for (const href of p.links) {
       expect((await session.get(href)).status()).toBe(200)
+    }
+  })
+
+  test(`change 30. 11. (${locale}): the menu has both items before pricing, as the cards`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(p.home)
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    await expect(nav.getByRole('link')).toHaveText([...p.nav])
+    for (const [i, href] of p.links.entries()) {
+      await expect(nav.getByRole('link', { name: p.nav[2 + i], exact: true })).toHaveAttribute(
+        'href',
+        href,
+      )
     }
   })
 
@@ -218,9 +257,9 @@ test('two forms on the pricing page have their own field ids', async ({ page }) 
   await page.goto('/cs/cenik')
   // The footer form renders on the client.
   await expect(page.getByTestId('catalogue-form-compact')).toBeVisible()
-  const ids = await page.locator('form[data-testid^="catalogue-form"] input[name="email"]').evaluateAll(
-    (inputs) => inputs.map((input) => input.id),
-  )
+  const ids = await page
+    .locator('form[data-testid^="catalogue-form"] input[name="email"]')
+    .evaluateAll((inputs) => inputs.map((input) => input.id))
   expect(ids).toHaveLength(2)
   expect(new Set(ids).size).toBe(2)
 })

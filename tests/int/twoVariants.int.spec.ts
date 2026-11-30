@@ -5,6 +5,7 @@ import { SERVER_URL } from '@/lib/paths'
 import { pricingTiersFrom, variantComparisonFrom } from '@/lib/variantComparison'
 import type { Page } from '@/payload-types'
 import {
+  applyNavItems,
   applyPricing,
   applyTextFixes,
   applyTwoPaths,
@@ -66,7 +67,9 @@ describe('pricingTiersFrom', () => {
       {
         blockType: 'pricingTable',
         source: 'custom',
-        tiers: [{ name: 'Standard', price: '9 900 Kč', photoPrice: '0,15 Kč', cta: { label: 'Demo' } }],
+        tiers: [
+          { name: 'Standard', price: '9 900 Kč', photoPrice: '0,15 Kč', cta: { label: 'Demo' } },
+        ],
       },
     ]
     expect(pricingTiersFrom(layout).map((tier) => tier.photoPrice)).toEqual(['0,15 Kč'])
@@ -104,7 +107,10 @@ describe('/llms.txt variant section', () => {
   })
 
   it('leaves the PDF link out without a catalogue and the section out without variants', () => {
-    const text = buildLlmsTxt([], { ...base, variants: { en: variantComparisonFrom([comparison(true)]) } })
+    const text = buildLlmsTxt([], {
+      ...base,
+      variants: { en: variantComparisonFrom([comparison(true)]) },
+    })
     expect(text).toContain(`- ${SERVER_URL}/en/pricing`)
     expect(text).not.toContain('/api/catalogue/')
     expect(buildLlmsTxt([], base)).not.toContain('## Dvě varianty kontroly')
@@ -146,7 +152,11 @@ describe('seed:two-variants', () => {
   })
 
   it('replaceText swaps whole strings only and sees a repeated run', () => {
-    const value = { a: 'funguje i offline', b: ['x funguje i offline'], c: { text: 'funguje i offline' } }
+    const value = {
+      a: 'funguje i offline',
+      b: ['x funguje i offline'],
+      c: { text: 'funguje i offline' },
+    }
     const first = replaceText(value, 'funguje i offline', 'nové')
     expect(first).toEqual({
       value: { a: 'nové', b: ['x funguje i offline'], c: { text: 'nové' } },
@@ -230,6 +240,79 @@ describe('seed:two-variants', () => {
     ])
   })
 
+  it('header: the two items go before "Ceník" once, en only fills the empty label', () => {
+    type Items = Parameters<typeof applyNavItems>[0]
+    const internal = (label: string | null, page: number) => ({
+      id: `row-${page}`,
+      link: { label: label as string, type: 'internal' as const, page },
+    })
+    // Production on 30. 11.: 5 items, "Ceník" is the third.
+    const items: Items = [
+      internal('Obory', 3),
+      {
+        id: 'row-cs',
+        link: { label: 'Případové studie', type: 'external', url: '/cs/case-studies' },
+      },
+      internal('Ceník', 2),
+      { id: 'row-blog', link: { label: 'Blog', type: 'external', url: '/cs/blog' } },
+      internal('Kontakt', 1),
+    ]
+    const ids = [27, 20]
+    const wanted = (c: TwoVariantsCopy) =>
+      c.navItems.map((item, i) => ({ label: item.label, pageId: ids[i] }))
+    const labels = (list: Items) => list.map((item) => item.link.label)
+
+    const first = applyNavItems(items, wanted(copy.cs), 2, cs)
+    expect(labels(first.items)).toEqual([
+      'Obory',
+      'Případové studie',
+      'Kusová výroba',
+      'Pásová výroba',
+      'Ceník',
+      'Blog',
+      'Kontakt',
+    ])
+    expect(first.items[2].link).toMatchObject({ type: 'internal', page: 27 })
+    expect(first.items[3].link).toMatchObject({ type: 'internal', page: 20 })
+    expect(first.changes).toEqual(['added "Kusová výroba"', 'added "Pásová výroba"'])
+
+    // A repeated run, also with another label for the same target, adds nothing.
+    const renamed = first.items.map((item, i) =>
+      i === 2 ? { ...item, link: { ...item.link, label: 'Kusovka' } } : item,
+    )
+    expect(applyNavItems(renamed, wanted(copy.cs), 2, cs)).toEqual({
+      items: renamed,
+      changes: [],
+      missing: [],
+    })
+
+    // en sees the rows from cs without an en label and fills only those.
+    const enItems = first.items.map((item, i) =>
+      i === 2 || i === 3
+        ? { ...item, link: { ...item.link, label: null as unknown as string } }
+        : item,
+    )
+    const enStep = applyNavItems(enItems, wanted(copy.en), 2, en)
+    expect(labels(enStep.items).slice(2, 4)).toEqual(['Piece production', 'Conveyor production'])
+    expect(enStep.items).toHaveLength(7)
+    expect(applyNavItems(enStep.items, wanted(copy.en), 2, en).changes).toEqual([])
+
+    // en never adds a row. Without "Ceník" the cs pass adds at the end.
+    expect(applyNavItems(items, wanted(copy.en), 2, en).missing).toHaveLength(2)
+    expect(labels(applyNavItems(items.slice(0, 2), wanted(copy.cs), 2, cs).items)).toEqual([
+      'Obory',
+      'Případové studie',
+      'Kusová výroba',
+      'Pásová výroba',
+    ])
+  })
+
+  it('header items and the "Two paths" cards lead to the same pages', () => {
+    for (const c of [copy.cs, copy.en]) {
+      expect(c.navItems.map((item) => item.page)).toEqual(c.twoPaths.cards.map((card) => card.page))
+    }
+  })
+
   it('text fixes: a missing old text is reported, an appended paragraph is added once', async () => {
     const toLexical = async (markdown: string) => ({
       root: { children: [{ type: 'paragraph', children: [{ type: 'text', text: markdown }] }] },
@@ -237,17 +320,26 @@ describe('seed:two-variants', () => {
     const layout = [
       {
         blockType: 'content',
-        content: { root: { children: [{ type: 'paragraph', children: [{ type: 'text', text: 'A' }] }] } },
+        content: {
+          root: { children: [{ type: 'paragraph', children: [{ type: 'text', text: 'A' }] }] },
+        },
       },
     ] as unknown as Layout
-    const fixes = { replacements: [{ slug: 'x', old: 'A', new: 'B' }], appends: [{ markdown: 'C' }] }
+    const fixes = {
+      replacements: [{ slug: 'x', old: 'A', new: 'B' }],
+      appends: [{ markdown: 'C' }],
+    }
     const first = await applyTextFixes(layout, fixes, toLexical)
     expect(first.missing).toEqual([])
     expect(JSON.stringify(first.layout)).toContain('"text":"B"')
     expect(JSON.stringify(first.layout)).toContain('"text":"C"')
     const second = await applyTextFixes(first.layout, fixes, toLexical)
     expect(second.changes).toEqual([])
-    const broken = await applyTextFixes(layout, { replacements: [{ slug: 'x', old: 'Z', new: 'B' }], appends: [] }, toLexical)
+    const broken = await applyTextFixes(
+      layout,
+      { replacements: [{ slug: 'x', old: 'Z', new: 'B' }], appends: [] },
+      toLexical,
+    )
     expect(broken.missing).toEqual(['text "Z…"'])
   })
 })

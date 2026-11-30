@@ -137,5 +137,9 @@
       "question": "How do we switch to the other inspection variant?",
       "answer": "The camera and the monthly plan stay the same. For Line-Speed Inspection we prepare a set of images, label them and train the model on them. Write to us and we agree on the steps."
     }
+  ],
+  "navItems": [
+    { "label": "Piece production", "page": "camera-quality-control-small-batch-production" },
+    { "label": "Conveyor production", "page": "camera-quality-inspection" }
   ]
 }

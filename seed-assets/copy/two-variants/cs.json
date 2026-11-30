@@ -140,5 +140,9 @@
       "answer": "Kamera i měsíční tarif zůstávají stejné. Pro kontrolu v taktu linky připravíme sadu snímků, označíme je a model na nich naučíme. Napište nám a domluvíme postup.",
       "pages": ["cenik", "kamerova-kontrola-kusova-vyroba"]
     }
+  ],
+  "navItems": [
+    { "label": "Kusová výroba", "page": "kamerova-kontrola-kusova-vyroba" },
+    { "label": "Pásová výroba", "page": "kamerova-kontrola-kvality" }
   ]
 }
