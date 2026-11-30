@@ -126,6 +126,22 @@ Místní databáze měla anglický text Kusové výroby s cenou v CZK. Seed nahr
 
 Výsledky: `npm run lint` 0 chyb (2 stará varování). Int `twoVariants` 16, `catalogue` 7, `catalogueRequest` 21: 44 prošlo. E2E `catalogue`, `consent`, `offlineConversions` proti `next start`: 60 prošlo. `catalogue:build` s kontrolou: cs i en 6 stran. Žádná anglická stránka v sitemap místního webu neukazuje CZK. Snímky `eur-*.png`, PDF a náhledy `robopipe-catalogue-*` ve výstupní složce.
 
+### Kolo 2: opravy chyb z test-report.md (30. 11. večer)
+
+| Chyba | Změna | Soubory |
+|---|---|---|
+| S1 | Katalog je znovu sestavený a nahraný do místního webu (media#71 cs, media#72 en). Build zapíše vedle PDF otisk SHA-256 zdrojů katalogu (`*.source-sha256`). Nový e2e test pro každý jazyk ověří dvě věci. Otisk odpovídá aktuálním zdrojům, jinak chybí `catalogue:build`. `/api/catalogue/{locale}` vrací přesně sestavený soubor (SHA-256), jinak chybí `catalogue:upload`. Bez sestaveného katalogu se test přeskočí. | `catalogue/sourceHash.ts`, `catalogue/build.ts`, `tests/e2e/catalogueFresh.e2e.spec.ts` |
+| S2 | Čtení IP je beze změny. Druhý limit nezávisí na IP: jedna adresa příjemce (malá písmena) dostane nejvýš 3 katalogy za hodinu. Další požadavek vrátí `rate-limit`, nic neuloží a nic nepošle. Limit je v paměti instance jako limit podle IP. | `src/actions/requestCatalogue.ts`, `tests/int/catalogueRequest.int.spec.ts` |
+| D1 | Prohlížeč i server používají jeden vzor e-mailu (`EMAIL_PATTERN`, shodný se vzorem zod). Unit test hlídá shodu se zod. Server pro chybný e-mail vrací `email` a formulář ukáže „Zadejte platný e-mail“. | `src/lib/emailAddress.ts`, `src/actions/requestCatalogue.ts`, `src/components/CatalogueForm.tsx` |
+| D2 | Pole novinek je nad tlačítkem odeslat v kartě i v patičce. Tlačítko je pod polem e-mailu, na mobilu přes celou šířku. Text se nezměnil. | `src/components/CatalogueForm.tsx` |
+| D3 | V PDF jsou klikací odkazy: e-mail (`mailto:`), telefon (`tel:`), `robopipe.io/cs/kontakt`, `robopipe.io/cs/cenik` (en obdobně) a `robopipe.io` v patičce. Odkazy mají barvu okolního textu. Viditelný text se nezměnil. | `catalogue/template.ts`, `catalogue/print.css` |
+
+Proč druhý limit u S2 a ne jiné čtení IP: zadání chce čtení IP stejné jako u poptávky. Limit podle příjemce chrání cizí schránku i při jakékoli hlavičce. Daň: kdo zná cizí adresu, může jejímu majiteli na hodinu zablokovat katalog. Majitel přitom dostane nejvýš 3 e-maily.
+
+**Pravidlo pro S1:** po každé změně textů katalogu (`catalogue/content`, `template.ts`, `print.css`, `prices.ts`) nebo údajů v administraci, které katalog používá, spusťte `catalogue:build` a potom `catalogue:upload`. Na produkci s `--remote`. Test `catalogueFresh` zachytí změnu souborů katalogu bez buildu a build bez uploadu. Změnu údajů v administraci nezachytí.
+
+Výsledky: `npm run lint` 0 chyb (2 stará varování). Int `catalogue`, `catalogueRequest`, `twoVariants`: 49 prošlo. E2E `catalogue`, `catalogueTester`, `catalogueFresh`, `consent`, `offlineConversions` proti `next start`: 68 prošlo, 0 selhalo. `catalogue:build` s kontrolou přetečení: cs i en 6 stran. Anglické PDF má eura a Jana Jelínka. `/api/catalogue/cs` a `/en` vrací soubory se stejným SHA-256 jako sestavené PDF. Po testech `seed:two-variants --dry-run`: `changed (0)`, `missing (0)`. Snímky `kolo2-form-*.png`.
+
 ## Odchylky od architektury
 
 | Místo | Architektura | Implementace | Důvod |
@@ -152,7 +168,7 @@ Výsledky: `npm run lint` 0 chyb (2 stará varování). Int `twoVariants` 16, `c
 | Start | `docker start robopipe-web-69-db`, potom `pnpm dev --port 3069` nebo `pnpm build && pnpm start --port 3069` |
 | Obsah | `pnpm seed:two-variants --dry-run`, potom `pnpm seed:two-variants`. Druhý běh hlásí `changed (0)`. |
 | Export | `/api/google-ads/company-leads.csv` (HTTP Basic). Hodnotu katalogu nastavte v Site settings → Measurement. |
-| PDF | `pnpm catalogue:build --base=http://localhost:3069 --locale=all --preview`, potom `pnpm catalogue:upload` |
+| PDF | `pnpm catalogue:build --base=http://localhost:3069 --locale=all --preview`, potom `pnpm catalogue:upload`. Platí po každé změně textů katalogu. |
 | Stránky | `/cs/cenik`, `/en/pricing`, `/cs`, `/en`, `/cs/kamerova-kontrola-kusova-vyroba`, `/llms.txt`, `/api/catalogue/cs` |
 | Testy | `pnpm lint`, `pnpm test:int`, `E2E_BASE_URL=http://localhost:3069 pnpm test:e2e tests/e2e/catalogue.e2e.spec.ts --project=chromium --workers=1` |
 

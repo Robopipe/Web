@@ -421,9 +421,9 @@ describe('requestCatalogue', () => {
   it('criterion 7: an invalid email stores nothing and sends nothing', async () => {
     const sendEmail = vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined)
     const email = `not-an-email-${MARK}`
-    expect(await send({ email })).toEqual({ status: 'error', error: 'validation' })
+    expect(await send({ email })).toEqual({ status: 'error', error: 'email' })
     expect(await leadsFor(email)).toHaveLength(0)
-    expect(await send({ email: '' })).toEqual({ status: 'error', error: 'validation' })
+    expect(await send({ email: '' })).toEqual({ status: 'error', error: 'email' })
     expect(await send({ email: `x.${MARK}@koala42.com`, locale: 'de' })).toEqual({
       status: 'error',
       error: 'validation',
@@ -452,6 +452,34 @@ describe('requestCatalogue', () => {
     expect(await send({ email }, fromIp)).toEqual({ status: 'error', error: 'rate-limit' })
     expect(await leadsFor(email)).toHaveLength(0)
     expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  it('S2: the fourth request in an hour for one recipient stores and sends nothing, from any IP', async () => {
+    const sendEmail = vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined)
+    const email = `flood.${MARK}@koala42.com`
+    for (let i = 0; i < 3; i++) {
+      // A new IP for each request: the IP limit never stops these.
+      expect(await send({ email }, `198.51.100.${10 + i}`)).toEqual({ status: 'success' })
+    }
+    expect(await leadsFor(email)).toHaveLength(3)
+    sendEmail.mockClear()
+    // Other letter case, new IP: still the same mailbox.
+    expect(await send({ email: email.toUpperCase() }, '198.51.100.20')).toEqual({
+      status: 'error',
+      error: 'rate-limit',
+    })
+    expect(await leadsFor(email)).toHaveLength(3)
+    expect(sendEmail).not.toHaveBeenCalled()
+    // Another recipient from the same IP still works.
+    expect(await send({ email: `other.${MARK}@koala42.com` }, '198.51.100.20')).toEqual({
+      status: 'success',
+    })
+  })
+
+  it('D1: an email with a one-letter top-level domain gives the email error, not a general one', async () => {
+    const email = `short.${MARK}@koala42.c`
+    expect(await send({ email })).toEqual({ status: 'error', error: 'email' })
+    expect(await leadsFor(email)).toHaveLength(0)
   })
 
   it('a failed visitor email keeps the lead and tells sales', async () => {

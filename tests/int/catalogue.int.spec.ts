@@ -2,9 +2,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
 
 import { priceDifferences, themeColors } from '../../catalogue/prices'
-import { MAX_PAGES, renderCatalogue, type CatalogueContent } from '../../catalogue/template'
+import { MAX_PAGES, linkSite, renderCatalogue, type CatalogueContent } from '../../catalogue/template'
+import { EMAIL_PATTERN, isValidEmail } from '@/lib/emailAddress'
 import { readTwoVariantsCopy } from '@/seed/twoVariants'
 import { variantComparisonFrom } from '@/lib/variantComparison'
 
@@ -120,5 +122,28 @@ describe('catalogue', () => {
         copy[locale].twoPaths.cards.map((card) => card.points),
       )
     }
+  })
+})
+
+describe('catalogue form email check (D1)', () => {
+  it('uses the zod email pattern, so the browser and the server agree', () => {
+    expect(EMAIL_PATTERN.source).toBe(z.regexes.email.source)
+  })
+
+  it('rejects what the server rejects', () => {
+    expect(isValidEmail('jan@firma.cz')).toBe(true)
+    expect(isValidEmail('jan@firma.c')).toBe(false)
+    expect(isValidEmail('jan@firma')).toBe(false)
+    expect(isValidEmail(`${'a'.repeat(64)}@${'b'.repeat(260)}.cz`)).toBe(false)
+  })
+})
+
+describe('catalogue links (D3)', () => {
+  it('makes robopipe.io addresses links and keeps the text', () => {
+    expect(linkSite('Aktuální ceník je na robopipe.io/cs/cenik.')).toBe(
+      'Aktuální ceník je na <a href="https://robopipe.io/cs/cenik">robopipe.io/cs/cenik</a>.',
+    )
+    expect(linkSite('robopipe.io')).toBe('<a href="https://robopipe.io">robopipe.io</a>')
+    expect(linkSite('a < b')).toBe('a &lt; b')
   })
 })

@@ -8,6 +8,7 @@ import { pricingTiersFrom, variantComparisonFrom } from '../src/lib/variantCompa
 import type { CaseStudy, Page, SiteSetting } from '../src/payload-types'
 
 import { priceDifferences, themeColors } from './prices'
+import { catalogueSourceHash, distFiles } from './sourceHash'
 import {
   MAX_PAGES,
   renderCatalogue,
@@ -149,8 +150,10 @@ const run = async () => {
             .join(', ')}. Shorten the texts in catalogue/content/${locale}.json.`,
         )
       }
-      const file = path.join(outDir, `robopipe-catalogue-${locale}.pdf`)
+      const { pdf: file, source } = distFiles(locale, ROOT)
       await page.pdf({ path: file, format: 'A4', printBackground: true, preferCSSPageSize: true })
+      // Source fingerprint for the e2e test `catalogueFresh` (S1).
+      fs.writeFileSync(source, `${catalogueSourceHash(locale, ROOT)}\n`)
       if (preview) {
         // PNG per page, for a review without a PDF viewer (machines without poppler).
         const nodes = await page.$$('section.page')

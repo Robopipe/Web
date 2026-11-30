@@ -84,13 +84,26 @@ export const escapeHtml = (text: string): string =>
 
 const e = escapeHtml
 
+const SITE_ADDRESS = /\brobopipe\.io(\/[A-Za-z0-9\-/]*)?/g
+
+/**
+ * Escapes the text and makes each robopipe.io address a link (issue #69, D3). The visible
+ * text stays the same. A full stop after the address stays outside the link.
+ */
+export const linkSite = (text: string): string =>
+  e(text).replace(SITE_ADDRESS, (match) => `<a href="https://${match}">${match}</a>`)
+
+const mailLink = (email: string) => `<a href="mailto:${e(email)}">${e(email)}</a>`
+
+const phoneLink = (phone: string) => `<a href="tel:${e(phone.replace(/[^+\d]/g, ''))}">${e(phone)}</a>`
+
 const list = (items: string[], className = 'points') =>
   `<ul class="${className}">${items.map((item) => `<li>${e(item)}</li>`).join('')}</ul>`
 
 const page = (n: number, data: CatalogueData, body: string, className = '') =>
   `<section class="page ${className}" data-page="${n}">
   ${body}
-  <footer class="page-footer"><span>${e(data.content.title)}</span><span>${e(data.content.footer)}</span><span>${n}</span></footer>
+  <footer class="page-footer"><span>${e(data.content.title)}</span><span>${linkSite(data.content.footer)}</span><span>${n}</span></footer>
 </section>`
 
 const factsTable = (facts: VariantComparison) => `<table class="facts">
@@ -209,7 +222,7 @@ export const renderCatalogue = (data: CatalogueData): string => {
     </article>`,
     )
     .join('')}</div>
-  <p class="note">${e(c.pricing.footnote)}</p>`,
+  <p class="note">${linkSite(c.pricing.footnote)}</p>`,
   )
 
   const contact = page(
@@ -230,8 +243,13 @@ export const renderCatalogue = (data: CatalogueData): string => {
     <h3>${e(c.contact.contactHeading)}</h3>
     <p>${e(c.contact.lead)}</p>
     ${c.contact.person ? `<p class="person">${e(c.contact.person)}</p>` : ''}
-    <p>${[data.contact.email, data.contact.phone].filter(Boolean).map((item) => e(item!)).join(' · ')}</p>
-    <p class="cta">${e(c.contact.cta)}</p>
+    <p>${[
+      data.contact.email && mailLink(data.contact.email),
+      data.contact.phone && phoneLink(data.contact.phone),
+    ]
+      .filter(Boolean)
+      .join(' · ')}</p>
+    <p class="cta">${linkSite(c.contact.cta)}</p>
   </div>`,
     'last',
   )

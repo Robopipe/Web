@@ -8,17 +8,15 @@ import React, { useActionState, useEffect, useId, useRef, useState } from 'react
 import { requestCatalogue, type CatalogueFormState } from '@/actions/requestCatalogue'
 import type { Locale } from '@/i18n/routing'
 import { sendAdsUserData, trackEvent } from '@/lib/analytics'
+import { EMAIL_MAX_LENGTH, isValidEmail } from '@/lib/emailAddress'
 import { appendPageSource } from '@/lib/leadSource'
 import { privacyPath } from '@/lib/paths'
 
 const initialState: CatalogueFormState = { status: 'idle' }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 const styles = {
   card: {
     form: 'space-y-4',
-    row: 'flex flex-col gap-3 sm:flex-row',
     label: 'mb-1.5 block text-sm font-medium text-text-heading',
     input:
       'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-brand-tint',
@@ -30,7 +28,6 @@ const styles = {
   },
   compact: {
     form: 'space-y-3',
-    row: 'flex flex-col gap-3 sm:flex-row',
     label: 'sr-only',
     input:
       'h-12 w-full rounded-sm border border-border-invert-12 bg-white/5 px-3.5 text-sm text-text-invert placeholder:text-text-invert-60 focus:border-brand focus:outline-none',
@@ -60,6 +57,9 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
   const [state, formAction, pending] = useActionState(requestCatalogue, initialState)
   const trackedState = useRef<CatalogueFormState | null>(null)
   const [emailError, setEmailError] = useState(false)
+  // The server email error stays until the visitor edits the field.
+  const [editedAfter, setEditedAfter] = useState<CatalogueFormState | null>(null)
+  const showEmailError = emailError || (state.error === 'email' && editedAfter !== state)
   const s = styles[variant]
 
   // Own GA4 event, never generate_lead: that event is the inquiry conversion. The catalogue
@@ -74,7 +74,7 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     const email = String(new FormData(event.currentTarget).get('email') ?? '').trim()
-    const invalid = !EMAIL_PATTERN.test(email)
+    const invalid = !isValidEmail(email)
     setEmailError(invalid)
     if (invalid) event.preventDefault()
   }
@@ -120,35 +120,30 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
         <label htmlFor={`${id}-email`} className={s.label}>
           {t('emailLabel')} *
         </label>
-        <div className={s.row}>
-          <input
-            id={`${id}-email`}
-            name="email"
-            type="email"
-            required
-            maxLength={320}
-            autoComplete="email"
-            placeholder={t('emailPlaceholder')}
-            className={`${s.input} sm:flex-1`}
-            aria-invalid={emailError || undefined}
-            aria-describedby={emailError ? `${id}-email-error` : undefined}
-            onInput={() => emailError && setEmailError(false)}
-          />
-          <button
-            type="submit"
-            disabled={pending}
-            className="inline-flex h-12 shrink-0 items-center justify-center rounded-sm bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60"
-          >
-            {pending ? t('submitting') : t('submit')}
-          </button>
-        </div>
-        {emailError && (
+        <input
+          id={`${id}-email`}
+          name="email"
+          type="email"
+          required
+          maxLength={EMAIL_MAX_LENGTH}
+          autoComplete="email"
+          placeholder={t('emailPlaceholder')}
+          className={s.input}
+          aria-invalid={showEmailError || undefined}
+          aria-describedby={showEmailError ? `${id}-email-error` : undefined}
+          onInput={() => {
+            setEmailError(false)
+            if (state.error === 'email') setEditedAfter(state)
+          }}
+        />
+        {showEmailError && (
           <p id={`${id}-email-error`} role="alert" className="mt-1.5 text-sm text-danger">
             {t('emailInvalid')}
           </p>
         )}
       </div>
 
+      {/* The newsletter choice comes before the send button (issue #69, D2). */}
       {consentText && (
         <div className="flex items-start gap-2.5">
           <input
@@ -163,7 +158,15 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
         </div>
       )}
 
-      {state.status === 'error' && (
+      <button
+        type="submit"
+        disabled={pending}
+        className="inline-flex h-12 w-full items-center justify-center rounded-sm bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
+      >
+        {pending ? t('submitting') : t('submit')}
+      </button>
+
+      {state.status === 'error' && state.error !== 'email' && (
         <p role="alert" className="text-sm font-medium text-danger">
           {state.error === 'rate-limit' ? t('rateLimit') : t('error')}
         </p>

@@ -97,7 +97,7 @@ test('an email the client accepts but the server rejects shows the email error',
   await page.goto('/cs/cenik')
   await declineCookies(page)
   const form = page.getByTestId('catalogue-form-card')
-  // One-letter top-level domain: the client pattern passes it, the server (zod) does not.
+  // One-letter top-level domain: zod rejects it. Client and server share the check (D1).
   const email = `short.${MARK}@koala42.c`
   await form.getByLabel(/E-mail/).fill(email)
   await form.getByRole('button', { name: 'Poslat katalog' }).click()

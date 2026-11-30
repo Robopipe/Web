@@ -412,3 +412,9 @@ tbody th {
   font-weight: 600;
   color: var(--color-brand);
 }
+
+/* Links (issue #69, D3): clickable in the PDF, but they look like the surrounding text. */
+a {
+  color: inherit;
+  text-decoration: none;
+}

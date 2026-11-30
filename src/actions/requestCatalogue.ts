@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { z } from 'zod'
 
 import { catalogueEmail } from '@/lib/catalogueEmail'
+import { EMAIL_MAX_LENGTH, EMAIL_PATTERN } from '@/lib/emailAddress'
 import { hashEmail, isGoogleAdsLead } from '@/lib/googleAds'
 import { attributionForRequest } from '@/lib/leadAttribution'
 import { notifySales, sourceLines } from '@/lib/leadNotification'
@@ -16,7 +17,8 @@ import { clientIp, createRateLimiter } from '@/lib/rateLimit'
 import type { Lead } from '@/payload-types'
 
 const catalogueSchema = z.object({
-  email: z.string().trim().email().max(320),
+  // The same check as in the browser (D1), so the form never shows a general error for it.
+  email: z.string().trim().max(EMAIL_MAX_LENGTH).regex(EMAIL_PATTERN),
   newsletter: z.literal('on').optional(),
   locale: z.enum(['cs', 'en']),
   sourcePage: z.string().trim().max(500).optional(),
@@ -26,13 +28,17 @@ const catalogueSchema = z.object({
 
 export type CatalogueFormState = {
   status: 'idle' | 'success' | 'error'
-  error?: 'validation' | 'rate-limit' | 'server'
+  error?: 'email' | 'validation' | 'rate-limit' | 'server'
   /** Hashed email for enhanced conversions, as in the inquiry form. Only for a Google Ads lead. */
   adsUserData?: { sha256_email_address: string }
 }
 
 // Own limiter: catalogue requests do not use up the inquiry form limit.
 const isRateLimited = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 5 })
+// Second limit by recipient (issue #69, S2). A client can set `X-Forwarded-For` itself and so
+// get past the IP limit. This limit does not use the IP: one address gets at most 3 catalogue
+// emails in an hour, so nobody can flood a stranger's mailbox from web@robopipe.io.
+const isRecipientLimited = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 3 })
 
 /**
  * Catalogue and price list request (issue #69). Stores a `catalogue` lead with the newsletter
@@ -49,15 +55,17 @@ export async function requestCatalogue(
     if (typeof formData.get('website') === 'string' && formData.get('website')) {
       return { status: 'success' }
     }
-    return { status: 'error', error: 'validation' }
-  }
-
-  const headerList = await headers()
-  if (isRateLimited(clientIp(headerList))) {
-    return { status: 'error', error: 'rate-limit' }
+    const badEmail = parsed.error.issues.some((issue) => issue.path[0] === 'email')
+    return { status: 'error', error: badEmail ? 'email' : 'validation' }
   }
 
   const { email, locale, sourcePage, newsletter } = parsed.data
+
+  const headerList = await headers()
+  if (isRateLimited(clientIp(headerList)) || isRecipientLimited(email.toLowerCase())) {
+    return { status: 'error', error: 'rate-limit' }
+  }
+
   const wantsNews = newsletter === 'on'
 
   let payload: Awaited<ReturnType<typeof getPayloadClient>>
