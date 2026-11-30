@@ -57,6 +57,7 @@ Místní databáze obsahuje kopii 7 produkčních stránek (Ceník, úvod, Kusov
 | Nové int testy | `catalogueRequest` 16, `twoVariants` 13, `catalogue` 7, vše prošlo |
 | E2E proti `next start` | #69 a formulář poptávky (`catalogue`, `landingLeadForm`, `leadSource`, `offlineConversions`): 60 prošlo, 0 selhalo, 14 přeskočeno podmínkou v testech |
 | `next build` | Prošel |
+| `docker build` | Prošel: `payload migrate` (nová migrace), kompilace, 56/56 statických stran. Obraz po spuštění vrátil 200 pro `/cs/cenik`, `/en/pricing`, `/cs`, `/llms.txt`. Obraz je smazaný. |
 | PDF | cs i en 6 stran, žádná strana nepřetéká |
 
 ## Známá omezení
@@ -68,6 +69,8 @@ Místní databáze obsahuje kopii 7 produkčních stránek (Ceník, úvod, Kusov
 | Limit 5 žádostí za hodinu platí na instanci. | Stejné jako poptávka |
 | `catalogue:build` načítá písma z Google Fonts. | Sestavení potřebuje internet. |
 | Reference v PDF jsou 3 případové studie z API, texty z administrace. | Výňatky obsahují dlouhé pomlčky z administrace. |
+| `docker build` proti databázi, kterou změnil `pnpm dev` (push schématu), se zastaví na otázce `payload migrate` o ztrátě dat. | Obraz jsem sestavil proti čisté databázi jen s migracemi (`NODE_ENV=production pnpm seed`). Produkční databáze push nemá. |
+| Colima VM má 2 GiB RAM. `next build` v obrazu bez swapu skončí chybou paměti. | Pro ověření jsem dočasně přidal 4 GB swap ve VM a po sestavení ho odstranil. |
 | Místně Payload e-mail jen vypíše a `catalogueSentAt` se vyplní. | Doručení přes Resend ověřit po nasazení (riziko v architektuře) |
 
 ## Texty k přepsání
