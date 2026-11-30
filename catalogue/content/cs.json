@@ -1,0 +1,141 @@
+{
+  "title": "Katalog a ceník",
+  "subtitle": "AI kontrola kvality ve dvou variantách",
+  "footer": "robopipe.io",
+  "intro": {
+    "heading": "Kamerová kontrola kvality, kterou si nastavíte sami",
+    "lead": "Robopipe kontroluje výrobky kamerou s umělou inteligencí. Nabízí dvě varianty kontroly. Liší se tím, co potřebují na začátku a jak rychle vyhodnotí jeden kus.",
+    "paragraphs": [
+      "Kontrola z jedné fotky se hodí na ruční pracoviště a kusovou výrobu. Kontrola v taktu linky hlídá každý kus na běžícím pásu.",
+      "Kamera a měsíční tarif jsou u obou variant stejné. Tento katalog vám pomůže vybrat variantu a spočítat cenu."
+    ],
+    "contentsHeading": "Obsah",
+    "contents": [
+      "Dvě varianty",
+      "Jak vybrat",
+      "Parametry",
+      "Ceník a příklady",
+      "Reference a kontakt"
+    ]
+  },
+  "variants": {
+    "heading": "Dvě varianty kontroly",
+    "lead": "Obě varianty používají stejnou kameru a stejný měsíční tarif.",
+    "cards": [
+      {
+        "title": "Kontrola z jedné fotky",
+        "sentence": "Ukážete jednu fotku správného kusu a kontrolujete ještě ten den.",
+        "points": [
+          "Vyhodnocení do 5 sekund",
+          "Snímky zpracuje cloud Google",
+          "Potřebuje internet"
+        ]
+      },
+      {
+        "title": "Kontrola v taktu linky",
+        "sentence": "Model naučený na vašich snímcích zkontroluje každý kus do 50 ms, i bez internetu.",
+        "points": [
+          "Vyhodnocení do 50 ms",
+          "Funguje bez internetu",
+          "Snímky bez vašeho souhlasu neopouštějí závod"
+        ]
+      }
+    ]
+  },
+  "choice": {
+    "heading": "Jak vybrat variantu",
+    "lead": "Rozhoduje tempo výroby, připojení k internetu a to, zda snímky smí opustit závod.",
+    "ruleHeading": "Pravidlo výběru",
+    "situationsHeading": "Typické situace",
+    "situationLabel": "Situace",
+    "variantLabel": "Vhodná varianta",
+    "situations": [
+      {
+        "situation": "Ruční pracoviště, obsluha pokládá kus pod kameru",
+        "variant": 0
+      },
+      {
+        "situation": "Kusová výroba a malé série",
+        "variant": 0
+      },
+      {
+        "situation": "Jeden kus za 5 sekund nebo pomaleji",
+        "variant": 0
+      },
+      {
+        "situation": "Pás s kusy rychleji než jeden za 5 sekund",
+        "variant": 1
+      },
+      {
+        "situation": "Provoz bez internetu",
+        "variant": 1
+      },
+      {
+        "situation": "Snímky nesmí opustit závod",
+        "variant": 1
+      }
+    ]
+  },
+  "parameters": {
+    "heading": "Parametry",
+    "lead": "Co každý parametr znamená v praxi.",
+    "explanations": [
+      "Kontrole z jedné fotky stačí jedna fotka správného kusu. Kontrola v taktu linky potřebuje sadu snímků, jejich označení a trénink modelu.",
+      "Snímky kontroly z jedné fotky zpracuje cloud Google. Kontrola v taktu linky vyhodnocuje snímky v jednotce u linky.",
+      "Do 5 sekund stačí tam, kde obsluha pokládá kusy ručně. Na pásu kontrola v taktu linky zkontroluje každý kus do 50 ms.",
+      "Kontrola z jedné fotky potřebuje připojení k internetu. Kontrola v taktu linky funguje i offline.",
+      "U kontroly z jedné fotky odchází každý snímek do cloudu Google. U kontroly v taktu linky snímky bez souhlasu zákazníka neopouštějí závod.",
+      "Obě varianty používají stejnou kameru a stejný měsíční tarif."
+    ]
+  },
+  "pricing": {
+    "heading": "Ceník",
+    "lead": "Cena za kameru a měsíc. Kontrola z jedné fotky má u tarifu cenu za fotku. Kontrola v taktu linky žádný poplatek za fotku nemá.",
+    "tierLabel": "Tarif",
+    "priceLabel": "Cena za kameru a měsíc",
+    "photoLabel": "Kontrola z jedné fotky",
+    "examplesHeading": "Příklady výpočtu",
+    "footnote": "Ceny jsou uvedené bez DPH. Aktuální ceník je na robopipe.io/cs/cenik."
+  },
+  "examples": [
+    {
+      "title": "Standard, 1 kamera, 10 000 fotek měsíčně",
+      "lines": [
+        "Tarif Standard: 9 900 Kč",
+        "10 000 fotek × 0,15 Kč: 1 500 Kč"
+      ],
+      "total": "Celkem 11 400 Kč měsíčně"
+    },
+    {
+      "title": "Pro, 1 kamera, 50 000 fotek měsíčně",
+      "lines": [
+        "Tarif Pro: 14 900 Kč",
+        "50 000 fotek × 0,15 Kč: 7 500 Kč",
+        "V ceně tarifu: vyhodnocení za 5 000 Kč",
+        "Doplatek: 7 500 Kč − 5 000 Kč = 2 500 Kč"
+      ],
+      "total": "Celkem 17 400 Kč měsíčně"
+    }
+  ],
+  "pricesAtWriting": {
+    "locale": "cs",
+    "tiers": {
+      "Standard": {
+        "price": "9 900 Kč",
+        "photoPrice": "Kontrola z jedné fotky: 0,15 Kč za každou fotku od první"
+      },
+      "Pro": {
+        "price": "14 900 Kč",
+        "photoPrice": "Kontrola z jedné fotky: vyhodnocení za 5 000 Kč měsíčně v ceně (asi 33 000 fotek). Další fotka 0,15 Kč"
+      }
+    }
+  },
+  "contact": {
+    "heading": "Reference a kontakt",
+    "referencesHeading": "Kde Robopipe kontroluje",
+    "contactHeading": "Kontakt",
+    "lead": "Rádi vám pomůžeme vybrat variantu a domluvíme ukázku na vašich výrobcích.",
+    "person": "",
+    "cta": "Domluvte si ukázku: robopipe.io/cs/kontakt"
+  }
+}

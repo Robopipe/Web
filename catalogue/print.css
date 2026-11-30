@@ -1,0 +1,414 @@
+/* Catalogue PDF (issue #69). Colours come from the website @theme as --color-* variables. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: var(--color-text-90);
+  background: var(--color-surface-page);
+}
+
+/* One A4 page. The build checks that the content never overflows it. */
+.page {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  padding: 20mm 18mm 24mm;
+  overflow: hidden;
+  break-after: page;
+}
+
+.page.last {
+  break-after: auto;
+}
+
+.page-footer {
+  position: absolute;
+  right: 18mm;
+  bottom: 10mm;
+  left: 18mm;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 3mm;
+  border-top: 1px solid var(--color-border-12);
+  font-size: 8pt;
+  color: var(--color-text-55);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: 'Barlow', 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: var(--color-text-heading);
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 40pt;
+  line-height: 1.05;
+}
+
+h2 {
+  font-size: 22pt;
+  line-height: 1.15;
+  margin-bottom: 4mm;
+}
+
+h3 {
+  font-size: 13pt;
+  margin: 8mm 0 3mm;
+}
+
+p {
+  margin: 0 0 3mm;
+}
+
+.lead {
+  font-size: 12pt;
+  color: var(--color-text-60);
+  margin-bottom: 7mm;
+}
+
+.label,
+.eyebrow {
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-55);
+}
+
+.note {
+  margin-top: 5mm;
+  font-size: 9pt;
+  color: var(--color-text-55);
+}
+
+/* Cover */
+.cover {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-dark);
+  color: var(--color-text-invert);
+}
+
+.cover h1,
+.cover h2 {
+  color: var(--color-text-invert);
+}
+
+.cover h1 {
+  margin: 4mm 0 12mm;
+}
+
+.cover h2 {
+  max-width: 150mm;
+  font-size: 18pt;
+}
+
+.cover .lead,
+.cover p {
+  max-width: 150mm;
+  color: var(--color-text-invert-60);
+}
+
+.cover .eyebrow {
+  color: var(--color-brand);
+}
+
+.cover-top svg {
+  height: 9mm;
+  width: auto;
+}
+
+
+.cover-body {
+  margin-top: 40mm;
+}
+
+.cover-contents {
+  margin-top: auto;
+  padding-top: 6mm;
+  border-top: 1px solid var(--color-border-invert-12);
+}
+
+.cover-contents .label {
+  color: var(--color-text-invert-60);
+}
+
+.cover-contents ol {
+  margin: 2mm 0 0;
+  padding-left: 5mm;
+  columns: 2;
+  color: var(--color-text-invert);
+}
+
+.cover .page-footer {
+  border-color: var(--color-border-invert-12);
+  color: var(--color-text-invert-60);
+}
+
+/* Variant cards */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6mm;
+  margin-bottom: 8mm;
+}
+
+.card {
+  padding: 7mm;
+  border: 1px solid var(--color-border-12);
+  border-radius: var(--radius-lg, 16px);
+}
+
+.card-dark {
+  background: var(--color-surface-dark);
+  border-color: var(--color-surface-dark);
+  color: var(--color-text-invert);
+}
+
+.card-dark h3 {
+  color: var(--color-text-invert);
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+.sentence {
+  font-size: 11.5pt;
+}
+
+.points,
+.rule-lines,
+.example-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  position: relative;
+  padding-left: 6mm;
+  margin-bottom: 1.5mm;
+}
+
+.points li::before {
+  content: '';
+  position: absolute;
+  top: 1.6mm;
+  left: 0;
+  width: 3mm;
+  height: 3mm;
+  border-radius: 50%;
+  background: var(--color-brand);
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+}
+
+th,
+td {
+  padding: 2.6mm 3mm;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border-12);
+}
+
+thead th {
+  font-family: 'Barlow', sans-serif;
+  font-size: 11pt;
+  color: var(--color-text-heading);
+  border-bottom: 2px solid var(--color-text-heading);
+}
+
+tbody th {
+  font-weight: 500;
+  color: var(--color-text-60);
+}
+
+/* Choice */
+.rule {
+  padding: 6mm 7mm;
+  margin-bottom: 4mm;
+  border-radius: var(--radius-md, 12px);
+  background: var(--color-brand-tint);
+}
+
+.rule-lines li {
+  margin-top: 2mm;
+  font-size: 11.5pt;
+  font-weight: 500;
+  color: var(--color-text-heading);
+}
+
+.situations td.variant-0,
+.situations td.variant-1 {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.situations td.variant-1 {
+  color: var(--color-brand-fg);
+}
+
+/* Parameters */
+.params {
+  display: grid;
+  gap: 4mm;
+}
+
+.param {
+  padding: 4mm 5mm;
+  border: 1px solid var(--color-border-12);
+  border-radius: var(--radius-md, 12px);
+}
+
+.param-label {
+  margin-bottom: 1.5mm;
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+.param dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm;
+  margin: 0 0 2mm;
+}
+
+.param dt {
+  font-size: 8.5pt;
+  color: var(--color-text-55);
+}
+
+.param dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.param p {
+  margin: 0;
+  font-size: 9.5pt;
+  color: var(--color-text-60);
+}
+
+/* Pricing */
+.tiers .price {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text-heading);
+}
+
+.tiers .price span {
+  display: block;
+  font-weight: 500;
+  font-size: 8.5pt;
+  color: var(--color-text-55);
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+}
+
+.example {
+  padding: 5mm 6mm;
+  border-radius: var(--radius-md, 12px);
+  background: var(--color-surface-3);
+}
+
+.example-title {
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+.example-lines li {
+  font-family: 'Inter', sans-serif;
+  font-size: 9.5pt;
+  margin-bottom: 1mm;
+}
+
+.example-total {
+  margin: 3mm 0 0;
+  padding-top: 2mm;
+  border-top: 1px solid var(--color-border-12);
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  color: var(--color-brand-fg);
+}
+
+/* References and contact */
+.references {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5mm;
+}
+
+.reference {
+  padding: 5mm;
+  border: 1px solid var(--color-border-12);
+  border-radius: var(--radius-md, 12px);
+  font-size: 9pt;
+}
+
+.reference-customer {
+  margin-bottom: 1mm;
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+.reference-title {
+  color: var(--color-text-60);
+}
+
+.contact {
+  margin-top: 10mm;
+  padding: 8mm;
+  border-radius: var(--radius-lg, 16px);
+  background: var(--color-surface-dark);
+  color: var(--color-text-invert);
+}
+
+.contact h3 {
+  margin-top: 0;
+  color: var(--color-text-invert);
+}
+
+.contact .person {
+  font-family: 'Barlow', sans-serif;
+  font-size: 15pt;
+  font-weight: 700;
+  margin-top: 4mm;
+}
+
+.contact .cta {
+  margin: 4mm 0 0;
+  font-weight: 600;
+  color: var(--color-brand);
+}

@@ -84,6 +84,7 @@ const MIME: Record<string, string> = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.pdf': 'application/pdf',
 }
 
 type Options = {
