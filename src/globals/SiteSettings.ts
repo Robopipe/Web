@@ -281,11 +281,29 @@ export const SiteSettings: GlobalConfig = {
           },
         },
         {
+          name: 'catalogueConversionName',
+          type: 'text',
+          admin: {
+            description:
+              'Exact name of the Google Ads conversion action for a catalogue request (issue #69). Empty = catalogue requests stay out of the export.',
+          },
+        },
+        {
+          name: 'catalogueConversionValue',
+          type: 'number',
+          access: { read: authenticatedField },
+          min: 0,
+          admin: {
+            description:
+              'Value of one catalogue request in the export. Empty = catalogue requests stay out of the export.',
+          },
+        },
+        {
           name: 'conversionCurrency',
           type: 'text',
           required: true,
           defaultValue: 'CZK',
-          admin: { description: 'ISO 4217 code of both export values, e.g. CZK.' },
+          admin: { description: 'ISO 4217 code of all export values, e.g. CZK.' },
         },
       ],
     },

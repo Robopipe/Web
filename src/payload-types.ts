@@ -1363,7 +1363,7 @@ export interface Lead {
    */
   testLead?: boolean | null;
   /**
-   * Goes to Google Ads as a company lead (last 90 days only).
+   * Goes to Google Ads (last 90 days only). A catalogue request goes only when the catalogue conversion action is set in the site settings.
    */
   googleAdsExport?: boolean | null;
   status?: ('new' | 'contacted' | 'qualified' | 'closed') | null;
@@ -2752,7 +2752,15 @@ export interface SiteSetting {
      */
     closedCustomerConversionValue: number;
     /**
-     * ISO 4217 code of both export values, e.g. CZK.
+     * Exact name of the Google Ads conversion action for a catalogue request (issue #69). Empty = catalogue requests stay out of the export.
+     */
+    catalogueConversionName?: string | null;
+    /**
+     * Value of one catalogue request in the export. Empty = catalogue requests stay out of the export.
+     */
+    catalogueConversionValue?: number | null;
+    /**
+     * ISO 4217 code of all export values, e.g. CZK.
      */
     conversionCurrency: string;
   };
@@ -2969,6 +2977,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         leadConversionValue?: T;
         closedCustomerConversionName?: T;
         closedCustomerConversionValue?: T;
+        catalogueConversionName?: T;
+        catalogueConversionValue?: T;
         conversionCurrency?: T;
       };
   defaultSeo?:

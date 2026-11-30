@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { z } from 'zod'
 
 import { catalogueEmail } from '@/lib/catalogueEmail'
+import { hashEmail, isGoogleAdsLead } from '@/lib/googleAds'
 import { attributionForRequest } from '@/lib/leadAttribution'
 import { notifySales, sourceLines } from '@/lib/leadNotification'
 import { createLeadWithAttribution } from '@/lib/leadStore'
@@ -26,6 +27,8 @@ const catalogueSchema = z.object({
 export type CatalogueFormState = {
   status: 'idle' | 'success' | 'error'
   error?: 'validation' | 'rate-limit' | 'server'
+  /** Hashed email for enhanced conversions, as in the inquiry form. Only for a Google Ads lead. */
+  adsUserData?: { sha256_email_address: string }
 }
 
 // Own limiter: catalogue requests do not use up the inquiry form limit.
@@ -145,5 +148,13 @@ export async function requestCatalogue(
     payload.logger.error({ ...safeErrorFields(notifyError), msg: 'Catalogue notification failed' })
   }
 
-  return { status: 'success' }
+  let adsUserData: CatalogueFormState['adsUserData']
+  try {
+    // The stored attribution decides, so the tag and the export always agree (as in submitLead).
+    if (isGoogleAdsLead(stored)) adsUserData = { sha256_email_address: hashEmail(email) }
+  } catch (hashError) {
+    payload.logger.warn({ ...safeErrorFields(hashError), msg: 'Catalogue email hash failed' })
+  }
+
+  return { status: 'success', adsUserData }
 }

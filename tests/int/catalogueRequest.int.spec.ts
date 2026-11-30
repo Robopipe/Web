@@ -3,19 +3,28 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { GET as catalogueRoute } from '@/app/api/catalogue/[locale]/route'
+import { GET as exportRoute } from '@/app/api/google-ads/company-leads.csv/route'
 import { catalogueEmail } from '@/lib/catalogueEmail'
-import { isGoogleAdsLead, toExportRows } from '@/lib/googleAds'
+import { CONSENT_COOKIE, createConsent, serializeConsent } from '@/lib/consent'
+import { conversionActions, hashEmail, isGoogleAdsLead, toExportRows } from '@/lib/googleAds'
 import { absoluteUrl } from '@/lib/paths'
 import { createRateLimiter } from '@/lib/rateLimit'
 import type { Lead, Media } from '@/payload-types'
 import config from '@/payload.config'
 
+import { setExportLogin } from '../helpers/exportLogin'
+
 /** Issue #69: the catalogue and price list form (criteria 5, 6 and 7) and the stable PDF link. */
 
-const request = vi.hoisted(() => ({ headers: {} as Record<string, string> }))
+const request = vi.hoisted(() => ({
+  headers: {} as Record<string, string>,
+  cookies: {} as Record<string, string>,
+}))
 vi.mock('next/headers', () => ({
   headers: async () => new Headers(request.headers),
-  cookies: async () => ({ get: () => undefined }),
+  cookies: async () => ({
+    get: (name: string) => (name in request.cookies ? { value: request.cookies[name] } : undefined),
+  }),
 }))
 
 const MARK = `int69-${Date.now()}`
@@ -74,23 +83,85 @@ describe('Google Ads export', () => {
   const consented = {
     email: 'jana@firma.cz',
     name: 'Jana',
-    attribution: { consentAnalytics: true, consentMarketing: true },
+    attribution: { consentAnalytics: true, consentMarketing: true, gclid: 'Cj0-test' },
   }
+  const lead = { name: 'Firemni poptavka (import)', value: 5000, currency: 'CZK' }
+  const closed = { name: 'Uzavreny zakaznik', value: 25000, currency: 'CZK' }
+  const catalogue = { name: 'Stazeni katalogu', value: 300, currency: 'CZK' }
+  const createdAt = '2026-11-30T10:00:00.000Z'
+  const closedAt = '2026-11-30T12:00:00.000Z'
+  const leads = [
+    // A catalogue lead with a close tick still gives no closed row.
+    { ...consented, id: 1, createdAt, kind: 'catalogue' as const, closedCustomer: true, closedAt },
+    { ...consented, id: 2, createdAt, kind: 'inquiry' as const, closedCustomer: true, closedAt },
+    { ...consented, id: 3, createdAt, kind: null },
+    { ...consented, id: 4, createdAt, kind: 'catalogue' as const, email: 'jana@gmail.com' },
+    {
+      ...consented,
+      id: 5,
+      createdAt,
+      kind: 'catalogue' as const,
+      attribution: { consentAnalytics: true, consentMarketing: false },
+    },
+  ]
+  const summary = (rows: ReturnType<typeof toExportRows>) =>
+    rows.map((row) => [row['Order ID'], row['Conversion Name'], row['Conversion Value']])
 
-  it('leaves out a catalogue request, keeps an inquiry and an old lead without kind', () => {
-    expect(isGoogleAdsLead({ ...consented, kind: 'catalogue' })).toBe(false)
+  it('the rule is the same for a catalogue request and an inquiry', () => {
+    expect(isGoogleAdsLead({ ...consented, kind: 'catalogue' })).toBe(true)
     expect(isGoogleAdsLead({ ...consented, kind: 'inquiry' })).toBe(true)
     expect(isGoogleAdsLead({ ...consented, kind: null })).toBe(true)
-    expect(isGoogleAdsLead({ ...consented, name: null, kind: 'catalogue' })).toBe(false)
-    const action = { name: 'Lead', value: 1, currency: 'CZK' }
-    const rows = toExportRows(
-      [
-        { ...consented, id: 1, createdAt: '2026-11-30T10:00:00.000Z', kind: 'catalogue' },
-        { ...consented, id: 2, createdAt: '2026-11-30T10:00:00.000Z', kind: 'inquiry' },
-      ],
-      { lead: action, closed: action },
+    expect(isGoogleAdsLead({ ...consented, name: null, kind: 'catalogue' })).toBe(true)
+    expect(isGoogleAdsLead({ ...consented, email: 'jana@gmail.com', kind: 'catalogue' })).toBe(
+      false,
     )
-    expect(rows.map((row) => row['Order ID'])).toEqual(['lead-2'])
+  })
+
+  it('a catalogue request gives one row with the catalogue action and its value', () => {
+    expect(summary(toExportRows(leads, { lead, closed, catalogue }))).toEqual([
+      ['lead-1', 'Stazeni katalogu', '300'],
+      ['lead-2', 'Firemni poptavka (import)', '5000'],
+      ['lead-2-closed', 'Uzavreny zakaznik', '25000'],
+      ['lead-3', 'Firemni poptavka (import)', '5000'],
+    ])
+  })
+
+  it('without the catalogue action: no catalogue row, the inquiries do not change', () => {
+    expect(summary(toExportRows(leads, { lead, closed, catalogue: null }))).toEqual([
+      ['lead-2', 'Firemni poptavka (import)', '5000'],
+      ['lead-2-closed', 'Uzavreny zakaznik', '25000'],
+      ['lead-3', 'Firemni poptavka (import)', '5000'],
+    ])
+  })
+
+  it('reads the optional catalogue action, a missing one keeps lead and closed', () => {
+    const measurement = {
+      leadConversionName: lead.name,
+      leadConversionValue: lead.value,
+      closedCustomerConversionName: closed.name,
+      closedCustomerConversionValue: closed.value,
+      conversionCurrency: 'czk',
+    }
+    expect(
+      conversionActions({
+        ...measurement,
+        catalogueConversionName: ' Stazeni katalogu ',
+        catalogueConversionValue: 300,
+      }),
+    ).toEqual({ lead, closed, catalogue })
+    for (const missing of [
+      {},
+      { catalogueConversionName: 'Stazeni katalogu' },
+      { catalogueConversionName: 'Stazeni katalogu', catalogueConversionValue: null },
+      { catalogueConversionName: 'Stazeni katalogu', catalogueConversionValue: -1 },
+      { catalogueConversionName: ' ', catalogueConversionValue: 300 },
+    ]) {
+      expect(conversionActions({ ...measurement, ...missing }), JSON.stringify(missing)).toEqual({
+        lead,
+        closed,
+        catalogue: null,
+      })
+    }
   })
 })
 
@@ -156,6 +227,7 @@ describe('requestCatalogue', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    request.cookies = {}
   })
 
   afterAll(async () => {
@@ -232,6 +304,70 @@ describe('requestCatalogue', () => {
     const visitorMail = sendEmail.mock.calls.find(([mail]) => mail.to === email)?.[0]
     expect(visitorMail?.subject).toBe(SETTINGS.en.emailSubject)
     expect(visitorMail?.text).toContain(absoluteUrl('/api/catalogue/en'))
+  })
+
+  it('returns the hashed email for enhanced conversions only for a Google Ads lead', async () => {
+    vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined)
+    // koala42.com is a test address, so a company domain that is not a test domain.
+    const company = `ads.${MARK}@firma-int69.cz`
+    request.cookies = { [CONSENT_COOKIE]: serializeConsent(createConsent(true, true)) }
+    expect(await send({ email: company })).toEqual({
+      status: 'success',
+      adsUserData: { sha256_email_address: hashEmail(company) },
+    })
+    expect((await send({ email: `ads.${MARK}@gmail.com` })).adsUserData).toBeUndefined()
+    request.cookies = { [CONSENT_COOKIE]: serializeConsent(createConsent(true, false)) }
+    expect((await send({ email: `nomkt.${MARK}@firma-int69.cz` })).adsUserData).toBeUndefined()
+  })
+
+  it('company-leads.csv: one catalogue row with its value, none without the action', async () => {
+    vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined)
+    const email = `csv.${MARK}@firma-int69.cz`
+    request.cookies = { [CONSENT_COOKIE]: serializeConsent(createConsent(true, true)) }
+    await send({ email })
+    const [lead] = await leadsFor(email)
+    const saved = (await payload.findGlobal({ slug: 'site-settings', depth: 0 })).measurement
+    const restoreLogin = await setExportLogin(
+      payload,
+      `int69-${MARK}`,
+      'Int69-Export-Password-2026!',
+    )
+    const auth = { authorization: `Basic ${btoa(`int69-${MARK}:Int69-Export-Password-2026!`)}` }
+    const rowsFor = async () => {
+      const response = await exportRoute(
+        new Request('http://localhost/api/google-ads/company-leads.csv', { headers: auth }),
+      )
+      expect(response.status).toBe(200)
+      return (await response.text())
+        .split('\n')
+        .filter((line) => line.startsWith(`lead-${lead.id}`))
+    }
+    const setAction = (name: string | null, value: number | null) =>
+      payload.updateGlobal({
+        slug: 'site-settings',
+        data: {
+          measurement: { ...saved, catalogueConversionName: name, catalogueConversionValue: value },
+        },
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+      })
+    try {
+      await setAction('Stazeni katalogu', 300)
+      const rows = await rowsFor()
+      expect(rows).toHaveLength(1)
+      const fields = rows[0].split(',')
+      expect(fields[0]).toBe(`lead-${lead.id}`)
+      expect(fields[1]).toBe('Stazeni katalogu')
+      expect(fields.slice(-2)).toEqual(['300', saved?.conversionCurrency ?? 'CZK'])
+      await setAction('Stazeni katalogu', null)
+      expect(await rowsFor()).toEqual([])
+    } finally {
+      await setAction(
+        saved?.catalogueConversionName ?? null,
+        saved?.catalogueConversionValue ?? null,
+      )
+      await restoreLogin()
+    }
   })
 
   it('criterion 6: without the tick the consent is "no", without time and text', async () => {
@@ -322,7 +458,9 @@ describe('requestCatalogue', () => {
     const sendEmail = vi
       .spyOn(payload, 'sendEmail')
       .mockImplementation(async (mail) =>
-        (mail as { to?: string }).to === SALES ? undefined : Promise.reject(new Error('Resend down')),
+        (mail as { to?: string }).to === SALES
+          ? undefined
+          : Promise.reject(new Error('Resend down')),
       )
     const email = `fail.${MARK}@koala42.com`
     expect(await send({ email })).toEqual({ status: 'success' })

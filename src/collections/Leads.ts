@@ -266,7 +266,8 @@ export const Leads: CollectionConfig = {
       admin: {
         readOnly: true,
         position: 'sidebar',
-        description: 'Goes to Google Ads as a company lead (last 90 days only).',
+        description:
+          'Goes to Google Ads (last 90 days only). A catalogue request goes only when the catalogue conversion action is set in the site settings.',
       },
       hooks: { afterRead: [({ data }) => (data ? isGoogleAdsLead(data as LeadForAds) : false)] },
     },

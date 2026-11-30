@@ -7,7 +7,7 @@ import React, { useActionState, useEffect, useId, useRef, useState } from 'react
 
 import { requestCatalogue, type CatalogueFormState } from '@/actions/requestCatalogue'
 import type { Locale } from '@/i18n/routing'
-import { trackEvent } from '@/lib/analytics'
+import { sendAdsUserData, trackEvent } from '@/lib/analytics'
 import { appendPageSource } from '@/lib/leadSource'
 import { privacyPath } from '@/lib/paths'
 
@@ -62,11 +62,14 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
   const [emailError, setEmailError] = useState(false)
   const s = styles[variant]
 
-  // Own GA4 event, not generate_lead: a catalogue request is not a Google Ads conversion.
+  // Own GA4 event, never generate_lead: that event is the inquiry conversion. The catalogue
+  // conversion in Google Ads comes from the export (issue #69). After the event, the hashed email
+  // for enhanced conversions, with the same mechanism as the inquiry form.
   useEffect(() => {
     if (state.status !== 'success' || trackedState.current === state) return
     trackedState.current = state
     trackEvent('catalogue_request', { form_location: pathname, form_variant: variant })
+    if (state.adsUserData) sendAdsUserData(state.adsUserData)
   }, [state, pathname, variant])
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
