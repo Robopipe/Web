@@ -350,3 +350,18 @@ export const getSolutionPages = cache(async (locale: Locale): Promise<SolutionPa
   })
   return solutionPagesFrom(ids, result.docs as SolutionDoc[], locale)
 })
+
+/**
+ * Catalogue settings of one language without locale fallback (issue #69): an English visitor
+ * must never get the Czech PDF. Cached per request: the block and the footer share one read.
+ */
+export const getCatalogueSettings = cache(async (locale: Locale) => {
+  const payload = await getPayloadClient()
+  const settings = await payload.findGlobal({
+    slug: 'site-settings',
+    locale,
+    fallbackLocale: false,
+    depth: 1,
+  })
+  return { catalogue: settings.catalogue, contactEmail: settings.contactEmail }
+})

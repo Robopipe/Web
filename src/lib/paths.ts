@@ -46,6 +46,15 @@ export const PRIVACY_SLUGS: Record<Locale, string> = {
   en: 'privacy-policy',
 }
 
+/** Slug of the pricing page per locale (issue #69: /llms.txt and the catalogue read it). */
+export const PRICING_SLUGS: Record<Locale, string> = {
+  cs: 'cenik',
+  en: 'pricing',
+}
+
+/** Stable catalogue link for emails. It redirects to the current PDF of the language. */
+export const cataloguePath = (locale: Locale): string => `/api/catalogue/${locale}`
+
 export const privacyPath = (locale: Locale): string =>
   pathFor('pages', PRIVACY_SLUGS[locale], locale)
 
