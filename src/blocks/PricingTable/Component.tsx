@@ -95,7 +95,7 @@ const PricingTiers: React.FC<
               )}
               {tier.photoPrice && (
                 <p
-                  className={`mt-2 text-[13px] font-medium ${dark ? 'text-brand' : 'text-brand-fg'}`}
+                  className={`mt-2 text-[13px] leading-5 font-medium ${dark ? 'text-brand' : 'text-brand-fg'}`}
                   data-testid="tier-photo-price"
                 >
                   {tier.photoPrice}
