@@ -1,0 +1,576 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
+import { markdownToLexical } from '@/jobs/markdown'
+import type { Locale } from '@/i18n/routing'
+import { PRICING_SLUGS, PRIVACY_SLUGS } from '@/lib/paths'
+import type { Faq, Page } from '@/payload-types'
+
+import type { SeoGeoClient } from './remoteClient'
+
+/**
+ * Content of issue #69: two inspection variants, the photo price, the "Two paths" cards, the
+ * catalogue form and its settings, text fixes, FAQs and the privacy paragraph. The copy lives in
+ * `seed-assets/copy/two-variants/{cs,en}.json`. The script reads it at run time (never a static
+ * import: the Docker build context has no `seed-assets`).
+ */
+
+export type TwoVariantsCopy = {
+  comparison: {
+    heading: string
+    /** Choice rule, 3 lines. */
+    text: string
+    columns: string[]
+    groups: { label: string; rows: { label: string; values: string[] }[] }[]
+  }
+  /** Photo price per tier name in this locale. */
+  photoPrices: Record<string, string>
+  twoPaths: {
+    heading: string
+    text: string
+    cards: { title: string; text: string; points: string[]; linkLabel: string; page: string }[]
+  }
+  catalogueForm: { heading: string; text: string }
+  catalogueSettings: { emailSubject: string; emailBody: string; newsletterConsentText: string }
+  /** `old` is a whole string field or the whole text of one Lexical text node. */
+  replacements: { slug: string; old: string; new: string }[]
+  /** A Markdown paragraph at the end of the first content block of the page. */
+  appends: { slug: string; markdown: string }[]
+  privacy: { markdown: string }
+  /**
+   * `key` pairs the cs and en entries. An entry with `pages` (cs only) creates the FAQ when no
+   * FAQ has the question and adds it to the first FAQ block of each page.
+   */
+  faqUpdates: { key: string; question: string; answer: string; pages?: string[] }[]
+}
+
+export type TwoVariantsReport = { changed: string[]; unchanged: string[]; missing: string[] }
+
+/** `blockName` that marks the "Two paths" block on the home page. */
+export const TWO_PATHS_BLOCK_NAME = 'Two paths (#69)'
+
+const LOCALES: Locale[] = ['cs', 'en']
+
+export const TWO_VARIANTS_DIR = path.resolve(process.cwd(), 'seed-assets/copy/two-variants')
+
+export const readTwoVariantsCopy = (dir = TWO_VARIANTS_DIR): Record<Locale, TwoVariantsCopy> => {
+  const read = (locale: Locale): TwoVariantsCopy =>
+    JSON.parse(fs.readFileSync(path.join(dir, `${locale}.json`), 'utf8'))
+  return { cs: read('cs'), en: read('en') }
+}
+
+type Layout = Page['layout']
+type Block = Layout[number]
+type Node = { type?: string; text?: string; children?: Node[] }
+
+const plainText = (node: Node): string =>
+  node.text ?? (node.children ?? []).map(plainText).join('')
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
+
+/**
+ * Replaces every string equal to `old` (a string field or a Lexical text node) with `next`.
+ * `found` counts the old strings, `done` tells that `next` is already there (a repeated run).
+ */
+export const replaceText = <T>(
+  value: T,
+  old: string,
+  next: string,
+): { value: T; found: number; done: boolean } => {
+  let found = 0
+  let done = false
+  const walk = (item: unknown): unknown => {
+    if (typeof item === 'string') {
+      if (item === old) {
+        found += 1
+        return next
+      }
+      if (item === next) done = true
+      return item
+    }
+    if (Array.isArray(item)) return item.map(walk)
+    if (item && typeof item === 'object') {
+      return Object.fromEntries(Object.entries(item).map(([key, child]) => [key, walk(child)]))
+    }
+    return item
+  }
+  return { value: walk(value) as T, found, done }
+}
+
+/** Index after the hero, so a new block goes right under it. */
+const afterHero = (layout: Layout): number => {
+  const hero = layout.findIndex((block) => block.blockType === 'hero')
+  return hero === -1 ? 0 : hero + 1
+}
+
+type Step = { layout: Layout; changes: string[]; missing: string[] }
+
+/** Pass of one locale. Only the first (cs) pass may add blocks or rows. */
+type Pass = { locale: Locale; canInsert: boolean; dryRun: boolean }
+
+const notYet = (pass: Pass, what: string, step: Step) => {
+  // In a dry run the cs pass did not write, so the en pass cannot see the new block.
+  if (pass.dryRun) step.changes.push(`${what} (with the cs insert)`)
+  else step.missing.push(`${what}: block missing, run the cs pass first`)
+}
+
+/** The variant comparison under the hero of the pricing page, the catalogue form under it. */
+export const applyPricing = (layout: Layout, copy: TwoVariantsCopy, pass: Pass): Step => {
+  const step: Step = { layout: [...layout], changes: [], missing: [] }
+  const { comparison } = copy
+
+  const shape = (rowsFrom?: Extract<Block, { blockType: 'planComparison' }>) => ({
+    heading: comparison.heading,
+    text: comparison.text,
+    isVariantComparison: true,
+    columns: comparison.columns.map((name, i) => ({ id: rowsFrom?.columns?.[i]?.id, name })),
+    groups: comparison.groups.map((group, gi) => {
+      const oldGroup = rowsFrom?.groups?.[gi]
+      return {
+        id: oldGroup?.id,
+        label: group.label,
+        rows: group.rows.map((row, ri) => {
+          const oldRow = oldGroup?.rows?.[ri]
+          return {
+            id: oldRow?.id,
+            label: row.label,
+            values: row.values.map((value, vi) => ({ id: oldRow?.values?.[vi]?.id, value })),
+          }
+        }),
+      }
+    }),
+  })
+  const sameShape = (block: Extract<Block, { blockType: 'planComparison' }>) =>
+    block.columns?.length === comparison.columns.length &&
+    block.groups?.length === comparison.groups.length &&
+    comparison.groups.every(
+      (group, gi) =>
+        block.groups?.[gi]?.rows?.length === group.rows.length &&
+        group.rows.every(
+          (row, ri) => block.groups?.[gi]?.rows?.[ri]?.values?.length === row.values.length,
+        ),
+    )
+
+  let index = step.layout.findIndex(
+    (block) => block.blockType === 'planComparison' && block.isVariantComparison === true,
+  )
+  if (index === -1) {
+    if (pass.canInsert) {
+      index = afterHero(step.layout)
+      step.layout.splice(index, 0, { blockType: 'planComparison', ...shape() } as Block)
+      step.changes.push('variant comparison added under the hero')
+    } else notYet(pass, 'variant comparison', step)
+  } else {
+    const block = step.layout[index] as Extract<Block, { blockType: 'planComparison' }>
+    if (!pass.canInsert && !sameShape(block)) {
+      step.missing.push('variant comparison: rows differ from the cs copy')
+    } else {
+      const next = { ...block, ...shape(block) }
+      if (!same(withoutIds(block), withoutIds(next))) {
+        step.layout[index] = next as Block
+        step.changes.push('variant comparison texts')
+      }
+    }
+  }
+
+  const formIndex = step.layout.findIndex((block) => block.blockType === 'catalogueForm')
+  if (formIndex === -1) {
+    if (pass.canInsert && index !== -1) {
+      step.layout.splice(index + 1, 0, {
+        blockType: 'catalogueForm',
+        ...copy.catalogueForm,
+      } as Block)
+      step.changes.push('catalogue form added under the comparison')
+    } else if (!pass.canInsert) notYet(pass, 'catalogue form', step)
+  } else {
+    const block = step.layout[formIndex] as Extract<Block, { blockType: 'catalogueForm' }>
+    if (block.heading !== copy.catalogueForm.heading || block.text !== copy.catalogueForm.text) {
+      step.layout[formIndex] = { ...block, ...copy.catalogueForm }
+      step.changes.push('catalogue form texts')
+    }
+  }
+
+  step.layout = step.layout.map((block) => {
+    if (block.blockType !== 'pricingTable' || block.source === 'pricingPage') return block
+    const tiers = (block.tiers ?? []).map((tier) => {
+      const photoPrice = copy.photoPrices[tier.name]
+      if (photoPrice === undefined || tier.photoPrice === photoPrice) return tier
+      step.changes.push(`photo price of "${tier.name}"`)
+      return { ...tier, photoPrice }
+    })
+    return { ...block, tiers }
+  })
+  for (const name of Object.keys(copy.photoPrices)) {
+    const hasTier = step.layout.some(
+      (block) =>
+        block.blockType === 'pricingTable' && (block.tiers ?? []).some((tier) => tier.name === name),
+    )
+    if (!hasTier) step.missing.push(`pricing tier "${name}"`)
+  }
+  return step
+}
+
+/**
+ * Value without row ids and with sorted keys. The database returns keys in its own order and
+ * new rows have no id yet, so a repeated run with the same texts finds no change.
+ */
+export const withoutIds = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(withoutIds)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([key]) => key !== 'id')
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, item]) => [key, withoutIds(item)]),
+    )
+  }
+  return value
+}
+
+/** The "Two paths" cards on the home page, after the logo band under the hero. */
+export const applyTwoPaths = (
+  layout: Layout,
+  copy: TwoVariantsCopy,
+  pageIds: (number | null)[],
+  pass: Pass,
+): Step => {
+  const step: Step = { layout: [...layout], changes: [], missing: [] }
+  const { twoPaths } = copy
+  pageIds.forEach((id, i) => {
+    if (id === null) step.missing.push(`page "${twoPaths.cards[i]?.page}" for the card link`)
+  })
+  if (step.missing.length) return step
+
+  const index = step.layout.findIndex(
+    (block) => block.blockType === 'featureGrid' && block.blockName === TWO_PATHS_BLOCK_NAME,
+  )
+  const old =
+    index === -1 ? null : (step.layout[index] as Extract<Block, { blockType: 'featureGrid' }>)
+  if (old && old.features.length !== twoPaths.cards.length && !pass.canInsert) {
+    step.missing.push('two paths: cards differ from the cs copy')
+    return step
+  }
+  const block = {
+    ...(old ?? { blockType: 'featureGrid', blockName: TWO_PATHS_BLOCK_NAME, background: 'light' }),
+    heading: twoPaths.heading,
+    text: twoPaths.text,
+    columns: '2',
+    features: twoPaths.cards.map((card, i) => ({
+      ...(old?.features[i] ?? {}),
+      title: card.title,
+      text: card.text,
+      points: card.points.map((text) => ({ text })),
+      link: { ...old?.features[i]?.link, label: card.linkLabel, type: 'internal', page: pageIds[i] },
+    })),
+  } as Block
+
+  if (!old) {
+    if (!pass.canInsert) {
+      notYet(pass, 'two paths', step)
+      return step
+    }
+    let at = afterHero(step.layout)
+    if (step.layout[at]?.blockType === 'logoCloud') at += 1
+    step.layout.splice(at, 0, block)
+    step.changes.push('two paths cards added')
+  } else if (!same(withoutIds(old), withoutIds(block))) {
+    step.layout[index] = block
+    step.changes.push('two paths texts')
+  }
+  return step
+}
+
+/** Text fixes and appended paragraphs of one page in one locale. */
+export const applyTextFixes = async (
+  layout: Layout,
+  fixes: { replacements: TwoVariantsCopy['replacements']; appends: { markdown: string }[] },
+  toLexical: (markdown: string) => Promise<{ root: { children: unknown[] } }>,
+): Promise<Step> => {
+  const step: Step = { layout, changes: [], missing: [] }
+  for (const { old, new: next } of fixes.replacements) {
+    const result = replaceText(step.layout, old, next)
+    if (result.found) {
+      step.layout = result.value
+      step.changes.push(`replaced "${old.slice(0, 40)}…"`)
+    } else if (!result.done) step.missing.push(`text "${old.slice(0, 60)}…"`)
+  }
+  for (const { markdown } of fixes.appends) {
+    const nodes = (await toLexical(markdown)).root.children as Node[]
+    const texts = nodes.map(plainText)
+    const index = step.layout.findIndex((block) => block.blockType === 'content')
+    if (index === -1) {
+      step.missing.push('content block for the appended paragraph')
+      continue
+    }
+    const block = step.layout[index] as Extract<Block, { blockType: 'content' }>
+    const children = (block.content?.root.children ?? []) as Node[]
+    const present = new Set(children.map(plainText))
+    const fresh = nodes.filter((_, i) => !present.has(texts[i]))
+    if (!fresh.length) continue
+    step.layout = step.layout.map((item, i) =>
+      i === index
+        ? ({
+            ...block,
+            content: {
+              ...block.content,
+              root: { ...block.content.root, children: [...children, ...fresh] },
+            },
+          } as Block)
+        : item,
+    )
+    step.changes.push(`appended "${texts[0]?.slice(0, 40)}…"`)
+  }
+  return step
+}
+
+const findPage = async (client: SeoGeoClient, slug: string, locale: Locale) => {
+  const { docs } = await client.find({
+    collection: 'pages',
+    where: { slug: { equals: slug } },
+    locale,
+    // Never read the cs text for an empty en field: the update would store it as en.
+    fallbackLocale: false,
+    depth: 0,
+    limit: 1,
+    draft: false,
+  })
+  return (docs[0] as Page | undefined) ?? null
+}
+
+/**
+ * Applies the whole #69 content. `dryRun` only reports. Repeated runs change nothing.
+ * A real run first plans: when anything is missing, it writes nothing and returns the plan
+ * (the CLI exits with code 2). `allowMissing` (fresh local seed only) writes what it can.
+ */
+export const applyTwoVariants = async (
+  client: SeoGeoClient,
+  copy: Record<Locale, TwoVariantsCopy>,
+  { dryRun, allowMissing = false }: { dryRun: boolean; allowMissing?: boolean },
+): Promise<TwoVariantsReport> => {
+  if (!dryRun && !allowMissing) {
+    const plan = await runTwoVariants(client, copy, true)
+    if (plan.missing.length) return plan
+  }
+  return runTwoVariants(client, copy, dryRun)
+}
+
+const runTwoVariants = async (
+  client: SeoGeoClient,
+  copy: Record<Locale, TwoVariantsCopy>,
+  dryRun: boolean,
+): Promise<TwoVariantsReport> => {
+  const report: TwoVariantsReport = { changed: [], unchanged: [], missing: [] }
+  const toLexical = (markdown: string) =>
+    markdownToLexical(client.config, markdown) as Promise<{ root: { children: unknown[] } }>
+
+  /** Reads the page per locale (cs first), changes the layout and publishes it. */
+  const editPage = async (
+    slugs: Partial<Record<Locale, string>>,
+    edit: (layout: Layout, pass: Pass, page: Page) => Promise<Step> | Step,
+  ) => {
+    for (const locale of LOCALES.filter((one) => slugs[one])) {
+      const pass: Pass = { locale, canInsert: locale === 'cs', dryRun }
+      const page = await findPage(client, slugs[locale]!, locale)
+      if (!page) {
+        report.missing.push(`${locale}: page "${slugs[locale]}"`)
+        continue
+      }
+      const label = `${locale} pages#${page.id} (${slugs[locale]})`
+      const step = await edit(page.layout, pass, page)
+      report.missing.push(...step.missing.map((item) => `${label}: ${item}`))
+      if (step.missing.length && !dryRun) continue
+      if (!step.changes.length) {
+        report.unchanged.push(label)
+        continue
+      }
+      report.changed.push(`${label}: ${step.changes.join('; ')}`)
+      if (dryRun) continue
+      await client.update({
+        collection: 'pages',
+        id: page.id,
+        locale,
+        depth: 0,
+        data: { layout: step.layout, _status: 'published' },
+      })
+    }
+  }
+
+  // 1. Pricing page: comparison, catalogue form, photo prices.
+  await editPage(PRICING_SLUGS, (layout, pass) => applyPricing(layout, copy[pass.locale], pass))
+
+  // 2. Home page: the "Two paths" cards, linked by page id.
+  await editPage({ cs: 'home', en: 'home' }, async (layout, pass) => {
+    const ids = await Promise.all(
+      copy[pass.locale].twoPaths.cards.map(async (card) => {
+        const page = await findPage(client, card.page, pass.locale)
+        return page?.id ?? null
+      }),
+    )
+    return applyTwoPaths(layout, copy[pass.locale], ids, pass)
+  })
+
+  // 3. Text fixes, appended sentences and the privacy paragraph, per locale and page.
+  for (const locale of LOCALES) {
+    const { replacements, appends, privacy } = copy[locale]
+    const bySlug = new Map<string, { replacements: typeof replacements; appends: typeof appends }>()
+    const entry = (slug: string) => {
+      if (!bySlug.has(slug)) bySlug.set(slug, { replacements: [], appends: [] })
+      return bySlug.get(slug)!
+    }
+    for (const item of replacements) entry(item.slug).replacements.push(item)
+    for (const item of appends) entry(item.slug).appends.push(item)
+    entry(PRIVACY_SLUGS[locale]).appends.push({ slug: PRIVACY_SLUGS[locale], ...privacy })
+    for (const [slug, fixes] of bySlug) {
+      await editPage({ [locale]: slug }, (layout) => applyTextFixes(layout, fixes, toLexical))
+    }
+  }
+
+  // 4. FAQs: new answers, new questions on the pages.
+  await applyFaqs(client, copy, { dryRun, report, toLexical })
+
+  // 5. Catalogue settings per locale. The PDF itself comes from `pnpm catalogue:upload`.
+  for (const locale of LOCALES) {
+    const settings = await client.findGlobal({
+      slug: 'site-settings',
+      locale,
+      fallbackLocale: false,
+      depth: 0,
+    })
+    const wanted = copy[locale].catalogueSettings
+    const current = settings.catalogue ?? {}
+    const changes = (Object.keys(wanted) as (keyof typeof wanted)[]).filter(
+      (key) => current[key] !== wanted[key],
+    )
+    const label = `${locale} site-settings.catalogue`
+    if (!changes.length) {
+      report.unchanged.push(label)
+      continue
+    }
+    report.changed.push(`${label}: ${changes.join(', ')}`)
+    if (dryRun) continue
+    await client.updateGlobal({
+      slug: 'site-settings',
+      locale,
+      depth: 0,
+      data: { catalogue: { ...current, ...wanted } },
+    })
+  }
+
+  return report
+}
+
+const applyFaqs = async (
+  client: SeoGeoClient,
+  copy: Record<Locale, TwoVariantsCopy>,
+  {
+    dryRun,
+    report,
+    toLexical,
+  }: {
+    dryRun: boolean
+    report: TwoVariantsReport
+    toLexical: (markdown: string) => Promise<{ root: { children: unknown[] } }>
+  },
+) => {
+  const ids = new Map<string, number>()
+  // A FAQ read without fallback has no answer in a locale that was never filled.
+  const answerText = (faq: Faq) => (faq.answer ? plainText(faq.answer.root as Node).trim() : '')
+
+  for (const locale of LOCALES) {
+    for (const item of copy[locale].faqUpdates) {
+      const label = `${locale} faq "${item.key}"`
+      let faq: Faq | null = null
+      const known = ids.get(item.key)
+      if (known !== undefined) {
+        faq = (await client.findByID({
+          collection: 'faqs',
+          id: known,
+          locale,
+          fallbackLocale: false,
+          depth: 0,
+        })) as Faq
+      } else {
+        const { docs } = await client.find({
+          collection: 'faqs',
+          where: { question: { equals: item.question } },
+          locale,
+          fallbackLocale: false,
+          depth: 0,
+          limit: 1,
+        })
+        faq = (docs[0] as Faq | undefined) ?? null
+      }
+
+      const answer = await toLexical(item.answer)
+      if (!faq) {
+        if (locale !== 'cs' || !item.pages?.length) {
+          const createdByCs =
+            dryRun && copy.cs.faqUpdates.some((cs) => cs.key === item.key && cs.pages?.length)
+          if (createdByCs) report.changed.push(`${label}: set after the cs create`)
+          else report.missing.push(`${label}: question "${item.question}"`)
+          continue
+        }
+        report.changed.push(`${label}: created, added to ${item.pages.join(', ')}`)
+        if (dryRun) continue
+        const created = (await client.create({
+          collection: 'faqs',
+          locale,
+          depth: 0,
+          data: { question: item.question, answer: answer as Faq['answer'] },
+        })) as Faq
+        ids.set(item.key, created.id)
+        await addFaqToPages(client, created.id, item.pages, report)
+        continue
+      }
+
+      ids.set(item.key, faq.id)
+      const changes = [
+        faq.question !== item.question && 'question',
+        answerText(faq) !== plainText(answer.root as Node).trim() && 'answer',
+      ].filter(Boolean)
+      if (!changes.length) {
+        report.unchanged.push(label)
+        continue
+      }
+      report.changed.push(`${label}: ${changes.join(', ')}`)
+      if (dryRun) continue
+      await client.update({
+        collection: 'faqs',
+        id: faq.id,
+        locale,
+        depth: 0,
+        data: { question: item.question, answer: answer as Faq['answer'] },
+      })
+    }
+  }
+}
+
+/** Adds the FAQ to the first FAQ block of each page (cs slug). The FAQ list is not localized. */
+const addFaqToPages = async (
+  client: SeoGeoClient,
+  faqId: number,
+  slugs: string[],
+  report: TwoVariantsReport,
+) => {
+  for (const slug of slugs) {
+    const page = await findPage(client, slug, 'cs')
+    const index = page?.layout.findIndex((block) => block.blockType === 'faqAccordion') ?? -1
+    if (!page || index === -1) {
+      report.missing.push(`cs page "${slug}": FAQ block for faqs#${faqId}`)
+      continue
+    }
+    const block = page.layout[index] as Extract<Block, { blockType: 'faqAccordion' }>
+    const faqs = (block.faqs ?? []).map((faq) => (typeof faq === 'object' ? faq.id : faq))
+    if (faqs.includes(faqId)) continue
+    const layout = page.layout.map((item, i) =>
+      i === index ? ({ ...block, faqs: [...faqs, faqId] } as Block) : item,
+    )
+    await client.update({
+      collection: 'pages',
+      id: page.id,
+      locale: 'cs',
+      depth: 0,
+      data: { layout, _status: 'published' },
+    })
+  }
+}

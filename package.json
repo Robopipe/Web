@@ -18,6 +18,9 @@
     "seed:service-video": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyServiceVideo.ts",
     "seed:landing-lead-form": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyLandingLeadForm.ts",
     "seed:cookie-policy": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyCookiePolicy.ts",
+    "seed:two-variants": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyTwoVariants.ts",
+    "catalogue:build": "cross-env NODE_OPTIONS=--no-deprecation tsx catalogue/build.ts",
+    "catalogue:upload": "cross-env NODE_OPTIONS=--no-deprecation tsx catalogue/upload.ts",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"

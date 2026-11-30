@@ -12,6 +12,7 @@ import { COOKIE_POLICY, HOSTING_SENTENCE, LEAD_SOURCE_SENTENCE } from './cookieP
 import { MEDIA_ALT_CS } from './csCopyFixes'
 import { mdToLexical } from './lexical'
 import { applySeoGeo } from './seoGeo'
+import { applyTwoVariants, readTwoVariantsCopy } from './twoVariants'
 import { applyServiceVideo } from './serviceVideo'
 
 /**
@@ -2109,6 +2110,19 @@ Under the GDPR you have the right to access, correct, delete and port your data,
     payload.logger.info(
       `Service video: ${report.created.length} created, ${report.updated.length} updated, ` +
         `${report.skipped.length} skipped.`,
+    )
+  }
+
+  // Two inspection variants and the catalogue form (issue #69), the same files the production
+  // script reads. A fresh database has fewer pages than production: it applies what it can.
+  if (process.env.SKIP_SEO_GEO !== '1') {
+    const report = await applyTwoVariants(payload, readTwoVariantsCopy(), {
+      dryRun: false,
+      allowMissing: true,
+    })
+    payload.logger.info(
+      `Two variants: ${report.changed.length} changed, ${report.missing.length} missing` +
+        (report.missing.length ? ` (${report.missing.join('; ')})` : '.'),
     )
   }
 
