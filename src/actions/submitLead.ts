@@ -1,26 +1,15 @@
 'use server'
 
-import { cookies, headers } from 'next/headers'
+import { headers } from 'next/headers'
 import { z } from 'zod'
 
-import {
-  attributionFromCookies,
-  hashEmail,
-  isGoogleAdsLead,
-  type LeadAttribution,
-} from '@/lib/googleAds'
-import {
-  SOURCE_COOKIE,
-  leadSourceFields,
-  parseLanding,
-  sourceFromForm,
-  type LeadSourceFields,
-} from '@/lib/leadSource'
+import { hashEmail, isGoogleAdsLead } from '@/lib/googleAds'
+import { attributionForRequest } from '@/lib/leadAttribution'
+import { notifySales, sourceLines } from '@/lib/leadNotification'
 import { createLeadWithAttribution } from '@/lib/leadStore'
-import type { Lead } from '@/payload-types'
 import { safeErrorFields } from '@/lib/logSafe'
-import { SERVER_URL } from '@/lib/paths'
 import { getPayloadClient } from '@/lib/queries'
+import { clientIp, createRateLimiter } from '@/lib/rateLimit'
 
 const leadSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -46,46 +35,7 @@ export type LeadFormState = {
   adsUserData?: { sha256_email_address: string }
 }
 
-// Per-instance rate limit: fine on Cloud Run with min-instances=1 and low form volume.
-const submissions = new Map<string, number[]>()
-const WINDOW_MS = 60 * 60 * 1000
-const MAX_PER_WINDOW = 5
-
-const isRateLimited = (ip: string): boolean => {
-  const now = Date.now()
-  const recent = (submissions.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
-  if (recent.length >= MAX_PER_WINDOW) {
-    submissions.set(ip, recent)
-    return true
-  }
-  recent.push(now)
-  submissions.set(ip, recent)
-  return false
-}
-
-/** Hosts of this site. A referrer from one of them is not a source (issue #61). */
-const ownHosts = (headerList: Headers): string[] => {
-  const hosts = [headerList.get('x-forwarded-host'), headerList.get('host')]
-  try {
-    hosts.push(new URL(SERVER_URL).hostname)
-  } catch {
-    // A broken SERVER_URL leaves only the request hosts.
-  }
-  return hosts.flatMap((host) => (host ? host.split(',').map((one) => one.trim()) : []))
-}
-
-/** Lines for the notification email. None when the lead has no source. */
-const sourceLines = (source: Lead['attribution']): string[] =>
-  [
-    source?.utmSource && `utm_source: ${source.utmSource}`,
-    source?.utmMedium && `utm_medium: ${source.utmMedium}`,
-    source?.utmCampaign && `utm_campaign: ${source.utmCampaign}`,
-    source?.utmTerm && `utm_term: ${source.utmTerm}`,
-    source?.utmContent && `utm_content: ${source.utmContent}`,
-    source?.referrer && `Referrer: ${source.referrer}`,
-    source?.sourceFrom &&
-      `Source from: ${source.sourceFrom === 'landing' ? `first landing ${source.landedAt ?? ''}`.trim() : 'form page'}`,
-  ].filter((line): line is string => Boolean(line))
+const isRateLimited = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 5 })
 
 export async function submitLead(_prev: LeadFormState, formData: FormData): Promise<LeadFormState> {
   const parsed = leadSchema.safeParse(Object.fromEntries(formData))
@@ -98,7 +48,7 @@ export async function submitLead(_prev: LeadFormState, formData: FormData): Prom
   }
 
   const headerList = await headers()
-  const ip = headerList.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const ip = clientIp(headerList)
   if (isRateLimited(ip)) {
     return { status: 'error', error: 'rate-limit' }
   }
@@ -108,66 +58,25 @@ export async function submitLead(_prev: LeadFormState, formData: FormData): Prom
   try {
     const payload = await getPayloadClient()
 
-    // Consent and ad click at submission (issue #26). Measurement never stops the lead.
-    let attribution: LeadAttribution = { consentAnalytics: false, consentMarketing: false }
-    try {
-      const store = await cookies()
-      attribution = attributionFromCookies((name) => store.get(name)?.value, new Date())
-    } catch (attributionError) {
-      payload.logger.warn({ ...safeErrorFields(attributionError), msg: 'Lead attribution failed' })
-    }
-
-    // Visitor source (issue #61): first landing from rp_source with analytics consent wins,
-    // the form page is the fallback. Measurement never stops the lead.
-    let source: LeadSourceFields = {}
-    try {
-      const hosts = ownHosts(headerList)
-      const store = await cookies()
-      const landing = attribution.consentAnalytics
-        ? parseLanding(store.get(SOURCE_COOKIE)?.value, hosts, new Date())
-        : null
-      source = leadSourceFields(
-        landing,
-        sourceFromForm((name) => formData.get(name), hosts),
-      )
-    } catch (sourceError) {
-      payload.logger.warn({ ...safeErrorFields(sourceError), msg: 'Lead source failed' })
-    }
-    attribution = { ...attribution, ...source }
-
+    // Consent, ad click (issue #26) and visitor source (issue #61). Never stops the lead.
+    const attribution = await attributionForRequest(payload, headerList, formData)
     const stored = await createLeadWithAttribution(payload, lead, attribution)
 
-    const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
-    const to = settings.leadNotificationEmail
-    if (to) {
-      try {
-        await payload.sendEmail({
-          to,
-          subject: `New lead: ${lead.name}${lead.company ? ` (${lead.company})` : ''}`,
-          text: [
-            `Name: ${lead.name}`,
-            `Email: ${lead.email}`,
-            lead.company && `Company: ${lead.company}`,
-            lead.phone && `Phone: ${lead.phone}`,
-            lead.industry && `Industry: ${lead.industry}`,
-            lead.tier && `Pricing tier: ${lead.tier}`,
-            `Locale: ${lead.locale}`,
-            lead.sourcePage && `Page: ${lead.sourcePage}`,
-            ...sourceLines(stored.attribution),
-            '',
-            lead.message,
-          ]
-            .filter(Boolean)
-            .join('\n'),
-        })
-      } catch (emailError) {
-        // Lead is stored — a failed notification must not fail the submission.
-        payload.logger.error({
-          ...safeErrorFields(emailError),
-          msg: 'Lead notification email failed',
-        })
-      }
-    }
+    await notifySales(payload, {
+      subject: `New lead: ${lead.name}${lead.company ? ` (${lead.company})` : ''}`,
+      lines: [
+        `Name: ${lead.name}`,
+        `Email: ${lead.email}`,
+        lead.company && `Company: ${lead.company}`,
+        lead.phone && `Phone: ${lead.phone}`,
+        lead.industry && `Industry: ${lead.industry}`,
+        lead.tier && `Pricing tier: ${lead.tier}`,
+        `Locale: ${lead.locale}`,
+        lead.sourcePage && `Page: ${lead.sourcePage}`,
+        ...sourceLines(stored.attribution),
+        lead.message,
+      ],
+    })
 
     let adsUserData: LeadFormState['adsUserData']
     try {
