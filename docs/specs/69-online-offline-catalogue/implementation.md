@@ -1,6 +1,6 @@
 # #69 Dvě varianty kontroly a katalog: implementace
 
-Stav k 30. 11. 2026. Kroky 1 až 11 plánu jsou hotové. Krok 12 (seed a PDF do produkce) zůstává na schválení Filipa a Lukáše.
+Stav k 30. 11. 2026. Kroky 1 až 11 plánu jsou hotové. Změna zadání od Filipa z 30. 11. 12:06 je hotová (oddíl níže). Krok 12 (seed a PDF do produkce) zůstává na schválení Filipa a Lukáše.
 
 ## Co je hotové
 
@@ -8,7 +8,7 @@ Stav k 30. 11. 2026. Kroky 1 až 11 plánu jsou hotové. Krok 12 (seed a PDF do 
 |---|---|---|
 | 1 | Společné funkce, chování poptávky beze změny | `src/lib/rateLimit.ts`, `leadAttribution.ts`, `leadNotification.ts`, `newsletterStore.ts` |
 | 2 | Schéma a jedna migrace (jen přidání, uvolnění `NOT NULL`) | `Leads.ts`, `SiteSettings.ts`, bloky, `src/migrations/20261130_104219_two_variants_catalogue.ts` |
-| 3 | `catalogue` nejde do exportu Google Ads | `src/lib/googleAds.ts` |
+| 3 | `catalogue` nejde do exportu Google Ads. Změna zadání A to ruší: viz oddíl níže. | `src/lib/googleAds.ts` |
 | 4 | Serverová akce a e-mail návštěvníkovi | `src/actions/requestCatalogue.ts`, `src/lib/catalogueEmail.ts` |
 | 5 | Formulář na Ceníku (blok) a v patičce, věta o zásadách v poptávce, karty a cena za fotku | `CatalogueForm.tsx`, `FooterCatalogue.tsx`, `src/blocks/CatalogueForm/` |
 | 6 | `/api/catalogue/{locale}` (302, 404, `no-store`) a oddíl variant v `/llms.txt` | `src/app/api/catalogue/[locale]/route.ts`, `src/lib/llmsTxt.ts`, `src/lib/variantComparison.ts` |
@@ -16,6 +16,49 @@ Stav k 30. 11. 2026. Kroky 1 až 11 plánu jsou hotové. Krok 12 (seed a PDF do 
 | 9 | Katalog PDF, kontrola 6 stran, přetečení a cen | `catalogue/` (`build.ts`, `upload.ts`, `template.ts`, `prices.ts`, `print.css`, `content/`) |
 | 10 | E2E pro #69 (12 testů) | `tests/e2e/catalogue.e2e.spec.ts` |
 | 11 | Lint, testy, `next build`, `docker build` | výsledky níže |
+
+## Změna zadání od Filipa (30. 11. 12:06)
+
+Změna ruší rozhodnutí 1 ze zadání a pravidlo „`kind === 'catalogue'` vrací false“. Architektura (`architecture.md`, řádky 197 a 220) popisuje stav před změnou.
+
+### A. Katalog je konverze Google Ads s menší hodnotou
+
+| Bod | Výsledek | Soubory |
+|---|---|---|
+| A1 | Nová pole `catalogueConversionName` (text) a `catalogueConversionValue` (číslo, čte jen přihlášený uživatel, min 0) v `site-settings.measurement`. Pole nejsou povinná. Měna je společná `conversionCurrency`. | `src/globals/SiteSettings.ts`, migrace `src/migrations/20261130_122333_catalogue_conversion.ts` (jen `ADD COLUMN`) |
+| A2 | `conversionActions` vrací `{ lead, closed, catalogue }`. `catalogue` je null bez jména nebo platné hodnoty. Chybějící `lead`, `closed` nebo měna dává null jako dříve (export odpoví 500). | `src/lib/googleAds.ts` |
+| A3 | `isGoogleAdsLead` má stejné pravidlo pro poptávku i katalog. `toExportRows` dá pro katalog jeden řádek s akcí `catalogue` a `Order ID` `lead-{id}`. Nikdy nedá řádek `lead` ani `closed`, ani při zaškrtnutém uzavřeném zákazníkovi. Bez akce `catalogue` dá nic. | `src/lib/googleAds.ts` |
+| A4 | `requestCatalogue` vrací `adsUserData` (hash e-mailu) se stejnou podmínkou jako `submitLead`. Formulář katalogu potom volá `sendAdsUserData` jako formulář poptávky. Událost GA4 `catalogue_request` zůstává, `generate_lead` se neposílá. | `src/actions/requestCatalogue.ts`, `src/components/CatalogueForm.tsx` |
+| A5 | Seed zapíše jméno „Stazeni katalogu“ jen do prázdného pole. Hodnotu nezapíše. Místní databáze má hodnotu 300 pro testy. | `src/seed/twoVariants.ts` (`CATALOGUE_CONVERSION_NAME`) |
+| A6 | Popisy polí v administraci (`catalogueConversion*`, `conversionCurrency`, `leads.googleAdsExport`), komentáře a README. | `SiteSettings.ts`, `Leads.ts`, `README.md` |
+
+Pole `googleAdsExport` u záznamu ukazuje, že záznam splní pravidlo. U katalogu jde řádek do exportu jen s nastavenou akcí. Popis pole to říká.
+
+Hash e-mailu u katalogu přijde i bez nastavené akce `catalogue`. Formulář poptávky to dělá stejně: hash nezávisí na nastavení akcí.
+
+### B. Dvě položky v menu
+
+| Bod | Výsledek | Soubory |
+|---|---|---|
+| B1 | `seed:two-variants` přidá v cs „Kusová výroba“ a „Pásová výroba“ před položku, která vede na Ceník. Bez položky Ceník je přidá na konec. Položku se stejnou cílovou stránkou nepřidá podruhé, ani když má jiný popisek. Anglický průchod jen doplní prázdný anglický popisek („Piece production“, „Conveyor production“). Druhý běh hlásí `changed (0)`. | `src/seed/twoVariants.ts` (`applyNavItems`), `seed-assets/copy/two-variants/{cs,en}.json` (`navItems`) |
+| B2 | Menu a karty „Dvě cesty“ vedou na stejné stránky. Test to kontroluje v textech seedu i na stránce. | `tests/int/twoVariants.int.spec.ts`, `tests/e2e/catalogue.e2e.spec.ts` |
+| B3 | Snímky v `/Users/m1/.openclaw/workspace/output/robopipe-web-69/`. Výsledek níže. | |
+
+`pnpm seed` (čistá databáze) už nevytvoří položku „Úvod“. Produkce ji nemá (`removeHomeNavItem.ts`). Jinak by čistá databáze měla 8 položek a limit 7 by zápis zastavil. Na čisté databázi chybí stránka Kusové výroby, proto seed přidá jen „Pásová výroba“ (`allowMissing`).
+
+Místní databáze měla „Úvod“ a popisek „Přihlášení do aplikace“. Obojí jsem srovnal s produkcí (5 položek, „Přihlášení“), aby snímky ukazovaly produkční stav.
+
+### Hlavička se 7 položkami: položky se nevejdou
+
+Snímky proti `next start` se 7 položkami. Pro srovnání jsou uloženy snímky produkce s 5 položkami (`header-production-5-items-*`). Nic jsem neobcházel.
+
+| Šířka | cs | en |
+|---|---|---|
+| 1280 | Vejde se. Jeden řádek, mezi logem a první položkou je 16 px. `header-cs-1280.png` | Nevejde se. „Industries“ zasahuje 13 px do loga, „App login“ se zalomí na dva řádky. `header-en-1280.png` |
+| 1024 | Nevejde se. „Obory“ leží přes logo, „Případové studie“, „Kusová výroba“ a „Pásová výroba“ se zalomí na dva řádky. `header-cs-1024.png` | Nevejde se. „Industries“ leží přes logo, „Case studies“, „Piece production“ a „Conveyor production“ se zalomí. `header-en-1024.png` |
+| 390 (mobilní menu) | Všech 7 položek pod sebou, bez chyby. `mobile-menu-cs-390.png` | Všech 7 položek pod sebou, bez chyby. `mobile-menu-en-390.png` |
+
+Desktopové menu se ukáže od 1024 px (`lg`). Produkce s 5 položkami se vejde na obou šířkách. Řešení (kratší popisky, menší mezery, přechod na mobilní menu do 1280 px) je rozhodnutí pro Filipa.
 
 ## Odchylky od architektury
 
@@ -42,6 +85,7 @@ Stav k 30. 11. 2026. Kroky 1 až 11 plánu jsou hotové. Krok 12 (seed a PDF do 
 | `.env` | `DATABASE_URL=postgres://payload:payload@localhost:5469/robopipe_web_69`, `NEXT_PUBLIC_SERVER_URL=http://localhost:3069`, bez `RESEND_API_KEY` |
 | Start | `docker start robopipe-web-69-db`, potom `pnpm dev --port 3069` nebo `pnpm build && pnpm start --port 3069` |
 | Obsah | `pnpm seed:two-variants --dry-run`, potom `pnpm seed:two-variants`. Druhý běh hlásí `changed (0)`. |
+| Export | `/api/google-ads/company-leads.csv` (HTTP Basic). Hodnotu katalogu nastavte v Site settings → Measurement. |
 | PDF | `pnpm catalogue:build --base=http://localhost:3069 --locale=all --preview`, potom `pnpm catalogue:upload` |
 | Stránky | `/cs/cenik`, `/en/pricing`, `/cs`, `/en`, `/cs/kamerova-kontrola-kusova-vyroba`, `/llms.txt`, `/api/catalogue/cs` |
 | Testy | `pnpm lint`, `pnpm test:int`, `E2E_BASE_URL=http://localhost:3069 pnpm test:e2e tests/e2e/catalogue.e2e.spec.ts --project=chromium --workers=1` |
@@ -50,15 +94,17 @@ Místní databáze obsahuje kopii 7 produkčních stránek (Ceník, úvod, Kusov
 
 ## Výsledky
 
+Výsledky po změně zadání (30. 11. odpoledne). Na stroji není `pnpm`. Skripty z `package.json` jsem spustil přes `npm run`.
+
 | Kontrola | Výsledek |
 |---|---|
-| `pnpm lint` | 0 chyb, 2 varování ve starých souborech (`postcss.config.mjs`, `admin.e2e.spec.ts`) |
-| `pnpm test:int` | 471 prošlo, 1 selhal: `seoAudit40` (adresa Plynární v `src/lib/companyFacts.ts`). Soubor #69 nemění. |
-| Nové int testy | `catalogueRequest` 16, `twoVariants` 13, `catalogue` 7, vše prošlo |
-| E2E proti `next start` | #69 a formulář poptávky (`catalogue`, `landingLeadForm`, `leadSource`, `offlineConversions`): 60 prošlo, 0 selhalo, 14 přeskočeno podmínkou v testech |
+| `npm run lint` | 0 chyb, 2 varování ve starých souborech (`postcss.config.mjs`, `admin.e2e.spec.ts`) |
+| `npm run test:int` | 2 běhy: 477 a 475 prošlo z 479. Vždy selže `seoAudit40` (adresa Plynární, známá chyba). Další selhání se mění podle běhu: `homeCommentsEdge`, `landingLeadForm`, `serviceVideo`. Jde o limit 5 s na test při pomalém zápisu stránek. Samostatně a s `--testTimeout=30000` všechny prošly. Tyto soubory změna nemění. |
+| Dotčené int testy | `catalogueRequest` 21, `twoVariants` 15, `closedCustomer` 15, `closedValue` 7, `offlineConversions` 36, `offlineConversionsRound2` 14: vše prošlo |
+| E2E proti `next start` | `catalogue`, `landingLeadForm`, `leadSource`, `offlineConversions`: 62 prošlo, 0 selhalo, 14 přeskočeno podmínkou v testech |
 | `next build` | Prošel |
-| `docker build` | Prošel: `payload migrate` (nová migrace), kompilace, 56/56 statických stran. Obraz po spuštění vrátil 200 pro `/cs/cenik`, `/en/pricing`, `/cs`, `/llms.txt`. Obraz je smazaný. |
-| PDF | cs i en 6 stran, žádná strana nepřetéká |
+| `docker build` | Prošel proti čisté databázi jen s migracemi, o jednu migraci pozadu. Build spustil `payload migrate` (nová migrace `20261130_122333_catalogue_conversion`), kompilaci a 56/56 statických stran. Obraz vrátil 200 pro `/cs`, `/en`, `/cs/cenik`, `/en/pricing`, `/llms.txt`. Obraz, databáze pro build a dočasný swap jsou smazané. |
+| PDF | Beze změny od předchozího běhu: cs i en 6 stran |
 
 ## Známá omezení
 
@@ -71,6 +117,8 @@ Místní databáze obsahuje kopii 7 produkčních stránek (Ceník, úvod, Kusov
 | Reference v PDF jsou 3 případové studie z API, texty z administrace. | Výňatky obsahují dlouhé pomlčky z administrace. |
 | `docker build` proti databázi, kterou změnil `pnpm dev` (push schématu), se zastaví na otázce `payload migrate` o ztrátě dat. | Obraz jsem sestavil proti čisté databázi jen s migracemi (`NODE_ENV=production pnpm seed`). Produkční databáze push nemá. |
 | Colima VM má 2 GiB RAM. `next build` v obrazu bez swapu skončí chybou paměti. | Pro ověření jsem dočasně přidal 4 GB swap ve VM a po sestavení ho odstranil. |
+| Na Macu chybí `docker buildx`. Dockerfile potřebuje BuildKit. | `docker build` jsem spustil ve VM (`colima ssh`). Hodnoty šly jako BuildKit secrets: prázdná montáž secretu přepíše build arg. |
+| Místní databáze má záznam migrace `dev` (push schématu). `payload migrate` se zeptá na ztrátu dat. | Novou migraci jsem na místní databázi spustil přímo v SQL (2× `ADD COLUMN`) a zapsal ji do `payload_migrations`. |
 | Místně Payload e-mail jen vypíše a `catalogueSentAt` se vyplní. | Doručení přes Resend ověřit po nasazení (riziko v architektuře) |
 
 ## Texty k přepsání
@@ -87,6 +135,7 @@ Všechny texty níže jsou pracovní. Věty z `product.md` (hlavní věty karet,
 | tamtéž | `replacements[].new`, `appends[].markdown` | cs, en |
 | tamtéž | `privacy.markdown` (právní text, ověřit) | cs, en |
 | tamtéž | `faqUpdates[].question`, `faqUpdates[].answer` | cs, en |
+| tamtéž | `navItems[].label` (cs „Kusová výroba“, „Pásová výroba“ jsou od Filipa. en „Piece production“, „Conveyor production“ jsou pracovní.) | en |
 | `src/i18n/messages/{cs,en}.json` | `catalogue.*` (11 klíčů), `forms.privacyNotice` | cs, en |
 | `catalogue/content/{cs,en}.json` | všechny texty. `examples` a `pricesAtWriting` měnit jen spolu. | cs, en |
 

@@ -65,7 +65,7 @@ SEED_REMOTE_EMAIL=… SEED_REMOTE_PASSWORD=… pnpm seed:cookie-policy --remote=
 
 ## Two inspection variants and the catalogue (issue #69)
 
-`pnpm seed:two-variants` puts the content of issue #69 into an existing database: the variant comparison and the catalogue form on the pricing page, the photo price of the Standard and Pro tiers, the "Two paths" cards on the home page, the text fixes, the FAQs, the privacy paragraph and the catalogue email settings. The copy is in `seed-assets/copy/two-variants/{cs,en}.json`. `pnpm seed` applies the same files to a fresh database. The script first plans the run. When a page or a text to replace is missing, it writes nothing and exits with code 2. A repeated run changes nothing. It takes `--dry-run`, `--production` and `--remote=<URL>` like `seed:seo-geo`.
+`pnpm seed:two-variants` puts the content of issue #69 into an existing database: the variant comparison and the catalogue form on the pricing page, the photo price of the Standard and Pro tiers, the "Two paths" cards on the home page, the text fixes, the FAQs, the privacy paragraph, the catalogue email settings, the header items "Kusová výroba" and "Pásová výroba" before "Ceník" (never twice for the same page), and the name of the catalogue conversion action (only into an empty field). The copy is in `seed-assets/copy/two-variants/{cs,en}.json`. `pnpm seed` applies the same files to a fresh database. The script first plans the run. When a page or a text to replace is missing, it writes nothing and exits with code 2. A repeated run changes nothing. It takes `--dry-run`, `--production` and `--remote=<URL>` like `seed:seo-geo`.
 
 The catalogue PDF comes from `catalogue/` (texts in `catalogue/content/{cs,en}.json`). The build reads the comparison and the tiers of the pricing page from a running site, so the prices have one source. It stops when a page overflows, when there are more than 6 pages, or when the admin prices differ from the prices the examples were written with (`pricesAtWriting`).
 
@@ -77,6 +77,8 @@ SEED_REMOTE_EMAIL=… SEED_REMOTE_PASSWORD=… pnpm catalogue:upload --remote=ht
 ```
 
 Emails link to `/api/catalogue/{locale}`, which redirects to the current file. A new upload replaces the PDF for old emails too. Without a PDF for a language, the catalogue form is hidden in that language. The footer form shows only on pages without the inquiry form.
+
+A catalogue request is a Google Ads conversion with a smaller value. Set `catalogueConversionName` and `catalogueConversionValue` in *Site settings → Measurement*. `company-leads.csv` then gives one row per catalogue request that passes the same rule as an inquiry (marketing consent, company email, not a test lead). Without the name or the value, catalogue requests stay out of the export and the inquiry rows do not change. The form sends the hashed email for enhanced conversions like the inquiry form, but never `generate_lead`.
 
 ## Google Ads offline conversions
 
