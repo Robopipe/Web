@@ -293,7 +293,7 @@ describe('seed:two-variants', () => {
         : item,
     )
     const enStep = applyNavItems(enItems, wanted(copy.en), 2, en)
-    expect(labels(enStep.items).slice(2, 4)).toEqual(['Piece production', 'Conveyor production'])
+    expect(labels(enStep.items).slice(2, 4)).toEqual(['Small batches', 'Conveyor lines'])
     expect(enStep.items).toHaveLength(7)
     expect(applyNavItems(enStep.items, wanted(copy.en), 2, en).changes).toEqual([])
 

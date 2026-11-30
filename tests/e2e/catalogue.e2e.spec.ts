@@ -46,8 +46,8 @@ const PAGES = {
     nav: [
       'Industries',
       'Case studies',
-      'Piece production',
-      'Conveyor production',
+      'Small batches',
+      'Conveyor lines',
       'Pricing',
       'Blog',
       'Contact',

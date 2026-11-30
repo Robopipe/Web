@@ -40,7 +40,7 @@ Hash e-mailu u katalogu přijde i bez nastavené akce `catalogue`. Formulář po
 
 | Bod | Výsledek | Soubory |
 |---|---|---|
-| B1 | `seed:two-variants` přidá v cs „Kusová výroba“ a „Pásová výroba“ před položku, která vede na Ceník. Bez položky Ceník je přidá na konec. Položku se stejnou cílovou stránkou nepřidá podruhé, ani když má jiný popisek. Anglický průchod jen doplní prázdný anglický popisek („Piece production“, „Conveyor production“). Druhý běh hlásí `changed (0)`. | `src/seed/twoVariants.ts` (`applyNavItems`), `seed-assets/copy/two-variants/{cs,en}.json` (`navItems`) |
+| B1 | `seed:two-variants` přidá v cs „Kusová výroba“ a „Pásová výroba“ před položku, která vede na Ceník. Bez položky Ceník je přidá na konec. Položku se stejnou cílovou stránkou nepřidá podruhé, ani když má jiný popisek. Anglický průchod jen doplní prázdný anglický popisek („Small batches“, „Conveyor lines“). Druhý běh hlásí `changed (0)`. | `src/seed/twoVariants.ts` (`applyNavItems`), `seed-assets/copy/two-variants/{cs,en}.json` (`navItems`) |
 | B2 | Menu a karty „Dvě cesty“ vedou na stejné stránky. Test to kontroluje v textech seedu i na stránce. | `tests/int/twoVariants.int.spec.ts`, `tests/e2e/catalogue.e2e.spec.ts` |
 | B3 | Snímky v `/Users/m1/.openclaw/workspace/output/robopipe-web-69/`. Výsledek níže. | |
 
@@ -87,6 +87,26 @@ Tlačítko „Domluvit demo“ v liště je vidět na všech šířkách, také 
 E2E na tomto stroji potřebují `PLAYWRIGHT_CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`. Chromium od Playwright není stažený.
 
 Výsledky: `npm run lint` 0 chyb (2 stará varování). `twoVariants.int` 15 prošlo. E2E `catalogue`, `consent`, `offlineConversions` proti `next start`: 60 prošlo, 0 selhalo.
+
+### Schválené texty (30. 11. odpoledne)
+
+Zdroj: `texty-navrh.json` (67 hodnot). Každá stará hodnota souhlasila. Diff mění jen tyto hodnoty.
+
+| Soubor | Hodnot |
+|---|---|
+| `seed-assets/copy/two-variants/cs.json` | 16 |
+| `seed-assets/copy/two-variants/en.json` | 25 |
+| `catalogue/content/cs.json` | 9 |
+| `catalogue/content/en.json` | 16 |
+| `src/i18n/messages/en.json` | 1 |
+
+Anglické položky menu jsou nyní „Small batches“ a „Conveyor lines“. Testy `twoVariants.int` a `catalogue.e2e` jsou upravené.
+
+Místní databáze měla starší verzi textů z předchozího seedu. Seed proto hlásil `missing (6)` a nic nezapsal. Jednorázový skript (není v repu) vrátil 6 nahrazených textů na produkční znění. Odstranil staré připojené odstavce (Detekce vad, Ochrana osobních údajů) a přepsal 2 anglické popisky menu. Seed nepřepíše vyplněný popisek. Potom `seed:two-variants` prošel a `--dry-run` hlásí `changed (0)`, `missing (0)`. Produkce seed #69 ještě nemá, tam tento krok není potřeba.
+
+Katalog PDF: `catalogue:build` selže pro cs i en. Strana 4 (Parametry) přeteče o 8 px. Vysvětlení u řádku „Internet“ má nyní dva řádky místo jednoho. Na náhledu se nic neořízne, ale kontrola sestavení PDF nevytvoří. Texty jsem neměnil. Náhledy bez kontroly: `texty-diag-robopipe-catalogue-*` ve výstupní složce. Rozhodnutí (kratší text nebo menší mezery) je na Filipovi.
+
+Výsledky: `npm run lint` 0 chyb (2 stará varování). Int `twoVariants` 15, `catalogue` 7, `catalogueRequest` 21: 43 prošlo. E2E `catalogue`, `consent`, `offlineConversions` proti `next start`: 60 prošlo, 0 selhalo. Hlavička en na 1280 px: jeden řádek, mezi logem a první položkou 101 px. Snímky `texty-*-1280.png`.
 
 ## Odchylky od architektury
 
@@ -163,7 +183,7 @@ Všechny texty níže jsou pracovní. Věty z `product.md` (hlavní věty karet,
 | tamtéž | `replacements[].new`, `appends[].markdown` | cs, en |
 | tamtéž | `privacy.markdown` (právní text, ověřit) | cs, en |
 | tamtéž | `faqUpdates[].question`, `faqUpdates[].answer` | cs, en |
-| tamtéž | `navItems[].label` (cs „Kusová výroba“, „Pásová výroba“ jsou od Filipa. en „Piece production“, „Conveyor production“ jsou pracovní.) | en |
+| tamtéž | `navItems[].label` (cs „Kusová výroba“, „Pásová výroba“ jsou od Filipa. en „Small batches“, „Conveyor lines“ jsou schválené.) | en |
 | `src/i18n/messages/{cs,en}.json` | `catalogue.*` (11 klíčů), `forms.privacyNotice` | cs, en |
 | `catalogue/content/{cs,en}.json` | všechny texty. `examples` a `pricesAtWriting` měnit jen spolu. | cs, en |
 

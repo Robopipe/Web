@@ -4,9 +4,9 @@
   "footer": "robopipe.io",
   "intro": {
     "heading": "Kamerová kontrola kvality, kterou si nastavíte sami",
-    "lead": "Robopipe kontroluje výrobky kamerou s umělou inteligencí. Nabízí dvě varianty kontroly. Liší se tím, co potřebují na začátku a jak rychle vyhodnotí jeden kus.",
+    "lead": "Robopipe kontroluje výrobky průmyslovou kamerou s AI. Nabízí dvě varianty kontroly, které se liší rychlostí vyhodnocení, nároky na přípravu a místem zpracování snímků.",
     "paragraphs": [
-      "Kontrola z jedné fotky se hodí na ruční pracoviště a kusovou výrobu. Kontrola v taktu linky hlídá každý kus na běžícím pásu.",
+      "Kontrola z jedné fotky se hodí pro ruční pracoviště a kusovou výrobu. Kontrola v taktu linky hlídá každý kus na běžícím pásu.",
       "Kamera a měsíční tarif jsou u obou variant stejné. Tento katalog vám pomůže vybrat variantu a spočítat cenu."
     ],
     "contentsHeading": "Obsah",
@@ -63,7 +63,7 @@
         "variant": 0
       },
       {
-        "situation": "Pás s kusy rychleji než jeden za 5 sekund",
+        "situation": "Linka rychlejší než jeden kus za 5 sekund",
         "variant": 1
       },
       {
@@ -80,17 +80,17 @@
     "heading": "Parametry",
     "lead": "Co každý parametr znamená v praxi.",
     "explanations": [
-      "Kontrole z jedné fotky stačí jedna fotka správného kusu. Kontrola v taktu linky potřebuje sadu snímků, jejich označení a trénink modelu.",
-      "Snímky kontroly z jedné fotky zpracuje cloud Google. Kontrola v taktu linky vyhodnocuje snímky v jednotce u linky.",
+      "U kontroly z jedné fotky spustíte nový díl hned z jednoho snímku. Pro kontrolu v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model.",
+      "U kontroly z jedné fotky snímky zpracuje cloud Google. U kontroly v taktu linky běží model přímo v jednotce u linky.",
       "Do 5 sekund stačí tam, kde obsluha pokládá kusy ručně. Na pásu kontrola v taktu linky zkontroluje každý kus do 50 ms.",
-      "Kontrola z jedné fotky potřebuje připojení k internetu. Kontrola v taktu linky funguje i offline.",
-      "U kontroly z jedné fotky odchází každý snímek do cloudu Google. U kontroly v taktu linky snímky bez souhlasu zákazníka neopouštějí závod.",
-      "Obě varianty používají stejnou kameru a stejný měsíční tarif."
+      "Pracoviště s kontrolou z jedné fotky musí být připojené k internetu. Kontrola v taktu linky běží i v hale bez sítě.",
+      "U kontroly z jedné fotky odchází každý snímek do cloudu Google. U kontroly v taktu linky snímky bez vašeho souhlasu neopouštějí závod.",
+      "Obě varianty běží na stejné kameře IP67 se stejným měsíčním tarifem."
     ]
   },
   "pricing": {
     "heading": "Ceník",
-    "lead": "Cena za kameru a měsíc. Kontrola z jedné fotky má u tarifu cenu za fotku. Kontrola v taktu linky žádný poplatek za fotku nemá.",
+    "lead": "Měsíční cena platí za jednu kameru. U kontroly z jedné fotky se účtuje vyhodnocení snímků podle tarifu. Kontrola v taktu linky poplatek za fotku nemá.",
     "tierLabel": "Tarif",
     "priceLabel": "Cena za kameru a měsíc",
     "photoLabel": "Kontrola z jedné fotky",

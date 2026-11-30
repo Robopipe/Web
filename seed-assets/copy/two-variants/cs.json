@@ -7,12 +7,12 @@
       {
         "label": "Parametry",
         "rows": [
-          { "label": "Co potřebuje na začátku", "values": ["1 fotku správného kusu", "Sadu snímků, označení a trénink"] },
+          { "label": "Co je potřeba na začátku", "values": ["1 fotka správného kusu", "Sada snímků, označení a trénink"] },
           { "label": "Kde se snímek vyhodnotí", "values": ["V cloudu Google", "V jednotce u linky"] },
           { "label": "Doba jednoho vyhodnocení", "values": ["Do 5 sekund", "Do 50 ms"] },
           { "label": "Internet", "values": ["Nutný", "Není nutný"] },
-          { "label": "Snímky opouštějí závod", "values": ["Ano, každý snímek", "Ne bez souhlasu zákazníka"] },
-          { "label": "Kamera a měsíční tarif", "values": ["Stejné jako dnes", "Stejné jako dnes"] }
+          { "label": "Snímky opouštějí závod", "values": ["Ano, každý snímek", "Bez vašeho souhlasu ne"] },
+          { "label": "Kamera a měsíční tarif", "values": ["Stejné pro obě", "Stejné pro obě"] }
         ]
       }
     ]
@@ -23,7 +23,7 @@
   },
   "twoPaths": {
     "heading": "Dvě cesty ke kontrole kvality",
-    "text": "Vyberte variantu podle tempa výroby. Kamera i měsíční tarif jsou u obou stejné.",
+    "text": "Zvolte variantu podle tempa a podmínek výroby. Kamera i měsíční tarif jsou u obou stejné.",
     "cards": [
       {
         "title": "Kontrola z jedné fotky",
@@ -47,7 +47,7 @@
   },
   "catalogueSettings": {
     "emailSubject": "Katalog a ceník Robopipe",
-    "emailBody": "Dobrý den,\n\nděkujeme za zájem o Robopipe. Katalog a ceník najdete zde:\n{link}\n\nKdyž budete chtít poradit s výběrem varianty, odpovězte na tento e-mail.\n\nTým Robopipe",
+    "emailBody": "Dobrý den,\n\nděkujeme za zájem o Robopipe. Katalog a ceník si stáhnete zde:\n{link}\n\nPokud budete chtít poradit s výběrem varianty, stačí odpovědět na tento e-mail.\n\nTým Robopipe",
     "newsletterConsentText": "Chci dostávat novinky"
   },
   "replacements": [
@@ -55,17 +55,17 @@
     {
       "slug": "home",
       "old": "Nový produkt přidáte do kontroly za pár minut. Vyfotíte několik dobrých kusů, potvrdíte vzor a Robopipe spustí kontrolu. Nečekáte na výjezd technika ani na podporu.",
-      "new": "Nový produkt přidáte do kontroly sami. U kontroly z jedné fotky stačí jedna fotka správného kusu. U kontroly v taktu linky vyfotíte několik dobrých kusů, označíte je a model se na nich naučí. Nečekáte na výjezd technika ani na podporu."
+      "new": "Nový produkt přidáte do kontroly sami. U kontroly z jedné fotky stačí jedna fotka správného kusu. U kontroly v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model. Nečekáte na výjezd technika ani na podporu."
     },
     {
       "slug": "kamerova-kontrola-kusova-vyroba",
       "old": "Obsluha položí kus pod kameru, kamera sama pozná, že je pod ní nový kus, a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje žádné čidlo. Pro kusovou výrobu používá Robopipe online model, který je chytřejší než model na řídicí jednotce a vyžaduje připojení k internetu. Kontrola jednoho kusu trvá až 5 sekund. Na ručním pracovišti, kde obsluha kus pokládá, to nevadí. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka ",
-      "new": "Obsluha položí kus pod kameru, kamera sama pozná, že je pod ní nový kus, a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje žádné čidlo. Pro kusovou výrobu používá Robopipe kontrolu z jedné fotky. Snímek zpracuje cloud Google, proto kontrola potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund. Na ručním pracovišti, kde obsluha kus pokládá, to nevadí. V tarifu Standard stojí vyhodnocení 0,15 Kč za fotku, v tarifu Pro je vyhodnocení za 5 000 Kč měsíčně v ceně. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka "
+      "new": "Obsluha položí kus pod kameru, kamera ho sama rozpozná a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje čidlo. Pro kusovou výrobu slouží kontrola z jedné fotky. Snímek zpracuje cloud Google, proto pracoviště potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund, což při ručním zakládání provoz nebrzdí. V tarifu Standard stojí každá fotka 0,15 Kč od první. Tarif Pro má v ceně vyhodnocení za 5 000 Kč měsíčně a další fotka stojí 0,15 Kč. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka "
     },
     {
       "slug": "kamerova-kontrola-kusova-vyroba",
       "old": "Kameru nikdo neprogramuje pravidly typu „škrábanec delší než 2 mm je vada“. Online modelu ukážete jednu fotku správného kusu nebo jiný podklad, například podklad z CADu. Podle něj se naučí, co je v pořádku a co ne.",
-      "new": "Kameru nikdo neprogramuje pravidly typu „škrábanec delší než 2 mm je vada“. Kontrole z jedné fotky ukážete jednu fotku správného kusu. Podle ní se naučí, co je v pořádku a co ne."
+      "new": "Kameru nikdo neprogramuje pravidly typu „škrábanec delší než 2 mm je vada“. U kontroly z jedné fotky stačí nahrát jednu fotku správného kusu. Systém z ní sám pozná, co je v pořádku a co vada."
     },
     {
       "slug": "kamerova-kontrola-kusova-vyroba",
@@ -90,17 +90,17 @@
     },
     {
       "slug": "detekce-vad-na-vyrobni-lince",
-      "markdown": "Pro ruční pracoviště a kusovou výrobu je [kontrola z jedné fotky](/cs/kamerova-kontrola-kusova-vyroba). Stačí jí jedna fotka správného kusu."
+      "markdown": "Pro ruční pracoviště a kusovou výrobu slouží [kontrola z jedné fotky](/cs/kamerova-kontrola-kusova-vyroba), které stačí jedna fotka správného kusu."
     }
   ],
   "privacy": {
-    "markdown": "**Katalog a ceník.** Když si vyžádáte katalog, uložíme váš e-mail, jazyk, stránku formuláře a zdroj návštěvy. E-mail s odkazem na katalog odešle služba Resend. Když zaškrtnete novinky, uložíme také čas a znění souhlasu. Souhlas můžete kdykoli odvolat e-mailem.\n\n**Kontrola z jedné fotky.** U kontroly z jedné fotky snímky zpracuje cloud Google. U kontroly v taktu linky se snímky vyhodnotí v jednotce u linky."
+    "markdown": "**Katalog a ceník.** Když si vyžádáte katalog, uložíme váš e-mail, jazyk, stránku s formulářem a zdroj návštěvy. E-mail s odkazem na katalog odešleme přes službu Resend. Pokud zaškrtnete odběr novinek, uložíme také čas a znění souhlasu. Souhlas můžete kdykoli odvolat e-mailem.\n\n**Kontrola z jedné fotky.** U kontroly z jedné fotky zpracuje snímky cloud Google. U kontroly v taktu linky se snímky vyhodnocují v jednotce u linky."
   },
   "faqUpdates": [
     {
       "key": "workshop-internet",
       "question": "Funguje kontrola na dílně bez připojení k internetu?",
-      "answer": "Kontrola z jedné fotky ne. Snímek zpracuje cloud Google, proto potřebuje internet. Bez internetu funguje kontrola v taktu linky, která snímky vyhodnotí v jednotce u linky. Snímek každého zkontrolovaného kusu slouží jako doklad pro audit a řešení reklamací."
+      "answer": "Kontrola z jedné fotky ne, protože snímky zpracuje cloud Google a pracoviště potřebuje internet. Bez internetu funguje kontrola v taktu linky, která snímky vyhodnocuje přímo v jednotce u linky. Snímek každého zkontrolovaného kusu slouží jako doklad pro audit a reklamace."
     },
     {
       "key": "line-internet",
@@ -120,7 +120,7 @@
     {
       "key": "add-products",
       "question": "Můžeme nové produkty přidávat sami?",
-      "answer": "Ano. Nový produkt si přidáte sami. U kontroly z jedné fotky stačí jedna fotka správného kusu. U kontroly v taktu linky stačí ukázat několik správných kusů, označit je a model se na nich naučí. Obojí zvládnete bez techniků a bez čekání na výjezd dodavatele."
+      "answer": "Ano, nový produkt si přidáte sami. U kontroly z jedné fotky stačí jedna fotka správného kusu. U kontroly v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model. Obojí zvládnete bez techniků a bez čekání na výjezd dodavatele."
     },
     {
       "key": "images-where",
@@ -131,7 +131,7 @@
     {
       "key": "evaluation-price",
       "question": "Kolik stojí vyhodnocení fotky?",
-      "answer": "U kontroly z jedné fotky stojí v tarifu Standard každá fotka 0,15 Kč od první. V tarifu Pro je vyhodnocení za 5 000 Kč měsíčně v ceně, to je asi 33 000 fotek. Každá další fotka stojí 0,15 Kč. Kontrola v taktu linky žádný poplatek za fotku nemá.",
+      "answer": "U kontroly z jedné fotky zaplatíte v tarifu Standard 0,15 Kč za každou fotku od první. Tarif Pro má v ceně vyhodnocení za 5 000 Kč měsíčně, tedy asi 33 000 fotek. Každá další fotka stojí 0,15 Kč. Kontrola v taktu linky žádný poplatek za fotku nemá.",
       "pages": ["cenik"]
     },
     {

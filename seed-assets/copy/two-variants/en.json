@@ -7,23 +7,23 @@
       {
         "label": "Parameters",
         "rows": [
-          { "label": "What it needs to start", "values": ["1 photo of a good part", "A set of images, labels and training"] },
-          { "label": "Where the image is evaluated", "values": ["In Google Cloud", "In the unit at the line"] },
+          { "label": "What you need to start", "values": ["1 photo of a good part", "Image set, labelling and training"] },
+          { "label": "Where images are evaluated", "values": ["In Google Cloud", "On the unit at the line"] },
           { "label": "Time per evaluation", "values": ["Within 5 seconds", "Within 50 ms"] },
           { "label": "Internet", "values": ["Required", "Not required"] },
-          { "label": "Images leave the plant", "values": ["Yes, every image", "Not without the customer's consent"] },
-          { "label": "Camera and monthly plan", "values": ["Same as today", "Same as today"] }
+          { "label": "Images leave the plant", "values": ["Yes, every image", "No, not without your consent"] },
+          { "label": "Camera and monthly plan", "values": ["Same for both", "Same for both"] }
         ]
       }
     ]
   },
   "photoPrices": {
     "Standard": "One-Photo Inspection: CZK 0.15 per photo from the first one",
-    "Pro": "One-Photo Inspection: evaluation worth CZK 5,000 per month included (about 33,000 photos). Each further photo CZK 0.15"
+    "Pro": "One-Photo Inspection: evaluation worth CZK 5,000 per month included (about 33,000 photos). Each additional photo CZK 0.15"
   },
   "twoPaths": {
     "heading": "Two ways to inspect quality",
-    "text": "Choose the variant by the pace of your production. The camera and the monthly plan are the same for both.",
+    "text": "Choose the variant for your production pace and site. Both use the same camera and monthly plan.",
     "cards": [
       {
         "title": "One-Photo Inspection",
@@ -35,7 +35,7 @@
       {
         "title": "Line-Speed Inspection",
         "text": "A model trained on your images checks every part within 50 ms, even without internet.",
-        "points": ["Evaluation within 50 ms", "Works without internet", "Images stay in the plant unless you agree"],
+        "points": ["Evaluation within 50 ms", "Works without internet", "Images never leave the plant without your consent"],
         "linkLabel": "Camera quality inspection on the line",
         "page": "camera-quality-inspection"
       }
@@ -43,11 +43,11 @@
   },
   "catalogueForm": {
     "heading": "Download the catalogue and price list",
-    "text": "Both inspection variants, their parameters and the price list in one PDF. We will email it to you."
+    "text": "Both inspection variants, parameters and the price list in one PDF. We will email it to you."
   },
   "catalogueSettings": {
     "emailSubject": "Robopipe catalogue and price list",
-    "emailBody": "Hello,\n\nthank you for your interest in Robopipe. Here is the catalogue and price list:\n{link}\n\nIf you want help choosing a variant, reply to this email.\n\nThe Robopipe team",
+    "emailBody": "Hello,\n\nThank you for your interest in Robopipe. Download the catalogue and price list here:\n{link}\n\nIf you need help choosing a variant, simply reply to this email.\n\nRobopipe team",
     "newsletterConsentText": "I want to receive news"
   },
   "replacements": [
@@ -55,17 +55,17 @@
     {
       "slug": "home",
       "old": "Add a new product to check yourself in minutes. Photograph a few good pieces, confirm the reference and Robopipe starts checking. No waiting for a technician call-out or support.",
-      "new": "Add a new product to check yourself. One-Photo Inspection needs one photo of a good part. For Line-Speed Inspection you photograph a few good pieces, label them and the model learns from them. No waiting for a technician call-out or support."
+      "new": "You add new products to inspection yourself. One-Photo Inspection needs one photo of a good part. For Line-Speed Inspection, you capture a set of parts, label them and train the model. No waiting for a technician call-out or support."
     },
     {
       "slug": "camera-quality-control-small-batch-production",
       "old": "The operator places the part under the camera, and the camera detects the new part and starts the check itself. The operator does not press anything, and the workstation does not need a sensor. For small-batch production, Robopipe uses an online model that is smarter than the model on a control unit and requires an internet connection. Checking one part takes up to 5 seconds. At a manual workstation where the operator places the part, this does not matter. The operator sees the result on a tablet or shop-floor screen. The ",
-      "new": "The operator places the part under the camera, and the camera detects the new part and starts the check itself. The operator does not press anything, and the workstation does not need a sensor. For small-batch production, Robopipe uses One-Photo Inspection. Google Cloud processes the image, so the check needs an internet connection. Evaluating one part takes within 5 seconds. At a manual workstation where the operator places the part, this does not matter. On the Standard plan an evaluation costs CZK 0.15 per photo, and the Pro plan includes evaluation worth CZK 5,000 per month. The operator sees the result on a tablet or shop-floor screen. The "
+      "new": "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses One-Photo Inspection. Google Cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each photo costs CZK 0.15 from the first one. The Pro plan includes evaluation worth CZK 5,000 per month, and each additional photo costs CZK 0.15. The operator sees the result on a tablet or shop-floor screen. The "
     },
     {
       "slug": "camera-quality-control-small-batch-production",
       "old": "Nobody programmes the camera with rules such as \"a scratch longer than 2 mm is a defect\". You show the online model one photo of a good part or another reference, such as CAD data. From that reference, the model learns what is acceptable and what is not.",
-      "new": "Nobody programmes the camera with rules such as \"a scratch longer than 2 mm is a defect\". You show One-Photo Inspection one photo of a good part. From that photo, it learns what is acceptable and what is not."
+      "new": "Nobody programmes the camera with rules such as \"a scratch longer than 2 mm is a defect\". With One-Photo Inspection, you upload one photo of a good part. From that photo, the system tells good parts from defects."
     },
     {
       "slug": "camera-quality-control-small-batch-production",
@@ -90,22 +90,22 @@
     },
     {
       "slug": "defect-detection",
-      "markdown": "For manual workstations and small-batch production there is [One-Photo Inspection](/en/camera-quality-control-small-batch-production). It needs one photo of a good part."
+      "markdown": "For manual workstations and small-batch production, use [One-Photo Inspection](/en/camera-quality-control-small-batch-production), which needs just one photo of a good part."
     }
   ],
   "privacy": {
-    "markdown": "**Catalogue and price list.** When you request the catalogue, we store your email, language, the form page and the visit source. Resend sends the email with the catalogue link. When you tick the news box, we also store the time and the wording of your consent. You can withdraw the consent by email at any time.\n\n**One-Photo Inspection.** With One-Photo Inspection, Google Cloud processes the images. With Line-Speed Inspection, the unit at the line evaluates the images."
+    "markdown": "**Catalogue and price list.** When you request the catalogue, we store your email address, language, the page with the form and the visit source. We deliver the email with the catalogue link via Resend. If you opt in to news, we also store the time and wording of your consent. You can withdraw your consent by email at any time.\n\n**One-Photo Inspection.** With One-Photo Inspection, Google Cloud processes the images. With Line-Speed Inspection, images are evaluated on the unit at the line."
   },
   "faqUpdates": [
     {
       "key": "workshop-internet",
       "question": "Does workshop inspection work without an internet connection?",
-      "answer": "One-Photo Inspection does not. Google Cloud processes the image, so it needs internet. Line-Speed Inspection works without internet because the unit at the line evaluates the images. The image of every inspected part serves as proof for audits and claim handling."
+      "answer": "One-Photo Inspection does not, because Google Cloud processes the images and the workstation needs internet. Line-Speed Inspection works without internet because it evaluates images on the unit at the line. Every saved image serves as proof for audits and claims."
     },
     {
       "key": "line-internet",
       "question": "Does inspection work without internet?",
-      "answer": "Line-Speed Inspection does. The model judges images on the unit at the line, so it also works offline. One-Photo Inspection needs internet because Google Cloud processes the images."
+      "answer": "Line-Speed Inspection does. The model evaluates images on the unit at the line, so it works offline. One-Photo Inspection needs internet because Google Cloud processes the images."
     },
     {
       "key": "new-part",
@@ -120,17 +120,17 @@
     {
       "key": "add-products",
       "question": "Can we add new products ourselves?",
-      "answer": "Yes. You add new products yourself. One-Photo Inspection needs one photo of a good part. For Line-Speed Inspection you show the camera a few good examples, label them and the model learns from them. Both work without engineers or vendor visits."
+      "answer": "Yes, you add new products yourself. One-Photo Inspection needs one photo of a good part. For Line-Speed Inspection, you capture a set of parts, label them and train the model. You handle both without engineers or vendor visits."
     },
     {
       "key": "images-where",
       "question": "Where do the inspection images go?",
-      "answer": "With One-Photo Inspection, Google Cloud processes every image. With Line-Speed Inspection, the unit at the line evaluates the images, and they do not leave the plant without your consent."
+      "answer": "With One-Photo Inspection, Google Cloud processes every image. With Line-Speed Inspection, images are evaluated on the unit at the line and never leave the plant without your consent."
     },
     {
       "key": "evaluation-price",
-      "question": "How much does a photo evaluation cost?",
-      "answer": "With One-Photo Inspection, every photo costs CZK 0.15 from the first one on the Standard plan. The Pro plan includes evaluation worth CZK 5,000 per month, which is about 33,000 photos. Each further photo costs CZK 0.15. Line-Speed Inspection has no fee per photo."
+      "question": "How much does photo evaluation cost?",
+      "answer": "With One-Photo Inspection, each photo on the Standard plan costs CZK 0.15 from the first one. The Pro plan includes evaluation worth CZK 5,000 per month, or about 33,000 photos. Each additional photo costs CZK 0.15. Line-Speed Inspection has no fee per photo."
     },
     {
       "key": "switch-variant",
@@ -139,7 +139,7 @@
     }
   ],
   "navItems": [
-    { "label": "Piece production", "page": "camera-quality-control-small-batch-production" },
-    { "label": "Conveyor production", "page": "camera-quality-inspection" }
+    { "label": "Small batches", "page": "camera-quality-control-small-batch-production" },
+    { "label": "Conveyor lines", "page": "camera-quality-inspection" }
   ]
 }

@@ -140,7 +140,7 @@
     "submit": "Send the catalogue",
     "submitting": "Sending…",
     "successTitle": "The catalogue is on its way",
-    "successText": "We sent the link to the PDF to your email.",
+    "successText": "We have sent the PDF link to your email.",
     "error": "Sending failed. Please try again.",
     "rateLimit": "Too many attempts. Please try again later."
   }

@@ -4,10 +4,10 @@
   "footer": "robopipe.io",
   "intro": {
     "heading": "Camera quality inspection you set up yourself",
-    "lead": "Robopipe inspects products with an AI camera. It offers two inspection variants. They differ in what they need to start and how fast they evaluate one part.",
+    "lead": "Robopipe inspects products with an industrial AI camera. It offers two inspection variants that differ in evaluation speed, setup input and where images are processed.",
     "paragraphs": [
       "One-Photo Inspection suits manual workstations and small-batch production. Line-Speed Inspection checks every part on a running belt.",
-      "The camera and the monthly plan are the same for both variants. This catalogue helps you choose a variant and work out the price."
+      "Both variants use the same camera and monthly plan. This catalogue helps you choose the right variant and calculate the price."
     ],
     "contentsHeading": "Contents",
     "contents": [
@@ -37,21 +37,21 @@
         "points": [
           "Evaluation within 50 ms",
           "Works without internet",
-          "Images stay in the plant unless you agree"
+          "Images never leave the plant without your consent"
         ]
       }
     ]
   },
   "choice": {
     "heading": "How to choose a variant",
-    "lead": "The pace of production, the internet connection and whether images may leave the plant decide.",
-    "ruleHeading": "Choice rule",
+    "lead": "Your choice depends on production pace, internet access and whether images may leave the plant.",
+    "ruleHeading": "Decision rule",
     "situationsHeading": "Typical situations",
     "situationLabel": "Situation",
     "variantLabel": "Suitable variant",
     "situations": [
       {
-        "situation": "Manual workstation, the operator places the part under the camera",
+        "situation": "Manual workstation where an operator places parts under the camera",
         "variant": 0
       },
       {
@@ -63,7 +63,7 @@
         "variant": 0
       },
       {
-        "situation": "A belt with more than one part every 5 seconds",
+        "situation": "Line faster than one part every 5 seconds",
         "variant": 1
       },
       {
@@ -80,22 +80,22 @@
     "heading": "Parameters",
     "lead": "What each parameter means in practice.",
     "explanations": [
-      "One-Photo Inspection needs one photo of a good part. Line-Speed Inspection needs a set of images, their labels and model training.",
-      "Google Cloud processes the images of One-Photo Inspection. Line-Speed Inspection evaluates the images in the unit at the line.",
+      "With One-Photo Inspection, you check a new part from one photo. For Line-Speed Inspection, you capture a set of parts, label them and train the model.",
+      "With One-Photo Inspection, Google Cloud processes the images. With Line-Speed Inspection, the model runs on the unit at the line.",
       "Within 5 seconds is enough where an operator places parts by hand. On a belt, Line-Speed Inspection checks every part within 50 ms.",
-      "One-Photo Inspection needs an internet connection. Line-Speed Inspection also works offline.",
-      "With One-Photo Inspection every image goes to Google Cloud. With Line-Speed Inspection images do not leave the plant without the customer's consent.",
-      "Both variants use the same camera and the same monthly plan."
+      "One-Photo Inspection needs internet at the station. Line-Speed Inspection also runs in halls with no network.",
+      "With One-Photo Inspection, every image goes to Google Cloud. With Line-Speed Inspection, images never leave the plant without your consent.",
+      "Both variants run on the same IP67 camera with the same monthly plan."
     ]
   },
   "pricing": {
     "heading": "Price list",
-    "lead": "Price per camera and month. One-Photo Inspection has a price per photo in each plan. Line-Speed Inspection has no fee per photo.",
+    "lead": "Monthly price per camera. With One-Photo Inspection, photo evaluation is billed according to your plan. Line-Speed Inspection has no fee per photo.",
     "tierLabel": "Plan",
-    "priceLabel": "Price per camera and month",
+    "priceLabel": "Monthly price per camera",
     "photoLabel": "One-Photo Inspection",
     "examplesHeading": "Calculation examples",
-    "footnote": "Prices exclude VAT. The examples use Czech crowns, the currency of the photo price. The current price list is at robopipe.io/en/pricing."
+    "footnote": "Prices exclude VAT. Examples are shown in CZK, matching the per-photo fee. See current pricing at robopipe.io/en/pricing."
   },
   "examples": [
     {
@@ -134,7 +134,7 @@
     "heading": "References and contact",
     "referencesHeading": "Where Robopipe inspects",
     "contactHeading": "Contact",
-    "lead": "We are glad to help you choose a variant and arrange a demo on your own products.",
+    "lead": "We will gladly help you choose a variant and run a demo on your own products.",
     "person": "",
     "cta": "Book a demo: robopipe.io/en/contact"
   }
