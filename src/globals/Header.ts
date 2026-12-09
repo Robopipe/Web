@@ -19,7 +19,26 @@ export const Header: GlobalConfig = {
       name: 'navItems',
       type: 'array',
       maxRows: 7,
-      fields: [linkField()],
+      admin: {
+        description:
+          'Top-level items. An item with groups opens a submenu on click. Its own link is then not used.',
+      },
+      fields: [
+        linkField(),
+        {
+          name: 'groups',
+          type: 'array',
+          maxRows: 3,
+          admin: {
+            description: 'Submenu columns (issue #70). Leave empty for a plain link.',
+            initCollapsed: true,
+          },
+          fields: [
+            { name: 'title', type: 'text', required: true, localized: true },
+            { name: 'links', type: 'array', maxRows: 8, fields: [linkField()] },
+          ],
+        },
+      ],
     },
     {
       name: 'secondaryLink',

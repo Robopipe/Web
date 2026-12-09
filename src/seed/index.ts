@@ -14,6 +14,7 @@ import { mdToLexical } from './lexical'
 import { applySeoGeo } from './seoGeo'
 import { applyTwoVariants, readTwoVariantsCopy } from './twoVariants'
 import { applyServiceVideo } from './serviceVideo'
+import { writeSolutionsMenu } from './solutionsMenu'
 
 /**
  * Development/staging seed: the full site content from the approved design
@@ -1900,8 +1901,8 @@ Under the GDPR you have the right to access, correct, delete and port your data,
   const headerData = (loc: 'cs' | 'en') =>
     withRowIds(
       {
-        // No "Úvod" item, as in production (removeHomeNavItem.ts). seed:two-variants adds
-        // two items before "Ceník" and the limit is 7 (issue #69).
+        // No "Úvod" item, as in production (removeHomeNavItem.ts). Issue #70: "Kontakt" is in
+        // the footer only. writeSolutionsMenu adds the "Řešení" submenu after the pages exist.
         navItems: [
           {
             link: {
@@ -1925,13 +1926,6 @@ Under the GDPR you have the right to access, correct, delete and port your data,
             },
           },
           { link: { label: 'Blog', type: 'external' as const, url: `/${loc}/blog` } },
-          {
-            link: {
-              label: loc === 'cs' ? 'Kontakt' : 'Contact',
-              type: 'internal' as const,
-              page: contactPage.id,
-            },
-          },
         ],
         secondaryLink: {
           link: {
@@ -2120,6 +2114,9 @@ Under the GDPR you have the right to access, correct, delete and port your data,
         (report.missing.length ? ` (${report.missing.join('; ')})` : '.'),
     )
   }
+
+  // "Řešení" submenu (issue #70), the same step the migration runs. It needs the pages above.
+  for (const line of await writeSolutionsMenu(payload)) payload.logger.info(`Header: ${line}`)
 
   payload.logger.info('Seed complete. Admin login: admin@robopipe.io')
   process.exit(0)

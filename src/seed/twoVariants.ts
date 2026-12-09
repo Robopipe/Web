@@ -359,7 +359,16 @@ export const applyNavItems = (
     result.findIndex(
       (item) => item.link?.type === 'internal' && pageIdOf(item.link.page) === pageId,
     )
+  // Issue #70: once the header has a submenu, its pages live there. Never add them back.
+  const inSubmenu = new Set(
+    items.flatMap((item) =>
+      (item.groups ?? []).flatMap((group) =>
+        (group.links ?? []).map((link) => pageIdOf(link.link?.page ?? null)),
+      ),
+    ),
+  )
   for (const { label, pageId } of wanted) {
+    if (inSubmenu.has(pageId)) continue
     const at = indexOf(pageId)
     if (at >= 0) {
       if (!result[at].link.label) {

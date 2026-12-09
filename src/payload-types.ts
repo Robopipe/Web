@@ -2513,6 +2513,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Header {
   id: number;
+  /**
+   * Top-level items. An item with groups opens a submenu on click. Its own link is then not used.
+   */
   navItems?:
     | {
         link: {
@@ -2522,6 +2525,27 @@ export interface Header {
           url?: string | null;
           newTab?: boolean | null;
         };
+        /**
+         * Submenu columns (issue #70). Leave empty for a plain link.
+         */
+        groups?:
+          | {
+              title: string;
+              links?:
+                | {
+                    link: {
+                      label: string;
+                      type?: ('internal' | 'external') | null;
+                      page?: (number | null) | Page;
+                      url?: string | null;
+                      newTab?: boolean | null;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -2834,6 +2858,26 @@ export interface HeaderSelect<T extends boolean = true> {
               page?: T;
               url?: T;
               newTab?: T;
+            };
+        groups?:
+          | T
+          | {
+              title?: T;
+              links?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          type?: T;
+                          page?: T;
+                          url?: T;
+                          newTab?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
             };
         id?: T;
       };
