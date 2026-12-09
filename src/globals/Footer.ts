@@ -46,5 +46,17 @@ export const Footer: GlobalConfig = {
       admin: { description: 'Links in the bottom bar (e.g. Privacy Policy).' },
       fields: [linkField()],
     },
+    {
+      name: 'solutionsExtra',
+      type: 'relationship',
+      relationTo: 'pages',
+      hasMany: true,
+      // getGlobals reads the footer with depth 2. The layout loads only the fields it needs.
+      maxDepth: 0,
+      admin: {
+        description:
+          'Pages at the end of the "Solutions" column, after site-settings.solutions. Footer only, not in card blocks (issue #70: production types that left the main menu).',
+      },
+    },
   ],
 }

@@ -25,9 +25,6 @@ const PAGES = {
     rule: 'Jeden kus za 5 sekund nebo pomaleji? Stačí jedna fotka.',
     twoPaths: 'Dvě cesty ke kontrole kvality',
     links: ['/cs/kamerova-kontrola-kusova-vyroba', '/cs/kamerova-kontrola-kvality'],
-    // Issue #70: both pages moved into the "Řešení" submenu.
-    solutions: 'Řešení',
-    nav: ['Kusová výroba', 'Pásová výroba'],
     photoPrice: ['0,15 Kč za každou fotku od první', 'vyhodnocení za 5 000 Kč měsíčně v ceně'],
   },
   en: {
@@ -37,8 +34,6 @@ const PAGES = {
     rule: 'One part every 5 seconds or slower? One photo is enough.',
     twoPaths: 'Two ways to inspect quality',
     links: ['/en/camera-quality-control-small-batch-production', '/en/camera-quality-inspection'],
-    solutions: 'Solutions',
-    nav: ['Small batches', 'Conveyor lines'],
     photoPrice: ['€0.006 per photo from the first one', 'evaluation worth €200 per month'],
   },
 } as const
@@ -156,18 +151,14 @@ for (const locale of ['cs', 'en'] as const) {
     }
   })
 
-  test(`change 30. 11. (${locale}): the menu links both pages, as the cards`, async ({ page }) => {
-    // Issue #70 moved the two items into the submenu. headerMenu.e2e.spec.ts tests the header.
-    await page.setViewportSize({ width: 1280, height: 800 })
+  test(`change 30. 11. (${locale}): the footer links both pages, as the cards`, async ({ page }) => {
+    // Issue #70 (round 2) took the production types out of the menu. The footer "Řešení"
+    // column keeps them. headerMenu.e2e.spec.ts tests the header.
     await page.goto(p.home)
-    const nav = page.locator('header nav').first()
-    await nav.getByRole('button', { name: p.solutions }).click()
-    for (const [i, href] of p.links.entries()) {
-      await expect(nav.getByRole('link', { name: p.nav[i], exact: true })).toHaveAttribute(
-        'href',
-        href,
-      )
-    }
+    const footerHrefs = await page
+      .locator('footer a')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('href')))
+    for (const href of p.links) expect(footerHrefs).toContain(href)
   })
 
   test(`criterion 5 (${locale}): the stable link opens the PDF of the language`, async () => {

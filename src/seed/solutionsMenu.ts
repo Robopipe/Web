@@ -4,16 +4,20 @@ import type { Locale } from '@/i18n/routing'
 import type { Header } from '@/payload-types'
 
 /**
- * Issue #70 (variant A, approved by Filip on 9. 12. 2026): the main menu gets one item
- * "Řešení" with a submenu of two groups. Its pages leave the top level, and so does
- * "Kontakt" (the "Domluvit demo" button and the footer keep the contact page).
+ * Issue #70: the main menu gets one item "Řešení" with a submenu.
  *
- * The migration 20261209_052430_header_submenu and the local seed use this module.
+ * Round 2 (Filip, 9. 12. 2026): the submenu shows industries (cards with an image, links to
+ * the sections of the Obory page) and tasks. The production types (conveyor, small batch,
+ * rental) leave the menu. The footer and the pricing page link to them. "Obory" and
+ * "Kontakt" leave the top level ("Všechny obory" is at the bottom of the submenu).
+ *
+ * The migration 20261209_151204_header_submenu_industries and the local seed use this module.
  */
 
 export type NavItem = NonNullable<Header['navItems']>[number]
+type NavGroup = NonNullable<NavItem['groups']>[number]
 
-/** Keys of the submenu pages, in menu order. */
+/** Keys of the solution pages. None of them stays on the top level. */
 export const SOLUTION_KEYS = [
   'conveyor',
   'smallBatch',
@@ -26,7 +30,15 @@ export const SOLUTION_KEYS = [
 ] as const
 export type SolutionKey = (typeof SOLUTION_KEYS)[number]
 
-/** cs slug of each submenu page. The pages exist on production (checked 9. 12. 2026). */
+/** Solution pages in the "Podle úlohy" group, in menu order. */
+export const TASK_KEYS = ['defects', 'counting', 'labels', 'packaging', 'annotation'] as const
+export type TaskKey = (typeof TASK_KEYS)[number]
+
+/** Section anchors of the Obory page (IndustrySection blocks), in menu order. */
+export const INDUSTRY_ANCHORS = ['food', 'pharma', 'retail', 'logistics'] as const
+export type IndustryAnchor = (typeof INDUSTRY_ANCHORS)[number]
+
+/** cs slug of each solution page. The pages exist on production (checked 9. 12. 2026). */
 export const SOLUTION_SLUGS_CS: Record<SolutionKey, string> = {
   conveyor: 'kamerova-kontrola-kvality',
   smallBatch: 'kamerova-kontrola-kusova-vyroba',
@@ -38,163 +50,269 @@ export const SOLUTION_SLUGS_CS: Record<SolutionKey, string> = {
   annotation: 'automaticka-anotace',
 }
 
+/** Production-type pages that left the menu. The footer "Řešení" column links to them. */
+export const FOOTER_EXTRA_KEYS = ['conveyor', 'smallBatch', 'rental'] as const
+
+/** cs slug of the industries page. Its top-level item moves into the submenu. */
+export const INDUSTRIES_SLUG_CS = 'obory'
+
 /** cs slug of the contact page, which leaves the top level. */
 export const CONTACT_SLUG_CS = 'kontakt'
 
 type MenuCopy = {
   label: string
-  groups: { title: string; links: { key: SolutionKey; label: string }[] }[]
+  industries: { title: string; links: Record<IndustryAnchor, string>; more: string }
+  tasks: { title: string; links: Record<TaskKey, string> }
 }
 
+/** Industry names are the chips of the Obory / Industries page sections. */
 export const SOLUTIONS_MENU_COPY: Record<Locale, MenuCopy> = {
   cs: {
     label: 'Řešení',
-    groups: [
-      {
-        title: 'Podle typu výroby',
-        links: [
-          { key: 'conveyor', label: 'Pásová výroba' },
-          { key: 'smallBatch', label: 'Kusová výroba' },
-          { key: 'rental', label: 'Kamera na pronájem' },
-        ],
+    industries: {
+      title: 'Podle oboru',
+      links: {
+        food: 'Potravinářství',
+        pharma: 'Farmacie a zdravotnictví',
+        retail: 'Retail a e-commerce',
+        logistics: 'Logistika',
       },
-      {
-        title: 'Podle úlohy',
-        links: [
-          { key: 'defects', label: 'Detekce vad' },
-          { key: 'counting', label: 'Počítání kusů' },
-          { key: 'labels', label: 'Kontrola etiket' },
-          { key: 'packaging', label: 'Kompletnost balení' },
-          { key: 'annotation', label: 'Automatické označování snímků' },
-        ],
+      more: 'Všechny obory',
+    },
+    tasks: {
+      title: 'Podle úlohy',
+      links: {
+        defects: 'Detekce vad',
+        counting: 'Počítání kusů',
+        labels: 'Kontrola etiket',
+        packaging: 'Kompletnost balení',
+        annotation: 'Automatické označování snímků',
       },
-    ],
+    },
   },
   en: {
     label: 'Solutions',
-    groups: [
-      {
-        title: 'By production type',
-        links: [
-          // "Conveyor lines" and "Small batches" are the en labels of the old top-level items.
-          { key: 'conveyor', label: 'Conveyor lines' },
-          { key: 'smallBatch', label: 'Small batches' },
-          { key: 'rental', label: 'Camera subscription' },
-        ],
+    industries: {
+      title: 'By industry',
+      links: {
+        food: 'Food processing',
+        pharma: 'Pharma & healthcare',
+        retail: 'Retail & e-commerce',
+        logistics: 'Logistics',
       },
-      {
-        title: 'By task',
-        links: [
-          { key: 'defects', label: 'Defect detection' },
-          { key: 'counting', label: 'Part counting' },
-          { key: 'labels', label: 'Label inspection' },
-          { key: 'packaging', label: 'Packaging completeness' },
-          { key: 'annotation', label: 'Auto annotation' },
-        ],
+      more: 'All industries',
+    },
+    tasks: {
+      title: 'By task',
+      links: {
+        defects: 'Defect detection',
+        counting: 'Part counting',
+        labels: 'Label inspection',
+        packaging: 'Packaging completeness',
+        annotation: 'Auto annotation',
       },
-    ],
+    },
   },
 }
 
-/** Fixed row IDs: the cs and en writes must address the same array rows. */
+/**
+ * Fixed row IDs: the cs and en writes must address the same array rows. The task group keeps
+ * its round 1 ID, so its en labels survive the upgrade. LEGACY_GROUP_ID is the round 1
+ * "Podle typu výroby" group, which the upgrade replaces.
+ */
 const ITEM_ID = 'hdr_solutions'
-const groupId = (g: number) => `${ITEM_ID}_g${g + 1}`
-const linkId = (g: number, l: number) => `${groupId(g)}_l${l + 1}`
+const INDUSTRY_GROUP_ID = `${ITEM_ID}_industries`
+const TASK_GROUP_ID = `${ITEM_ID}_g2`
+export const LEGACY_GROUP_ID = `${ITEM_ID}_g1`
+
+export type MenuTargets = {
+  pageIds: Record<SolutionKey, number>
+  industriesPageId: number
+  /** Image of each Obory section. null when the section has no image. */
+  industryImages: Record<IndustryAnchor, number | null>
+}
 
 const pageIdOf = (page: NavItem['link']['page']): number | null =>
   page == null ? null : typeof page === 'object' ? page.id : page
 
-/** The submenu item for one locale, with fixed row IDs. */
-export const solutionsItem = (locale: Locale, pageIds: Record<SolutionKey, number>): NavItem => {
-  const copy = SOLUTIONS_MENU_COPY[locale]
+const internalLink = (label: string, page: number) => ({
+  label,
+  type: 'internal' as const,
+  page,
+  newTab: false,
+})
+
+const industryGroup = (locale: Locale, targets: MenuTargets): NavGroup => {
+  const copy = SOLUTIONS_MENU_COPY[locale].industries
   return {
-    id: ITEM_ID,
-    link: { label: copy.label, type: 'internal', page: null, newTab: false },
-    groups: copy.groups.map((group, g) => ({
-      id: groupId(g),
-      title: group.title,
-      links: group.links.map((link, l) => ({
-        id: linkId(g, l),
-        link: { label: link.label, type: 'internal', page: pageIds[link.key], newTab: false },
-      })),
+    id: INDUSTRY_GROUP_ID,
+    title: copy.title,
+    links: INDUSTRY_ANCHORS.map((anchor, i) => ({
+      id: `${INDUSTRY_GROUP_ID}_l${i + 1}`,
+      link: internalLink(copy.links[anchor], targets.industriesPageId),
+      anchor,
+      image: targets.industryImages[anchor],
     })),
   }
 }
 
-type Pass = {
+const taskGroup = (locale: Locale, targets: MenuTargets): NavGroup => {
+  const copy = SOLUTIONS_MENU_COPY[locale].tasks
+  return {
+    id: TASK_GROUP_ID,
+    title: copy.title,
+    links: TASK_KEYS.map((key, i) => ({
+      id: `${TASK_GROUP_ID}_l${i + 1}`,
+      link: internalLink(copy.links[key], targets.pageIds[key]),
+    })),
+  }
+}
+
+/** The submenu item for one locale, with fixed row IDs. */
+export const solutionsItem = (locale: Locale, targets: MenuTargets): NavItem => ({
+  id: ITEM_ID,
+  link: { label: SOLUTIONS_MENU_COPY[locale].label, type: 'internal', page: null, newTab: false },
+  groups: [industryGroup(locale, targets), taskGroup(locale, targets)],
+  moreLink: internalLink(SOLUTIONS_MENU_COPY[locale].industries.more, targets.industriesPageId),
+})
+
+type Pass = MenuTargets & {
   locale: Locale
   /** Only the cs pass changes the item structure. The en pass fills en labels. */
   canInsert: boolean
-  pageIds: Record<SolutionKey, number>
   contactId: number | null
 }
+
+/** Drops top-level plain links to pages that the submenu now holds. */
+const dropMoved = (items: NavItem[], moved: Set<number>): NavItem[] =>
+  items.filter((item) => {
+    if (item.groups?.length) return true
+    const id = item.link?.type === 'internal' ? pageIdOf(item.link.page) : null
+    return id === null || !moved.has(id)
+  })
 
 /**
  * Plans the header change for one locale. Repeated runs change nothing.
  *
- * - No item with groups yet (cs pass): drop top-level items to the submenu pages and to the
- *   contact page, then put the submenu item first.
- * - An item with groups exists: fill only empty labels of this locale. A label that someone
- *   edited stays, and a submenu that someone rebuilt in the admin is not touched otherwise.
+ * - No item with groups yet (cs pass): drop top-level items to the solution pages, the
+ *   industries page and the contact page, then put the submenu item first.
+ * - The round 1 submenu (it has the "Podle typu výroby" group, cs pass): replace that group
+ *   with the industries group, add "Všechny obory" and drop the top-level "Obory" item.
+ * - Otherwise: fill only empty labels of this locale. A label that someone edited stays, and
+ *   a submenu that someone rebuilt in the admin is not touched otherwise.
  */
 export const applySolutionsMenu = (
   items: NavItem[],
-  { locale, canInsert, pageIds, contactId }: Pass,
+  { locale, canInsert, contactId, ...targets }: Pass,
 ): { items: NavItem[]; changes: string[]; missing: string[] } => {
   const at = items.findIndex((item) => (item.groups?.length ?? 0) > 0)
+  const moved = new Set<number>([
+    ...Object.values(targets.pageIds),
+    targets.industriesPageId,
+    ...(contactId ? [contactId] : []),
+  ])
+
   if (at < 0) {
     if (!canInsert) return { items, changes: [], missing: ['submenu: run the cs pass first'] }
-    const moved = new Set<number>([...Object.values(pageIds), ...(contactId ? [contactId] : [])])
-    const kept = items.filter((item) => {
-      const id = item.link?.type === 'internal' ? pageIdOf(item.link.page) : null
-      return id === null || !moved.has(id)
-    })
-    const removed = items.length - kept.length
+    const kept = dropMoved(items, moved)
     return {
-      items: [solutionsItem(locale, pageIds), ...kept],
-      changes: [`added submenu "${SOLUTIONS_MENU_COPY[locale].label}"`, `removed ${removed} items`],
+      items: [solutionsItem(locale, targets), ...kept],
+      changes: [
+        `added submenu "${SOLUTIONS_MENU_COPY[locale].label}"`,
+        `removed ${items.length - kept.length} items`,
+      ],
       missing: [],
     }
   }
 
-  const wanted = solutionsItem(locale, pageIds)
-  const changes: string[] = []
   const current = items[at]
+  const groups = current.groups ?? []
+  const legacy = groups.findIndex((group) => group.id === LEGACY_GROUP_ID)
+  if (legacy >= 0 && canInsert) {
+    const upgraded: NavItem = {
+      ...current,
+      groups: [industryGroup(locale, targets), ...groups.filter((_, g) => g !== legacy)],
+      moreLink: current.moreLink?.label ? current.moreLink : solutionsItem(locale, targets).moreLink,
+    }
+    const next = items.map((item, i) => (i === at ? upgraded : item))
+    const kept = dropMoved(next, moved)
+    return {
+      items: kept,
+      changes: [
+        `replaced group "${groups[legacy].title}" with "${SOLUTIONS_MENU_COPY[locale].industries.title}"`,
+        `removed ${next.length - kept.length} items`,
+      ],
+      missing: [],
+    }
+  }
+
+  const wanted = solutionsItem(locale, targets)
+  const changes: string[] = []
   const fill = (value: string | null | undefined, label: string): string => {
     if (value) return value
     changes.push(`label "${label}"`)
     return label
   }
+  // Rows match by ID, so a group that someone added or moved in the admin keeps its labels.
+  const wantedGroups = new Map((wanted.groups ?? []).map((group) => [group.id, group]))
   const next: NavItem = {
     ...current,
     link: { ...current.link, label: fill(current.link?.label, wanted.link.label) },
-    groups: (current.groups ?? []).map((group, g) => {
-      const wantedGroup = wanted.groups?.[g]
+    groups: groups.map((group) => {
+      const wantedGroup = wantedGroups.get(group.id)
+      if (!wantedGroup) return group
+      const wantedLinks = new Map((wantedGroup.links ?? []).map((link) => [link.id, link]))
       return {
         ...group,
-        title: wantedGroup ? fill(group.title, wantedGroup.title) : group.title,
-        links: (group.links ?? []).map((link, l) => {
-          const wantedLink = wantedGroup?.links?.[l]
+        title: fill(group.title, wantedGroup.title),
+        links: (group.links ?? []).map((link) => {
+          const wantedLink = wantedLinks.get(link.id)
           if (!wantedLink) return link
           return { ...link, link: { ...link.link, label: fill(link.link?.label, wantedLink.link.label) } }
         }),
       }
     }),
   }
+  // "Všechny obory" gets a label only where the cs pass set its target.
+  if (current.moreLink?.page != null && wanted.moreLink?.label) {
+    next.moreLink = { ...current.moreLink, label: fill(current.moreLink.label, wanted.moreLink.label) }
+  }
   if (!changes.length) return { items, changes, missing: [] }
   return { items: items.map((item, i) => (i === at ? next : item)), changes, missing: [] }
 }
 
+type LayoutBlock = { blockType: string; anchor?: string | null; image?: unknown }
+
+/** Image ID of each IndustrySection block of the Obory page, by its anchor. */
+export const industryImagesOf = (
+  layout: LayoutBlock[] | null | undefined,
+): Record<IndustryAnchor, number | null> => {
+  const images = Object.fromEntries(INDUSTRY_ANCHORS.map((anchor) => [anchor, null])) as Record<
+    IndustryAnchor,
+    number | null
+  >
+  for (const block of layout ?? []) {
+    const anchor = INDUSTRY_ANCHORS.find((a) => a === block.anchor)
+    if (block.blockType !== 'industrySection' || !anchor) continue
+    const { image } = block
+    if (typeof image === 'number') images[anchor] = image
+    else if (image && typeof image === 'object' && 'id' in image && typeof image.id === 'number') {
+      images[anchor] = image.id
+    }
+  }
+  return images
+}
+
 /**
  * Writes the submenu into the header global: the cs pass first, then en with the same row IDs.
- * When a submenu page or the header is missing (fresh database before the seed), it writes
- * nothing and returns the reason. The local seed builds its own header.
+ * When a page or the header is missing (fresh database before the seed), it writes nothing
+ * and returns the reason. The local seed builds its own header.
  */
 export const writeSolutionsMenu = async (
   payload: Payload,
   req?: Partial<PayloadRequest>,
 ): Promise<string[]> => {
-  const idOf = async (slug: string): Promise<number | null> => {
+  const findPage = async (slug: string) => {
     const { docs } = await payload.find({
       collection: 'pages',
       where: { slug: { equals: slug } },
@@ -204,19 +322,25 @@ export const writeSolutionsMenu = async (
       pagination: false,
       req,
     })
-    return docs[0]?.id ?? null
+    return docs[0] ?? null
   }
   const pageIds = {} as Record<SolutionKey, number>
   const missing: string[] = []
   for (const key of SOLUTION_KEYS) {
-    const id = await idOf(SOLUTION_SLUGS_CS[key])
-    if (id === null) missing.push(`page "${SOLUTION_SLUGS_CS[key]}"`)
-    else pageIds[key] = id
+    const page = await findPage(SOLUTION_SLUGS_CS[key])
+    if (page) pageIds[key] = page.id
+    else missing.push(`page "${SOLUTION_SLUGS_CS[key]}"`)
   }
-  if (missing.length) return [`header submenu skipped, missing: ${missing.join(', ')}`]
-  const contactId = await idOf(CONTACT_SLUG_CS)
+  const industries = await findPage(INDUSTRIES_SLUG_CS)
+  if (!industries) missing.push(`page "${INDUSTRIES_SLUG_CS}"`)
+  if (missing.length || !industries) return [`header submenu skipped, missing: ${missing.join(', ')}`]
 
   const log: string[] = []
+  const industryImages = industryImagesOf(industries.layout)
+  const noImage = INDUSTRY_ANCHORS.filter((anchor) => industryImages[anchor] === null)
+  if (noImage.length) log.push(`no industry image for: ${noImage.join(', ')}`)
+  const contactId = (await findPage(CONTACT_SLUG_CS))?.id ?? null
+
   for (const locale of ['cs', 'en'] as const) {
     const header = await payload.findGlobal({
       slug: 'header',
@@ -229,6 +353,8 @@ export const writeSolutionsMenu = async (
       locale,
       canInsert: locale === 'cs',
       pageIds,
+      industriesPageId: industries.id,
+      industryImages,
       contactId,
     })
     log.push(`${locale}: ${[...step.changes, ...step.missing].join(', ') || 'unchanged'}`)
@@ -243,4 +369,41 @@ export const writeSolutionsMenu = async (
     })
   }
   return log
+}
+
+/**
+ * Puts the production-type pages at the end of the footer "Řešení" column
+ * (footer.solutionsExtra), so they stay one click away after they left the menu.
+ * It writes only an empty list. A list that someone set in the admin stays.
+ */
+export const writeFooterSolutions = async (
+  payload: Payload,
+  req?: Partial<PayloadRequest>,
+): Promise<string> => {
+  const footer = await payload.findGlobal({ slug: 'footer', depth: 0, req })
+  if (footer.solutionsExtra?.length) return 'footer: unchanged'
+  const ids: number[] = []
+  const missing: string[] = []
+  for (const key of FOOTER_EXTRA_KEYS) {
+    const { docs } = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: SOLUTION_SLUGS_CS[key] } },
+      locale: 'cs',
+      depth: 0,
+      limit: 1,
+      pagination: false,
+      req,
+    })
+    if (docs[0]) ids.push(docs[0].id)
+    else missing.push(SOLUTION_SLUGS_CS[key])
+  }
+  if (missing.length) return `footer skipped, missing: ${missing.join(', ')}`
+  await payload.updateGlobal({
+    slug: 'footer',
+    depth: 0,
+    data: { solutionsExtra: ids },
+    context: { skipRevalidate: true },
+    req,
+  })
+  return `footer: ${ids.length} pages in the "Řešení" column`
 }

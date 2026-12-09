@@ -27,7 +27,7 @@ const SOCIAL_ICONS: Record<string, IconName> = {
 type Props = {
   footer: FooterType
   settings: SiteSetting
-  /** site-settings.solutions, resolved by the layout. Empty = no "Solutions" column. */
+  /** site-settings.solutions and footer.solutionsExtra, resolved by the layout. Empty = no "Solutions" column. */
   solutions: SolutionPage[]
   /** Catalogue form (issue #69). Null while the language has no catalogue PDF. */
   catalogue?: { consentText?: string | null } | null

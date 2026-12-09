@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
 import { anyone, authenticated } from '@/access'
 import { linkField } from '@/fields/link'
@@ -35,9 +35,40 @@ export const Header: GlobalConfig = {
           },
           fields: [
             { name: 'title', type: 'text', required: true, localized: true },
-            { name: 'links', type: 'array', maxRows: 8, fields: [linkField()] },
+            {
+              name: 'links',
+              type: 'array',
+              maxRows: 8,
+              fields: [
+                linkField(),
+                {
+                  name: 'anchor',
+                  type: 'text',
+                  admin: {
+                    description:
+                      'Optional section id on the internal page, without "#" (e.g. "food" → /obory#food).',
+                  },
+                },
+                {
+                  name: 'image',
+                  type: 'upload',
+                  relationTo: 'media',
+                  admin: {
+                    description:
+                      'Optional. A group whose links have images shows them as cards (e.g. industries).',
+                  },
+                },
+              ],
+            },
           ],
         },
+        {
+          ...linkField({ name: 'moreLink', required: false }),
+          admin: {
+            description: 'Optional link at the bottom of the submenu (e.g. "Všechny obory").',
+            condition: (_data, siblingData) => (siblingData?.groups?.length ?? 0) > 0,
+          },
+        } as Field,
       ],
     },
     {

@@ -1,10 +1,46 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * Issue #70: main menu, variant A. Five items, a "Řešení" submenu on click (W3C Disclosure
- * Navigation Menu), a full-screen mobile menu and a language switch in the header.
- * Needs the data of migration 20261209_052430_header_submenu (or the seed).
+ * Issue #70: main menu. Four items, a "Řešení" submenu on click (W3C Disclosure Navigation
+ * Menu) with industry cards and tasks, a full-screen mobile menu and a language switch in the
+ * header. Needs the data of migration 20261209_151204_header_submenu_industries (or the seed).
  */
+
+const INDUSTRIES_CS = [
+  ['Potravinářství', '/cs/obory#food'],
+  ['Farmacie a zdravotnictví', '/cs/obory#pharma'],
+  ['Retail a e-commerce', '/cs/obory#retail'],
+  ['Logistika', '/cs/obory#logistics'],
+]
+const INDUSTRIES_EN = [
+  ['Food processing', '/en/industries#food'],
+  ['Pharma & healthcare', '/en/industries#pharma'],
+  ['Retail & e-commerce', '/en/industries#retail'],
+  ['Logistics', '/en/industries#logistics'],
+]
+const TASKS_CS = [
+  'Detekce vad',
+  'Počítání kusů',
+  'Kontrola etiket',
+  'Kompletnost balení',
+  'Automatické označování snímků',
+]
+/** Production-type pages: no longer in the menu, still in the footer. */
+const PRODUCTION_TYPES_CS = [
+  '/cs/kamerova-kontrola-kvality',
+  '/cs/kamerova-kontrola-kusova-vyroba',
+  '/cs/kamerova-kontrola-kvality-na-pronajem',
+]
+
+const openPanel = async (page: Page, name = 'Řešení') => {
+  const button = mainNav(page).getByRole('button', { name })
+  const panel = page.locator(`#${await button.getAttribute('aria-controls')}`)
+  await button.click()
+  return { button, panel }
+}
+
+const hrefs = (links: ReturnType<Page['locator']>) =>
+  links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))
 
 const mainNav = (page: Page) => page.locator('header nav').first()
 
@@ -14,13 +50,12 @@ const hideOverlays = (page: Page) =>
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('five items, submenu opens on click and closes with Esc and a click outside', async ({
+  test('four items, submenu opens on click and closes with Esc and a click outside', async ({
     page,
   }) => {
     await page.goto('/cs')
     const items = mainNav(page).locator(':scope > ul > li > :is(a, button)')
-    await expect(items).toHaveCount(5)
-    await expect(items).toHaveText(['Řešení', 'Obory', 'Případové studie', 'Ceník', 'Blog'])
+    await expect(items).toHaveText(['Řešení', 'Případové studie', 'Ceník', 'Blog'])
     await expect(mainNav(page).getByRole('link', { name: 'Kontakt' })).toHaveCount(0)
 
     const button = mainNav(page).getByRole('button', { name: 'Řešení' })
@@ -36,15 +71,10 @@ test.describe('desktop', () => {
     await button.click()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     await expect(panel.getByRole('list')).toHaveCount(2)
+    await expect(panel.locator('p')).toHaveText(['Podle oboru', 'Podle úlohy'])
     await expect(panel.getByRole('listitem')).toHaveText([
-      'Pásová výroba',
-      'Kusová výroba',
-      'Kamera na pronájem',
-      'Detekce vad',
-      'Počítání kusů',
-      'Kontrola etiket',
-      'Kompletnost balení',
-      'Automatické označování snímků',
+      ...INDUSTRIES_CS.map(([name]) => name),
+      ...TASKS_CS,
     ])
 
     await page.keyboard.press('Escape')
@@ -52,8 +82,65 @@ test.describe('desktop', () => {
     await expect(button).toBeFocused()
 
     await button.click()
-    await page.mouse.click(1200, 600)
+    await page.mouse.click(1200, 700)
     await expect(panel).toBeHidden()
+  })
+
+  test('4 industry cards with an image, links to the Obory sections, "Všechny obory"', async ({
+    page,
+  }) => {
+    await page.goto('/cs')
+    const button = mainNav(page).getByRole('button', { name: 'Řešení' })
+    const panel = page.locator(`#${await button.getAttribute('aria-controls')}`)
+    // The images load only when the panel opens.
+    await expect(panel.locator('img')).toHaveCount(0)
+    await button.click()
+
+    const industries = panel.getByRole('list', { name: 'Podle oboru' }).getByRole('link')
+    await expect(industries).toHaveText(INDUSTRIES_CS.map(([name]) => name))
+    expect(await hrefs(industries)).toEqual(INDUSTRIES_CS.map(([, href]) => href))
+    const images = panel.getByRole('list', { name: 'Podle oboru' }).locator('img')
+    await expect(images).toHaveCount(4)
+    for (const img of await images.all()) {
+      await expect(img).toHaveAttribute('alt', '')
+      await expect(img).toHaveJSProperty('complete', true)
+      expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0)
+    }
+    const more = panel.getByRole('link', { name: 'Všechny obory' })
+    await expect(more).toHaveAttribute('href', '/cs/obory')
+
+    // Each card is one target, at least 44 px high.
+    for (const card of await industries.all()) {
+      expect((await card.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    }
+  })
+
+  test('no "Podle typu výroby" group and no production-type pages in the menu', async ({
+    page,
+  }) => {
+    await page.goto('/cs')
+    const { panel } = await openPanel(page)
+    await expect(panel.getByText('Podle typu výroby')).toHaveCount(0)
+    const menuHrefs = await hrefs(page.locator('header a'))
+    for (const href of PRODUCTION_TYPES_CS) expect(menuHrefs).not.toContain(href)
+    // The footer keeps them one click away.
+    const footerHrefs = await hrefs(page.locator('footer a'))
+    for (const href of PRODUCTION_TYPES_CS) expect(footerHrefs).toContain(href)
+  })
+
+  test('en: the same structure with English labels', async ({ page }) => {
+    await page.goto('/en')
+    const items = mainNav(page).locator(':scope > ul > li > :is(a, button)')
+    await expect(items).toHaveCount(4)
+    const { panel } = await openPanel(page, 'Solutions')
+    const industries = panel.getByRole('list', { name: 'By industry' }).getByRole('link')
+    await expect(industries).toHaveText(INDUSTRIES_EN.map(([name]) => name))
+    expect(await hrefs(industries)).toEqual(INDUSTRIES_EN.map(([, href]) => href))
+    await expect(panel.getByRole('list', { name: 'By task' }).getByRole('link')).toHaveCount(5)
+    await expect(panel.getByRole('link', { name: 'All industries' })).toHaveAttribute(
+      'href',
+      '/en/industries',
+    )
   })
 
   test('keyboard: skip link, Enter opens, Tab enters the submenu, focus out closes', async ({
@@ -72,11 +159,13 @@ test.describe('desktop', () => {
     await page.keyboard.press('Enter')
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     await page.keyboard.press('Tab')
-    await expect(mainNav(page).getByRole('link', { name: 'Pásová výroba' })).toBeFocused()
+    await expect(mainNav(page).getByRole('link', { name: 'Potravinářství' })).toBeFocused()
 
-    // Tab past the last submenu link to "Obory" closes the submenu.
-    for (let i = 0; i < 8; i++) await page.keyboard.press('Tab')
-    await expect(mainNav(page).getByRole('link', { name: 'Obory' })).toBeFocused()
+    // 4 cards, 5 tasks, "Všechny obory": Tab past the last one closes the submenu.
+    for (let i = 0; i < 9; i++) await page.keyboard.press('Tab')
+    await expect(mainNav(page).getByRole('link', { name: 'Všechny obory' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(mainNav(page).getByRole('link', { name: 'Případové studie' })).toBeFocused()
     await expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -127,13 +216,18 @@ test.describe('sizes', () => {
         ...(await box(mainNav(page).locator(':scope > ul > li > :is(a, button)'))),
         ...(await box(page.locator('header [data-locale-switch]'))),
       ]
-      expect(boxes.length).toBe(6)
+      expect(boxes.length).toBe(5)
       for (const box of boxes) expect(box.height).toBeGreaterThanOrEqual(44)
-      const navBoxes = boxes.slice(0, 5)
+      const navBoxes = boxes.slice(0, 4)
       for (let i = 1; i < navBoxes.length; i++) {
         expect(navBoxes[i].x - navBoxes[i - 1].right).toBeGreaterThanOrEqual(8)
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+
+      // The open panel stays inside the viewport.
+      const { panel } = await openPanel(page)
+      const panelBox = await panel.boundingBox()
+      expect((panelBox?.x ?? 0) + (panelBox?.width ?? 0)).toBeLessThanOrEqual(width)
     })
   }
 
@@ -194,6 +288,12 @@ test.describe('mobile', () => {
     await solutions.click()
     await expect(solutions).toHaveAttribute('aria-expanded', 'true')
     await expect(panel.getByRole('link', { name: 'Automatické označování snímků' })).toBeVisible()
+    await expect(panel.getByRole('link', { name: 'Potravinářství' })).toHaveAttribute(
+      'href',
+      '/cs/obory#food',
+    )
+    await expect(panel.getByRole('link', { name: 'Všechny obory' })).toBeVisible()
+    await expect(panel.getByText('Podle typu výroby')).toHaveCount(0)
 
     await page.keyboard.press('Escape')
     await expect(panel).toBeHidden()
@@ -212,8 +312,33 @@ test.describe('mobile', () => {
     await page.getByRole('button', { name: 'Menu', exact: true }).click()
     const panel = page.locator('#mobile-menu')
     await panel.getByRole('button', { name: 'Řešení' }).click()
-    await panel.getByRole('link', { name: 'Kusová výroba' }).click()
-    await expect(page).toHaveURL(/\/cs\/kamerova-kontrola-kusova-vyroba$/)
+    await panel.getByRole('link', { name: 'Detekce vad' }).click()
+    await expect(page).toHaveURL(/\/cs\/detekce-vad-na-vyrobni-lince$/)
     await expect(panel).toBeHidden()
+  })
+
+  test('at 320 px the open "Řešení" fits: no overlap, targets at least 44 px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.goto('/cs')
+    await hideOverlays(page)
+    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    const panel = page.locator('#mobile-menu')
+    await panel.getByRole('button', { name: 'Řešení' }).click()
+    const links = panel.locator('[id$="-mobile"] a')
+    await expect(links).toHaveCount(10)
+    const boxes = await links.evaluateAll((els) =>
+      els.map((el) => {
+        const b = el.getBoundingClientRect()
+        return { x: b.x, right: b.right, y: b.y, bottom: b.bottom, height: b.height }
+      }),
+    )
+    for (const box of boxes) {
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(box.right).toBeLessThanOrEqual(320)
+    }
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i].y).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 0.5)
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   })
 })

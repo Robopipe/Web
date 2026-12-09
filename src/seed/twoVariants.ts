@@ -359,16 +359,10 @@ export const applyNavItems = (
     result.findIndex(
       (item) => item.link?.type === 'internal' && pageIdOf(item.link.page) === pageId,
     )
-  // Issue #70: once the header has a submenu, its pages live there. Never add them back.
-  const inSubmenu = new Set(
-    items.flatMap((item) =>
-      (item.groups ?? []).flatMap((group) =>
-        (group.links ?? []).map((link) => pageIdOf(link.link?.page ?? null)),
-      ),
-    ),
-  )
+  // Issue #70: once the header has a submenu, the top level is final. The solution pages are
+  // in the submenu, the footer or the pricing page. Never add them back.
+  if (items.some((item) => (item.groups?.length ?? 0) > 0)) return { items, changes, missing }
   for (const { label, pageId } of wanted) {
-    if (inSubmenu.has(pageId)) continue
     const at = indexOf(pageId)
     if (at >= 0) {
       if (!result[at].link.label) {

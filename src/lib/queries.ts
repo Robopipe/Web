@@ -330,12 +330,11 @@ export const solutionPagesFrom = (
     ]
   })
 
-/** The solution and task pages from site-settings.solutions: footer, card blocks, use cases listing. */
-export const getSolutionPages = cache(async (locale: Locale): Promise<SolutionPage[]> => {
-  const { settings } = await getGlobals(locale)
-  const ids = (settings.solutions ?? []).map((value) =>
-    typeof value === 'number' ? value : value.id,
-  )
+const relationIds = (values: (number | { id: number })[] | null | undefined): number[] =>
+  (values ?? []).map((value) => (typeof value === 'number' ? value : value.id))
+
+/** Published pages in the order of `ids`, with the fields of a solution card. */
+const solutionPagesById = async (ids: number[], locale: Locale): Promise<SolutionPage[]> => {
   if (!ids.length) return []
   const payload = await getPayloadClient()
   const result = await payload.find({
@@ -349,6 +348,27 @@ export const getSolutionPages = cache(async (locale: Locale): Promise<SolutionPa
     ...PUBLIC_ONLY,
   })
   return solutionPagesFrom(ids, result.docs as SolutionDoc[], locale)
+}
+
+/** The solution and task pages from site-settings.solutions: footer, card blocks, use cases listing. */
+export const getSolutionPages = cache(async (locale: Locale): Promise<SolutionPage[]> => {
+  const { settings } = await getGlobals(locale)
+  return solutionPagesById(relationIds(settings.solutions), locale)
+})
+
+/**
+ * The footer "Solutions" column: site-settings.solutions, then footer.solutionsExtra (issue #70).
+ * A page in both lists shows once.
+ */
+export const getFooterSolutionPages = cache(async (locale: Locale): Promise<SolutionPage[]> => {
+  const { settings, footer } = await getGlobals(locale)
+  const main = relationIds(settings.solutions)
+  const extra = relationIds(footer.solutionsExtra).filter((id) => !main.includes(id))
+  const [mainPages, extraPages] = await Promise.all([
+    getSolutionPages(locale),
+    solutionPagesById(extra, locale),
+  ])
+  return [...mainPages, ...extraPages]
 })
 
 /**

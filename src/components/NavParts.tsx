@@ -1,8 +1,9 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
 import type { Locale } from '@/i18n/routing'
-import { isActiveHref, isCurrentHref, type NavLink } from '@/lib/nav'
+import { isActiveHref, isCurrentHref, type NavImage, type NavLink } from '@/lib/nav'
 
 /** `aria-current`: "page" on the current page, "true" on the section that contains it. */
 export const currentAttr = (
@@ -42,3 +43,28 @@ export const Chevron: React.FC<{ open: boolean; className?: string }> = ({ open,
   </svg>
 )
 
+
+/**
+ * Image box of a menu card. The box has a fixed size, so the image can load late (`show`
+ * turns true when the menu opens) without a layout shift. The label is next to the image,
+ * so the image is decorative (empty alt).
+ */
+export const MenuImage: React.FC<{
+  image?: NavImage | null
+  show: boolean
+  sizes: string
+  className: string
+}> = ({ image, show, sizes, className }) => (
+  <span className={`relative block shrink-0 overflow-hidden rounded-sm bg-surface-5 ${className}`}>
+    {show && image && (
+      <Image
+        src={image.src}
+        alt=""
+        fill
+        sizes={sizes}
+        className="object-cover"
+        style={image.objectPosition ? { objectPosition: image.objectPosition } : undefined}
+      />
+    )}
+  </span>
+)

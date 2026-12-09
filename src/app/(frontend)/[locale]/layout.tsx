@@ -19,7 +19,7 @@ import {
   getCatalogueSettings,
   getGlobals,
   getLocaleSwitchPaths,
-  getSolutionPages,
+  getFooterSolutionPages,
 } from '@/lib/queries'
 import { LocaleSwitchProvider } from '@/lib/useLocaleHref'
 
@@ -81,7 +81,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   const [{ header, footer, settings }, solutions, switchPaths, { catalogue }] = await Promise.all([
     getGlobals(locale as Locale),
-    getSolutionPages(locale as Locale),
+    getFooterSolutionPages(locale as Locale),
     getLocaleSwitchPaths(locale as Locale),
     getCatalogueSettings(locale as Locale),
   ])

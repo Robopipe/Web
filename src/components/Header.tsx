@@ -7,11 +7,11 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/i18n/routing'
-import { isActiveHref, type HeaderNav, type NavEntry } from '@/lib/nav'
+import { isActiveHref, menuLinks, type HeaderNav, type NavEntry, type NavGroup } from '@/lib/nav'
 
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { MobileNav } from './MobileNav'
-import { Chevron, currentAttr, NavAnchor } from './NavParts'
+import { Chevron, currentAttr, MenuImage, NavAnchor } from './NavParts'
 import { buttonClasses } from './ui'
 
 type Props = {
@@ -23,14 +23,78 @@ const itemClasses = (active: boolean) =>
     active ? 'font-semibold text-brand-fg' : 'text-text-90'
   }`
 
+const groupTitleClasses = 'mb-2 text-xs font-medium uppercase tracking-[0.08em] text-text-55'
+
+/** Industries: two columns of cards with an image and a name. */
+const CardGroup: React.FC<{ group: NavGroup; labelId: string; showImages: boolean }> = ({
+  group,
+  labelId,
+  showImages,
+}) => {
+  const locale = useLocale() as Locale
+  const pathname = usePathname()
+  return (
+    <ul aria-labelledby={labelId} className="grid grid-cols-2 gap-x-3 gap-y-2">
+      {group.links.map((link) => {
+        const current = currentAttr(link.href, pathname, locale)
+        return (
+          <li key={link.href}>
+            <NavAnchor
+              link={link}
+              current={current}
+              className={`-mx-1.5 flex flex-col gap-2 rounded-sm p-1.5 text-[15px] font-medium leading-snug transition-colors hover:bg-surface-3 ${
+                current ? 'text-brand-fg' : 'text-text-90'
+              }`}
+            >
+              <MenuImage
+                image={link.image}
+                show={showImages}
+                sizes="200px"
+                className="aspect-[16/10] w-full"
+              />
+              <span className="flex min-h-6 items-center">{link.label}</span>
+            </NavAnchor>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Tasks: a list of plain links. */
+const ListGroup: React.FC<{ group: NavGroup; labelId: string }> = ({ group, labelId }) => {
+  const locale = useLocale() as Locale
+  const pathname = usePathname()
+  return (
+    <ul aria-labelledby={labelId}>
+      {group.links.map((link) => {
+        const current = currentAttr(link.href, pathname, locale)
+        return (
+          <li key={link.href} className="border-b border-border-5 last:border-b-0">
+            <NavAnchor
+              link={link}
+              current={current}
+              className={`-mx-2 flex min-h-11 items-center rounded-sm px-2 text-[15px] font-medium transition-colors hover:bg-surface-3 ${
+                current ? 'text-brand-fg' : 'text-text-90'
+              }`}
+            />
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 /**
  * Submenu on click, after the W3C "Disclosure Navigation Menu" pattern: a button with
  * aria-expanded and aria-controls. Esc, a click outside and focus leaving the item close it.
+ * The card images load when the panel opens for the first time.
  */
 const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({ entry }) => {
   const locale = useLocale() as Locale
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const [opened, setOpened] = useState(false)
   const itemRef = useRef<HTMLLIElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -58,9 +122,9 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
     }
   }, [open])
 
-  const active = entry.groups.some((group) =>
-    group.links.some((link) => isActiveHref(link.href, pathname, locale)),
-  )
+  const active = menuLinks(entry).some((link) => isActiveHref(link.href, pathname, locale))
+  const more = entry.more
+  const moreCurrent = more ? currentAttr(more.href, pathname, locale) : undefined
 
   return (
     <li
@@ -76,7 +140,10 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
         type="button"
         aria-expanded={open}
         aria-controls={entry.id}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setOpen((v) => !v)
+          setOpened(true)
+        }}
         className={`${itemClasses(active)} ${open ? 'bg-surface-5' : ''}`}
       >
         {entry.label}
@@ -85,36 +152,42 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
       <div
         id={entry.id}
         hidden={!open}
-        className="absolute left-0 top-full z-50 mt-3.5 w-[min(640px,calc(100vw-2rem))] rounded-md bg-white p-6 shadow-popup"
+        className="absolute left-0 top-full z-50 mt-3.5 w-[min(760px,calc(100vw-2rem))] rounded-md bg-white p-6 shadow-popup"
       >
-        <div className="grid grid-cols-2 gap-8">
-          {entry.groups.map((group, g) => (
-            <div key={g}>
-              <p
-                id={`${entry.id}-g${g}`}
-                className="mb-2 text-xs font-medium uppercase tracking-[0.08em] text-text-55"
+        <div className="flex gap-8">
+          {entry.groups.map((group, g) => {
+            const labelId = `${entry.id}-g${g}`
+            return (
+              <div
+                key={g}
+                className={`min-w-0 ${group.layout === 'cards' ? 'flex-[3]' : 'flex-[2]'}`}
               >
-                {group.title}
-              </p>
-              <ul aria-labelledby={`${entry.id}-g${g}`}>
-                {group.links.map((link) => {
-                  const current = currentAttr(link.href, pathname, locale)
-                  return (
-                    <li key={link.href} className="border-b border-border-5 last:border-b-0">
-                      <NavAnchor
-                        link={link}
-                        current={current}
-                        className={`-mx-2 flex min-h-11 items-center rounded-sm px-2 text-[15px] font-medium transition-colors hover:bg-surface-3 ${
-                          current ? 'text-brand-fg' : 'text-text-90'
-                        }`}
-                      />
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
+                <p id={labelId} className={groupTitleClasses}>
+                  {group.title}
+                </p>
+                {group.layout === 'cards' ? (
+                  <CardGroup group={group} labelId={labelId} showImages={opened} />
+                ) : (
+                  <ListGroup group={group} labelId={labelId} />
+                )}
+              </div>
+            )
+          })}
         </div>
+        {more && (
+          <div className="mt-4 border-t border-border-5 pt-2">
+            <NavAnchor
+              link={more}
+              current={moreCurrent}
+              className={`-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2 text-[15px] font-semibold transition-colors hover:bg-surface-3 ${
+                moreCurrent ? 'text-brand-fg' : 'text-text-90'
+              }`}
+            >
+              {more.label}
+              <span aria-hidden="true">→</span>
+            </NavAnchor>
+          </div>
+        )}
       </div>
     </li>
   )

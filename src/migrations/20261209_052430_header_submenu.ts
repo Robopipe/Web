@@ -1,14 +1,12 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-import { writeSolutionsMenu } from '../seed/solutionsMenu'
-
 /**
- * Issue #70: submenu groups in the header global. The schema part only adds tables.
- * The data part puts the "Řešení" submenu into the header (cs and en), so the menu works
- * right after the deploy. It does nothing when a submenu already exists.
+ * Issue #70: submenu groups in the header global. It only adds tables.
+ * 20261209_151204_header_submenu_industries fills the submenu: the local API reads the
+ * current config, so it can write the header only after all columns exist.
  */
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_header_nav_items_groups_links_link_type" AS ENUM('internal', 'external');
   CREATE TABLE "header_nav_items_groups_links" (
@@ -53,8 +51,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "header_nav_items_groups_order_idx" ON "header_nav_items_groups" USING btree ("_order");
   CREATE INDEX "header_nav_items_groups_parent_id_idx" ON "header_nav_items_groups" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "header_nav_items_groups_locales_locale_parent_id_unique" ON "header_nav_items_groups_locales" USING btree ("_locale","_parent_id");`)
-
-  for (const line of await writeSolutionsMenu(payload, req)) payload.logger.info(line)
 }
 
 /** Drops the submenu tables. The old top-level items are not restored. */

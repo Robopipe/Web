@@ -5,10 +5,10 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/i18n/routing'
-import { isActiveHref, type HeaderNav } from '@/lib/nav'
+import { isActiveHref, menuLinks, type HeaderNav } from '@/lib/nav'
 
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { Chevron, currentAttr, NavAnchor } from './NavParts'
+import { Chevron, currentAttr, MenuImage, NavAnchor } from './NavParts'
 import { buttonClasses } from './ui'
 
 type Props = {
@@ -116,8 +116,8 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
                   )
                 }
                 const isOpen = expanded === entry.id
-                const active = entry.groups.some((group) =>
-                  group.links.some((link) => isActiveHref(link.href, pathname, locale)),
+                const active = menuLinks(entry).some((link) =>
+                  isActiveHref(link.href, pathname, locale),
                 )
                 const subId = `${entry.id}-mobile`
                 return (
@@ -149,16 +149,37 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
                                   <NavAnchor
                                     link={link}
                                     current={current}
-                                    className={`flex min-h-12 items-center px-8 text-base transition-colors hover:bg-surface-5 sm:px-10 ${
+                                    className={`flex min-h-12 items-center gap-3 px-8 py-1 text-base transition-colors hover:bg-surface-5 sm:px-10 ${
                                       current ? 'font-semibold text-brand-fg' : 'text-text-90'
                                     }`}
-                                  />
+                                  >
+                                    {group.layout === 'cards' && (
+                                      // Loads when the submenu opens. The box keeps its size.
+                                      <MenuImage
+                                        image={link.image}
+                                        show={isOpen}
+                                        sizes="56px"
+                                        className="h-9 w-14"
+                                      />
+                                    )}
+                                    {link.label}
+                                  </NavAnchor>
                                 </li>
                               )
                             })}
                           </ul>
                         </div>
                       ))}
+                      {entry.more && (
+                        <NavAnchor
+                          link={entry.more}
+                          current={currentAttr(entry.more.href, pathname, locale)}
+                          className="mt-1 flex min-h-12 items-center gap-1.5 border-t border-border-12 px-8 text-base font-semibold text-text-90 transition-colors hover:bg-surface-5 sm:px-10"
+                        >
+                          {entry.more.label}
+                          <span aria-hidden="true">→</span>
+                        </NavAnchor>
+                      )}
                     </div>
                   </li>
                 )

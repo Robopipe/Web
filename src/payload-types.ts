@@ -2540,12 +2540,30 @@ export interface Header {
                       url?: string | null;
                       newTab?: boolean | null;
                     };
+                    /**
+                     * Optional section id on the internal page, without "#" (e.g. "food" → /obory#food).
+                     */
+                    anchor?: string | null;
+                    /**
+                     * Optional. A group whose links have images shows them as cards (e.g. industries).
+                     */
+                    image?: (number | null) | Media;
                     id?: string | null;
                   }[]
                 | null;
               id?: string | null;
             }[]
           | null;
+        /**
+         * Optional link at the bottom of the submenu (e.g. "Všechny obory").
+         */
+        moreLink?: {
+          label?: string | null;
+          type?: ('internal' | 'external') | null;
+          page?: (number | null) | Page;
+          url?: string | null;
+          newTab?: boolean | null;
+        };
         id?: string | null;
       }[]
     | null;
@@ -2619,6 +2637,10 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Pages at the end of the "Solutions" column, after site-settings.solutions. Footer only, not in card blocks (issue #70: production types that left the main menu).
+   */
+  solutionsExtra?: (number | Page)[] | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2875,9 +2897,20 @@ export interface HeaderSelect<T extends boolean = true> {
                           url?: T;
                           newTab?: T;
                         };
+                    anchor?: T;
+                    image?: T;
                     id?: T;
                   };
               id?: T;
+            };
+        moreLink?:
+          | T
+          | {
+              label?: T;
+              type?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
             };
         id?: T;
       };
@@ -2951,6 +2984,7 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  solutionsExtra?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
