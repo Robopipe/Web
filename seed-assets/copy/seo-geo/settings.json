@@ -11,8 +11,8 @@
     "legalName": "robopipe s.r.o.",
     "companyId": "24111791",
     "registration": {
-      "cs": "Společnost s ručením omezeným se sídlem Plynární 1032/29, Holešovice, 170 00 Praha 7, zapsaná u Městského soudu v Praze, oddíl C, vložka 439289.",
-      "en": "Limited liability company with its registered office at Plynární 1032/29, Holešovice, 170 00 Prague 7, registered with the Municipal Court in Prague, section C, file 439289."
+      "cs": "Společnost s ručením omezeným se sídlem Nádražní 170, Hrádek na Vlárské dráze, 763 21 Slavičín, zapsaná u Městského soudu v Praze, oddíl C, vložka 439289.",
+      "en": "Limited liability company with its registered office at Nádražní 170, Hrádek na Vlárské dráze, 763 21 Slavičín, registered with the Municipal Court in Prague, section C, file 439289."
     },
     "replaceIf": {
       "legalName": "Robopipe s.r.o."
