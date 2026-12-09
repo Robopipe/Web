@@ -127,5 +127,10 @@
     "marketingText": "Google Ads měří výsledky reklam a ukazuje vám naše reklamy na jiných webech.",
     "save": "Uložit volbu",
     "close": "Zavřít"
+  },
+  "markdown": {
+    "plan": "Tarif",
+    "price": "Cena",
+    "note": "Poznámka"
   }
 }

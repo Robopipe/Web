@@ -127,5 +127,10 @@
     "marketingText": "Google Ads measures ad results and shows you our ads on other sites.",
     "save": "Save choice",
     "close": "Close"
+  },
+  "markdown": {
+    "plan": "Plan",
+    "price": "Price",
+    "note": "Note"
   }
 }

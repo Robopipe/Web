@@ -15,5 +15,8 @@ export default defineConfig({
     // Booting Payload (and its dev schema push) in beforeAll can take longer than
     // the 10 s default on a busy machine.
     hookTimeout: 60_000,
+    // next-intl imports `next/server` without a file extension. Node ESM cannot
+    // resolve that, so Vite transforms it (the proxy test of issue #73 needs it).
+    server: { deps: { inline: ['next-intl'] } },
   },
 })

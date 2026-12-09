@@ -2,6 +2,7 @@ import { locales, type Locale } from '@/i18n/routing'
 
 import { COMPANY_FACTS } from './companyFacts'
 import type { IndexableDoc } from './indexable'
+import { markdownPath } from './markdown/negotiate'
 import { absoluteUrl, sectionPaths } from './paths'
 
 export type LlmsTxtSettings = {
@@ -38,6 +39,12 @@ const SECTIONS: {
   },
 ]
 
+/** A page link and the link to its markdown version (issue #73). */
+const pageLink = (title: string, path: string): string => {
+  const url = absoluteUrl(path)
+  return `[${title}](${url}) ([markdown](${markdownPath(url)}))`
+}
+
 const isHome = (doc: IndexableDoc) => doc.collection === 'pages' && doc.locales.cs?.path === '/cs'
 
 /** Home first, then by Czech title (English title when there is no Czech version). */
@@ -52,7 +59,7 @@ const linesFor = (doc: IndexableDoc): string[] =>
   locales.flatMap((loc) => {
     const entry = doc.locales[loc]
     if (!entry) return []
-    const link = `- [${entry.title}](${absoluteUrl(entry.path)})`
+    const link = `- ${pageLink(entry.title, entry.path)}`
     return [entry.description ? `${link}: ${entry.description}` : link]
   })
 
@@ -90,6 +97,12 @@ export const buildLlmsTxt = (docs: IndexableDoc[], settings: LlmsTxtSettings): s
   const summary = locales.map((loc) => settings.descriptions[loc]).filter(Boolean)
   if (summary.length) out.push(...summary.map((line) => `> ${line}`), '')
 
+  out.push(
+    'Každá stránka má verzi v markdownu: přidejte k adrese .md, nebo pošlete hlavičku Accept: text/markdown.',
+    'Every page has a markdown version: add .md to the URL, or send the header Accept: text/markdown.',
+    '',
+  )
+
   out.push(...aboutLines(settings))
 
   for (const { collection, heading, index } of SECTIONS) {
@@ -98,7 +111,7 @@ export const buildLlmsTxt = (docs: IndexableDoc[], settings: LlmsTxtSettings): s
     const ordered = collection === 'pages' ? sortPages(inSection) : inSection
     const indexLines = index
       ? locales.map(
-          (loc) => `- [${index.titles[loc]}](${absoluteUrl(sectionPaths(index.path)[loc])})`,
+          (loc) => `- ${pageLink(index.titles[loc], sectionPaths(index.path)[loc])}`,
         )
       : []
     out.push(`## ${heading}`, ...indexLines, ...ordered.flatMap(linesFor), '')
