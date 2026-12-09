@@ -110,9 +110,7 @@ export const buildLlmsTxt = (docs: IndexableDoc[], settings: LlmsTxtSettings): s
     if (!inSection.length) continue
     const ordered = collection === 'pages' ? sortPages(inSection) : inSection
     const indexLines = index
-      ? locales.map(
-          (loc) => `- ${pageLink(index.titles[loc], sectionPaths(index.path)[loc])}`,
-        )
+      ? locales.map((loc) => `- ${pageLink(index.titles[loc], sectionPaths(index.path)[loc])}`)
       : []
     out.push(`## ${heading}`, ...indexLines, ...ordered.flatMap(linesFor), '')
   }
