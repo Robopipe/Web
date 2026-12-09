@@ -7,7 +7,8 @@ import React from 'react'
 
 type ButtonOptions = {
   variant?: 'filled' | 'outlined' | 'outlined-dark'
-  size?: 'md' | 'lg'
+  /** `nav`: 44 px tall, for the header (issue #70). */
+  size?: 'md' | 'lg' | 'nav'
   className?: string
 }
 
@@ -21,6 +22,7 @@ export const buttonClasses = ({
   const sizes = {
     md: 'h-10 px-5 text-[15px]',
     lg: 'h-12 px-6 text-base',
+    nav: 'h-11 px-4 text-[15px] xl:px-5',
   }
   const variants = {
     filled: 'bg-brand text-brand-ink hover:bg-brand-hover',

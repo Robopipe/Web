@@ -8,6 +8,7 @@ import React from 'react'
 import { ConsentProvider } from '@/components/consent/ConsentProvider'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { headerNav } from '@/lib/nav'
 import { JsonLd } from '@/components/JsonLd'
 import { LocaleSuggestion } from '@/components/LocaleSuggestion'
 import { routing, type Locale } from '@/i18n/routing'
@@ -96,9 +97,9 @@ export default async function LocaleLayout({ children, params }: Props) {
         <NextIntlClientProvider>
           <ConsentProvider analyticsId={googleAnalyticsId} adsId={googleAdsId}>
             <LocaleSwitchProvider paths={switchPaths}>
-              <Header header={header} />
+              <Header nav={headerNav(header, locale as Locale)} />
               {/* tabIndex: the consent banner moves focus here when it closes. */}
-              <main tabIndex={-1} className="flex-1 outline-none">
+              <main id="main" tabIndex={-1} className="flex-1 outline-none">
                 {children}
               </main>
               <Footer

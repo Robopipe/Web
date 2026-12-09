@@ -15,7 +15,8 @@
     "blog": "Blog",
     "caseStudies": "Případové studie",
     "menu": "Menu",
-    "closeMenu": "Zavřít menu"
+    "closeMenu": "Zavřít menu",
+    "main": "Hlavní menu"
   },
   "industries": {
     "food": "Potravinářství",

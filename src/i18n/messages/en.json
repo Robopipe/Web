@@ -15,7 +15,8 @@
     "blog": "Blog",
     "caseStudies": "Case studies",
     "menu": "Menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "main": "Main menu"
   },
   "industries": {
     "food": "Food processing",

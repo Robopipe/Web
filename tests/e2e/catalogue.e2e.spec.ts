@@ -25,15 +25,9 @@ const PAGES = {
     rule: 'Jeden kus za 5 sekund nebo pomaleji? Stačí jedna fotka.',
     twoPaths: 'Dvě cesty ke kontrole kvality',
     links: ['/cs/kamerova-kontrola-kusova-vyroba', '/cs/kamerova-kontrola-kvality'],
-    nav: [
-      'Obory',
-      'Případové studie',
-      'Kusová výroba',
-      'Pásová výroba',
-      'Ceník',
-      'Blog',
-      'Kontakt',
-    ],
+    // Issue #70: both pages moved into the "Řešení" submenu.
+    solutions: 'Řešení',
+    nav: ['Kusová výroba', 'Pásová výroba'],
     photoPrice: ['0,15 Kč za každou fotku od první', 'vyhodnocení za 5 000 Kč měsíčně v ceně'],
   },
   en: {
@@ -43,15 +37,8 @@ const PAGES = {
     rule: 'One part every 5 seconds or slower? One photo is enough.',
     twoPaths: 'Two ways to inspect quality',
     links: ['/en/camera-quality-control-small-batch-production', '/en/camera-quality-inspection'],
-    nav: [
-      'Industries',
-      'Case studies',
-      'Small batches',
-      'Conveyor lines',
-      'Pricing',
-      'Blog',
-      'Contact',
-    ],
+    solutions: 'Solutions',
+    nav: ['Small batches', 'Conveyor lines'],
     photoPrice: ['€0.006 per photo from the first one', 'evaluation worth €200 per month'],
   },
 } as const
@@ -169,76 +156,17 @@ for (const locale of ['cs', 'en'] as const) {
     }
   })
 
-  test(`change 30. 11. (${locale}): the menu has both items before pricing, as the cards`, async ({
-    page,
-  }) => {
+  test(`change 30. 11. (${locale}): the menu links both pages, as the cards`, async ({ page }) => {
+    // Issue #70 moved the two items into the submenu. headerMenu.e2e.spec.ts tests the header.
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto(p.home)
-    const nav = page.getByRole('navigation', { name: 'Main' })
-    await expect(nav.getByRole('link')).toHaveText([...p.nav])
+    const nav = page.locator('header nav').first()
+    await nav.getByRole('button', { name: p.solutions }).click()
     for (const [i, href] of p.links.entries()) {
-      await expect(nav.getByRole('link', { name: p.nav[2 + i], exact: true })).toHaveAttribute(
+      await expect(nav.getByRole('link', { name: p.nav[i], exact: true })).toHaveAttribute(
         'href',
         href,
       )
-    }
-  })
-
-  test(`header (${locale}): below 1280 px the mobile menu, from 1280 px one line next to the logo`, async ({
-    page,
-  }) => {
-    const header = page.locator('header')
-    const main = page.getByRole('navigation', { name: 'Main' })
-    const toggle = header.locator('button[aria-expanded]')
-
-    for (const width of [1024, 1279]) {
-      await page.setViewportSize({ width, height: 800 })
-      await page.goto(p.home)
-      await expect(main, `${width}`).toBeHidden()
-      await expect(toggle, `${width}`).toBeVisible()
-      await toggle.click()
-      await expect(page.getByRole('navigation', { name: 'Mobile' }).getByRole('link')).toHaveText([
-        ...p.nav,
-        /.+/,
-        /.+/,
-      ])
-    }
-
-    for (const width of [1280, 1440]) {
-      await page.setViewportSize({ width, height: 800 })
-      await page.goto(p.home)
-      await expect(main, `${width}`).toBeVisible()
-      await expect(toggle, `${width}`).toBeHidden()
-      const layout = await header.evaluate((el) => {
-        // No named helper here: the tsx loader adds __name(), which the page does not have.
-        const range = document.createRange()
-        const logo = el.querySelector('a[aria-label]')!.getBoundingClientRect()
-        const links = [...el.querySelectorAll('a')]
-          .slice(1)
-          .filter((a) => a.getBoundingClientRect().width > 0)
-          .map((a) => {
-            range.selectNodeContents(a)
-            const tops = [...range.getClientRects()].map((r) => Math.round(r.top))
-            const box = a.getBoundingClientRect()
-            return {
-              text: a.textContent?.trim(),
-              left: box.left,
-              right: box.right,
-              lines: new Set(tops).size,
-            }
-          })
-        return { logoRight: logo.right, links }
-      })
-      // 7 menu items, the login link and the CTA
-      expect(layout.links, `${width}`).toHaveLength(9)
-      expect(layout.links[0].left, `${width}`).toBeGreaterThanOrEqual(layout.logoRight)
-      for (const [i, link] of layout.links.entries()) {
-        expect(link.lines, `${width} ${link.text}`).toBe(1)
-        if (i > 0)
-          expect(link.left, `${width} ${link.text}`).toBeGreaterThanOrEqual(
-            layout.links[i - 1].right,
-          )
-      }
     }
   })
 
