@@ -1,6 +1,11 @@
 import type { Block } from 'payload'
 
-/** Full-width alternating industry section: image + check bullets + stat pair, with an anchor id. */
+import { linkField } from '@/fields/link'
+
+/**
+ * Full-width alternating industry section: image + check bullets + stat pair, with an anchor id.
+ * The optional link leads to the page of the industry (issue #69, Filip 10. 12. 2026).
+ */
 export const IndustrySection: Block = {
   slug: 'industrySection',
   interfaceName: 'IndustrySectionBlock',
@@ -82,5 +87,11 @@ export const IndustrySection: Block = {
         },
       ],
     },
+    linkField({
+      name: 'link',
+      required: false,
+      description:
+        'Optional link under the section, e.g. "Více o oboru" to the page of the industry.',
+    }),
   ],
 }

@@ -6,17 +6,18 @@ import { expect, test, type Page } from '@playwright/test'
  * mobile menu and a quiet language switch in the header. Needs the data of migration 20261209_151204_header_submenu_industries (or the seed).
  */
 
+/** Each industry card leads to the page of its industry (seed:industry-pages, Filip 10. 12.). */
 const INDUSTRIES_CS = [
-  ['Potravinářství', '/cs/obory#food'],
-  ['Farmacie a zdravotnictví', '/cs/obory#pharma'],
-  ['Retail a e-commerce', '/cs/obory#retail'],
-  ['Logistika', '/cs/obory#logistics'],
+  ['Potravinářství', '/cs/kamerova-kontrola-potravinarstvi'],
+  ['Farmacie a zdravotnictví', '/cs/kamerova-kontrola-farmacie-zdravotnictvi'],
+  ['Retail a e-commerce', '/cs/strojove-videni-retail-ecommerce'],
+  ['Strojírenství a plech', '/cs/kamerova-kontrola-plechovych-dilu'],
 ]
 const INDUSTRIES_EN = [
-  ['Food processing', '/en/industries#food'],
-  ['Pharma & healthcare', '/en/industries#pharma'],
-  ['Retail & e-commerce', '/en/industries#retail'],
-  ['Logistics', '/en/industries#logistics'],
+  ['Food processing', '/en/camera-quality-control-food-industry'],
+  ['Pharma & healthcare', '/en/camera-quality-control-pharma-healthcare'],
+  ['Retail & e-commerce', '/en/machine-vision-retail-ecommerce'],
+  ['Engineering & sheet metal', '/en/camera-quality-control-sheet-metal-parts'],
 ]
 const TASKS_CS = [
   'Detekce vad',
@@ -204,7 +205,7 @@ test.describe('desktop', () => {
     )
   })
 
-  test('4 industry cards with an image, links to the Obory sections, "Všechny obory"', async ({
+  test('4 industry cards with an image, links to the industry pages, "Všechny obory"', async ({
     page,
   }) => {
     await page.goto('/cs')
@@ -446,8 +447,13 @@ test.describe('mobile', () => {
     await expect(panel.getByRole('link', { name: 'Automatické označování snímků' })).toBeVisible()
     await expect(panel.getByRole('link', { name: 'Potravinářství' })).toHaveAttribute(
       'href',
-      '/cs/obory#food',
+      INDUSTRIES_CS[0][1],
     )
+    await expect(panel.getByRole('link', { name: 'Strojírenství a plech' })).toHaveAttribute(
+      'href',
+      INDUSTRIES_CS[3][1],
+    )
+    await expect(panel.getByRole('link', { name: 'Logistika' })).toHaveCount(0)
     await expect(panel.getByRole('link', { name: 'Všechny obory' })).toBeVisible()
     await expect(panel.getByText('Podle typu výroby')).toHaveCount(0)
 

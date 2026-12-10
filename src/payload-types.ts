@@ -795,6 +795,16 @@ export interface IndustrySectionBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional link under the section, e.g. "Více o oboru" to the page of the industry.
+   */
+  link?: {
+    label?: string | null;
+    type?: ('internal' | 'external') | null;
+    page?: (number | null) | Page;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'industrySection';
@@ -2049,6 +2059,15 @@ export interface IndustrySectionBlockSelect<T extends boolean = true> {
         value?: T;
         label?: T;
         id?: T;
+      };
+  link?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
       };
   id?: T;
   blockName?: T;

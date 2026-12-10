@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-63 52 264 165" width="100%" height="100%" role="img" aria-label="Plechový výlisek v rámečku kontroly kamerou">
+<title>Plechový výlisek v rámečku kontroly kamerou</title>
+<defs /><g fill="none" stroke="#13101e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 162L30 172H108L118 162V170L108 180H30L20 170Z" fill="#e8e8e3" />
+<path d="M30 88H108L118 98V162L108 172H30L20 162V98Z" fill="#f3f3f0" />
+<path d="M20 162H118" opacity=".3" />
+<rect x="58" y="125" width="22" height="7" rx="3.5" fill="#fff" />
+<path d="M26 116H112" stroke-width="1" stroke-dasharray="3 3" opacity=".35" />
+<g fill="#fff">
+<circle cx="36" cy="102" r="7" /><circle cx="102" cy="102" r="7" />
+<circle cx="36" cy="150" r="7" /><circle cx="102" cy="150" r="7" />
+</g>
+<g fill="#f3f3f0">
+<circle cx="36" cy="102" r="2.6" /><circle cx="102" cy="102" r="2.6" />
+<circle cx="36" cy="150" r="2.6" /><circle cx="102" cy="150" r="2.6" />
+</g>
+<path d="M28 108.5Q36 112 44 108.5M94 108.5Q102 112 110 108.5M28 156.5Q36 160 44 156.5M94 156.5Q102 160 110 156.5" stroke-width="1" opacity=".55" />
+<path d="M51 149L54.5 143H61.5L65 149L61.5 155H54.5Z" fill="#fff" />
+<path d="M73 149L76.5 143H83.5L87 149L83.5 155H76.5Z" fill="#fff" />
+<circle cx="58" cy="149" r="2.6" /><circle cx="80" cy="149" r="2.6" />
+</g>
+<g fill="none" stroke="#3f6b00" stroke-linecap="square">
+<rect x="12" y="76" width="114" height="112" stroke-width="1.5" />
+<path d="M12 86V76H22M116 76H126V86M126 178V188H116M22 188H12V178" stroke-width="3" />
+</g>
+</svg>

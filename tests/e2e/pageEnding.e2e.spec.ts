@@ -45,6 +45,11 @@ const ENDING_PAGES = [
   '/en/blog',
   '/cs/ochrana-osobnich-udaju',
   '/en/privacy-policy',
+  // Industry pages (seed:industry-pages, Filip 10. 12.).
+  '/cs/kamerova-kontrola-potravinarstvi',
+  '/en/camera-quality-control-food-industry',
+  '/cs/kamerova-kontrola-plechovych-dilu',
+  '/en/camera-quality-control-sheet-metal-parts',
 ]
 
 /** The last element of `main`, its id and whether it holds the inquiry form. */

@@ -1,0 +1,83 @@
+{
+  "linkLabel": {
+    "cs": "Více o oboru",
+    "en": "See industry"
+  },
+  "metal": {
+    "section": {
+      "cs": {
+        "chip": "Strojírenství a plech",
+        "heading": "Strojírenství a plech: kamerová kontrola plechových dílů pro linky i malé série.",
+        "text": "Kamera Robopipe počítá kusy a kontroluje trhliny, navařené prvky i nalisované matice a čepy. Velké série vyhodnocuje offline přímo u linky. Malé série se naučí online z jednoho snímku vzorového dílu.",
+        "bullets": [
+          "Trhliny, praskliny a odchylky tvaru či povrchu proti schválenému vzoru",
+          "Chybějící, přebývající nebo špatně umístěná navařená oka, plechy a průchodky",
+          "Přítomnost a umístění nalisovaných matic a čepů",
+          "Počítání kusů na lince i v otevřené krabici, snímek ke každé kontrole pro audit"
+        ],
+        "stats": [
+          ["50 ms", "vyhodnocení kusu u linky (offline model)"],
+          ["1 snímek", "k naučení dílu pro malou sérii"]
+        ]
+      },
+      "en": {
+        "chip": "Engineering & sheet metal",
+        "heading": "Engineering & sheet metal: camera quality control for sheet metal parts on lines and small batches.",
+        "text": "A Robopipe camera counts parts and checks cracks, welded elements, and press-fit nuts and studs. High-volume lines run an offline model directly at the machine. Small batches learn online from one image of a sample part.",
+        "bullets": [
+          "Cracks, splits, and shape or surface deviations against an approved reference",
+          "Missing, extra, or misplaced welded lugs, plates, and grommets",
+          "Presence and position of press-fit nuts and studs",
+          "Part counting on the line or in open cartons, with an audit image of every check"
+        ],
+        "stats": [
+          ["50 ms", "per part at the line (offline model)"],
+          ["1 image", "to learn a part for a small batch"]
+        ]
+      }
+    },
+    "card": {
+      "cs": {
+        "title": "Strojírenství a plech",
+        "text": "Trhliny, navařené prvky, nalisované matice a počítání kusů."
+      },
+      "en": {
+        "title": "Engineering & sheet metal",
+        "text": "Cracks, welded elements, press-fit nuts and part counting."
+      }
+    },
+    "images": {
+      "illustration": {
+        "cs": "industry-sheet-metal-illustration.svg",
+        "en": "industry-sheet-metal-illustration-en.svg"
+      },
+      "mark": "industry-sheet-metal-mark.svg",
+      "alt": {
+        "cs": "Plechový výlisek v rámečku kontroly kamerou: navařená oka, lisovací matice a počet kusů",
+        "en": "Stamped sheet metal part in a camera inspection frame: welded lugs, press-fit nuts and part count"
+      }
+    }
+  },
+  "seo": {
+    "obory": {
+      "cs": [
+        ["retail a logistiku | Robopipe", "retail a strojírenství | Robopipe"],
+        [
+          "retailu a e-commerce i logistice — kontrola každého kusu, počítání, tagování produktů a bezpečnost skladu.",
+          "retailu a e-commerce i strojírenství — kontrola každého kusu, počítání, tagování produktů a kontrola plechových dílů."
+        ]
+      ],
+      "en": [
+        ["retail & logistics | Robopipe", "retail & sheet metal | Robopipe"],
+        [
+          "retail & e-commerce and logistics — piece inspection, counting, tagging and warehouse safety.",
+          "retail & e-commerce and sheet metal — piece inspection, counting, tagging and sheet metal part checks."
+        ]
+      ]
+    },
+    "home": {
+      "cs": [["farmacii, retail i logistiku.", "farmacii, retail i strojírenství."]],
+      "en": [["food, pharma, retail and logistics.", "food, pharma, retail and sheet metal."]]
+    }
+  }
+}

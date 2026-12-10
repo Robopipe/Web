@@ -12,12 +12,16 @@ import type { Header } from '@/payload-types'
  * top level ("Všechny obory" is at the bottom of the submenu).
  *
  * Filip, 10. 12. 2026: "Kontakt" stays on the top level as the last item, as on robopipe.io.
+ * Filip, 10. 12. 2026 19:10: each industry card leads to the page of its industry, and
+ * "Strojírenství a plech" replaces "Logistika". Without the page (a database before
+ * seed:industry-pages), a card falls back to its section of the Obory page.
  *
  * The migration 20261209_151204_header_submenu_industries and the local seed use this module.
  */
 
 export type NavItem = NonNullable<Header['navItems']>[number]
 type NavGroup = NonNullable<NavItem['groups']>[number]
+type GroupLink = NonNullable<NavGroup['links']>[number]
 
 /** Keys of the solution pages. None of them stays on the top level. */
 export const SOLUTION_KEYS = [
@@ -37,8 +41,16 @@ export const TASK_KEYS = ['defects', 'counting', 'labels', 'packaging', 'annotat
 export type TaskKey = (typeof TASK_KEYS)[number]
 
 /** Section anchors of the Obory page (IndustrySection blocks), in menu order. */
-export const INDUSTRY_ANCHORS = ['food', 'pharma', 'retail', 'logistics'] as const
+export const INDUSTRY_ANCHORS = ['food', 'pharma', 'retail', 'metal'] as const
 export type IndustryAnchor = (typeof INDUSTRY_ANCHORS)[number]
+
+/** cs slug of the page of each industry (seed:industry-pages). */
+export const INDUSTRY_SLUGS_CS: Record<IndustryAnchor, string> = {
+  food: 'kamerova-kontrola-potravinarstvi',
+  pharma: 'kamerova-kontrola-farmacie-zdravotnictvi',
+  retail: 'strojove-videni-retail-ecommerce',
+  metal: 'kamerova-kontrola-plechovych-dilu',
+}
 
 /** cs slug of each solution page. The pages exist on production (checked 9. 12. 2026). */
 export const SOLUTION_SLUGS_CS: Record<SolutionKey, string> = {
@@ -74,7 +86,7 @@ export const SOLUTIONS_MENU_COPY: Record<Locale, MenuCopy> = {
         food: 'Potravinářství',
         pharma: 'Farmacie a zdravotnictví',
         retail: 'Retail a e-commerce',
-        logistics: 'Logistika',
+        metal: 'Strojírenství a plech',
       },
       more: 'Všechny obory',
     },
@@ -97,7 +109,7 @@ export const SOLUTIONS_MENU_COPY: Record<Locale, MenuCopy> = {
         food: 'Food processing',
         pharma: 'Pharma & healthcare',
         retail: 'Retail & e-commerce',
-        logistics: 'Logistics',
+        metal: 'Engineering & sheet metal',
       },
       more: 'All industries',
     },
@@ -124,15 +136,87 @@ const INDUSTRY_GROUP_ID = `${ITEM_ID}_industries`
 const TASK_GROUP_ID = `${ITEM_ID}_g2`
 export const LEGACY_GROUP_ID = `${ITEM_ID}_g1`
 
+/**
+ * Row ID of each industry card. Row l4 was "Logistika": the new card gets a new row, so the en
+ * pass fills its empty en label instead of keeping "Logistics".
+ */
+export const INDUSTRY_ROW_IDS: Record<IndustryAnchor, string> = {
+  food: `${INDUSTRY_GROUP_ID}_l1`,
+  pharma: `${INDUSTRY_GROUP_ID}_l2`,
+  retail: `${INDUSTRY_GROUP_ID}_l3`,
+  metal: `${INDUSTRY_GROUP_ID}_l5`,
+}
+
 export type MenuTargets = {
   pageIds: Record<SolutionKey, number>
   industriesPageId: number
   /** Image of each Obory section. null when the section has no image. */
   industryImages: Record<IndustryAnchor, number | null>
+  /** Page of each industry. A missing page: the card links to its Obory section. */
+  industryPageIds?: Partial<Record<IndustryAnchor, number>>
 }
 
 const pageIdOf = (page: NavItem['link']['page']): number | null =>
   page == null ? null : typeof page === 'object' ? page.id : page
+
+const mediaIdOf = (media: GroupLink['image']): number | null =>
+  media == null ? null : typeof media === 'object' ? media.id : media
+
+const cardTarget = (entry: GroupLink) => ({
+  page: entry.link?.type === 'internal' ? pageIdOf(entry.link.page) : null,
+  anchor: entry.anchor?.trim().replace(/^#/, '') || null,
+})
+
+/**
+ * The industry group with the wanted cards (cs pass): each card leads to the wanted page or
+ * section, a card that is not wanted any more ("Logistika") goes away, a new card is added.
+ * A card keeps its label and an image that someone set in the admin. Null: nothing to change.
+ */
+const relinkIndustries = (
+  item: NavItem,
+  wanted: NavItem,
+): { item: NavItem; changes: string[] } | null => {
+  const group = item.groups?.find((g) => g.id === INDUSTRY_GROUP_ID)
+  const wantedGroup = wanted.groups?.find((g) => g.id === INDUSTRY_GROUP_ID)
+  if (!group || !wantedGroup) return null
+  const current = new Map((group.links ?? []).map((entry) => [entry.id, entry]))
+  const changes: string[] = []
+  const links = (wantedGroup.links ?? []).map((entry) => {
+    const have = current.get(entry.id)
+    if (!have) {
+      changes.push(`added card "${entry.link.label}"`)
+      return entry
+    }
+    const now = cardTarget(have)
+    const next = cardTarget(entry)
+    const image = mediaIdOf(have.image) ?? mediaIdOf(entry.image)
+    if (now.page === next.page && now.anchor === next.anchor && mediaIdOf(have.image) === image) {
+      return have
+    }
+    changes.push(
+      `card "${have.link?.label || entry.link.label}" links to ${next.anchor ? `#${next.anchor}` : `page ${next.page}`}`,
+    )
+    return {
+      ...have,
+      link: { ...have.link, type: 'internal' as const, page: next.page },
+      anchor: next.anchor,
+      image,
+    }
+  })
+  for (const entry of group.links ?? []) {
+    if (!links.some((link) => link.id === entry.id)) {
+      changes.push(`removed card "${entry.link?.label ?? entry.id}"`)
+    }
+  }
+  if (!changes.length) return null
+  return {
+    item: {
+      ...item,
+      groups: (item.groups ?? []).map((g) => (g.id === INDUSTRY_GROUP_ID ? { ...g, links } : g)),
+    },
+    changes,
+  }
+}
 
 const internalLink = (label: string, page: number) => ({
   label,
@@ -146,12 +230,15 @@ const industryGroup = (locale: Locale, targets: MenuTargets): NavGroup => {
   return {
     id: INDUSTRY_GROUP_ID,
     title: copy.title,
-    links: INDUSTRY_ANCHORS.map((anchor, i) => ({
-      id: `${INDUSTRY_GROUP_ID}_l${i + 1}`,
-      link: internalLink(copy.links[anchor], targets.industriesPageId),
-      anchor,
-      image: targets.industryImages[anchor],
-    })),
+    links: INDUSTRY_ANCHORS.map((anchor) => {
+      const page = targets.industryPageIds?.[anchor]
+      return {
+        id: INDUSTRY_ROW_IDS[anchor],
+        link: internalLink(copy.links[anchor], page ?? targets.industriesPageId),
+        anchor: page ? null : anchor,
+        image: targets.industryImages[anchor],
+      }
+    }),
   }
 }
 
@@ -196,7 +283,8 @@ const dropMoved = (items: NavItem[], moved: Set<number>): NavItem[] =>
  *   industries page, then put the submenu item first. "Kontakt" stays last.
  * - The round 1 submenu (it has the "Podle typu výroby" group, cs pass): replace that group
  *   with the industries group, add "Všechny obory" and drop the top-level "Obory" item.
- * - Otherwise: fill only empty labels of this locale. A label that someone edited stays, and
+ * - Otherwise: the cs pass points the industry cards to their pages (see relinkIndustries).
+ *   Then fill only empty labels of this locale. A label that someone edited stays, and
  *   a submenu that someone rebuilt in the admin is not touched otherwise.
  */
 export const applySolutionsMenu = (
@@ -226,7 +314,9 @@ export const applySolutionsMenu = (
     const upgraded: NavItem = {
       ...current,
       groups: [industryGroup(locale, targets), ...groups.filter((_, g) => g !== legacy)],
-      moreLink: current.moreLink?.label ? current.moreLink : solutionsItem(locale, targets).moreLink,
+      moreLink: current.moreLink?.label
+        ? current.moreLink
+        : solutionsItem(locale, targets).moreLink,
     }
     const next = items.map((item, i) => (i === at ? upgraded : item))
     const kept = dropMoved(next, moved)
@@ -242,6 +332,10 @@ export const applySolutionsMenu = (
 
   const wanted = solutionsItem(locale, targets)
   const changes: string[] = []
+  // The cs pass sets the targets of the industry cards. They are the same in every locale.
+  const relinked = canInsert ? relinkIndustries(current, wanted) : null
+  if (relinked) changes.push(...relinked.changes)
+  const base = relinked?.item ?? current
   const fill = (value: string | null | undefined, label: string): string => {
     if (value) return value
     changes.push(`label "${label}"`)
@@ -250,9 +344,9 @@ export const applySolutionsMenu = (
   // Rows match by ID, so a group that someone added or moved in the admin keeps its labels.
   const wantedGroups = new Map((wanted.groups ?? []).map((group) => [group.id, group]))
   const next: NavItem = {
-    ...current,
-    link: { ...current.link, label: fill(current.link?.label, wanted.link.label) },
-    groups: groups.map((group) => {
+    ...base,
+    link: { ...base.link, label: fill(base.link?.label, wanted.link.label) },
+    groups: (base.groups ?? []).map((group) => {
       const wantedGroup = wantedGroups.get(group.id)
       if (!wantedGroup) return group
       const wantedLinks = new Map((wantedGroup.links ?? []).map((link) => [link.id, link]))
@@ -262,14 +356,20 @@ export const applySolutionsMenu = (
         links: (group.links ?? []).map((link) => {
           const wantedLink = wantedLinks.get(link.id)
           if (!wantedLink) return link
-          return { ...link, link: { ...link.link, label: fill(link.link?.label, wantedLink.link.label) } }
+          return {
+            ...link,
+            link: { ...link.link, label: fill(link.link?.label, wantedLink.link.label) },
+          }
         }),
       }
     }),
   }
   // "Všechny obory" gets a label only where the cs pass set its target.
   if (current.moreLink?.page != null && wanted.moreLink?.label) {
-    next.moreLink = { ...current.moreLink, label: fill(current.moreLink.label, wanted.moreLink.label) }
+    next.moreLink = {
+      ...current.moreLink,
+      label: fill(current.moreLink.label, wanted.moreLink.label),
+    }
   }
   if (!changes.length) return { items, changes, missing: [] }
   return { items: items.map((item, i) => (i === at ? next : item)), changes, missing: [] }
@@ -297,14 +397,18 @@ export const industryImagesOf = (
   return images
 }
 
+/** What writeSolutionsMenu needs: the Local API, or the REST client of the content scripts. */
+export type MenuClient = Pick<Payload, 'find' | 'findGlobal' | 'updateGlobal'>
+
 /**
  * Writes the submenu into the header global: the cs pass first, then en with the same row IDs.
  * When a page or the header is missing (fresh database before the seed), it writes nothing
- * and returns the reason. The local seed builds its own header.
+ * and returns the reason. The local seed builds its own header. A dry run only reports.
  */
 export const writeSolutionsMenu = async (
-  payload: Payload,
+  payload: MenuClient,
   req?: Partial<PayloadRequest>,
+  { dryRun = false }: { dryRun?: boolean } = {},
 ): Promise<string[]> => {
   const findPage = async (slug: string) => {
     const { docs } = await payload.find({
@@ -327,7 +431,14 @@ export const writeSolutionsMenu = async (
   }
   const industries = await findPage(INDUSTRIES_SLUG_CS)
   if (!industries) missing.push(`page "${INDUSTRIES_SLUG_CS}"`)
-  if (missing.length || !industries) return [`header submenu skipped, missing: ${missing.join(', ')}`]
+  if (missing.length || !industries)
+    return [`header submenu skipped, missing: ${missing.join(', ')}`]
+
+  const industryPageIds: Partial<Record<IndustryAnchor, number>> = {}
+  for (const anchor of INDUSTRY_ANCHORS) {
+    const page = await findPage(INDUSTRY_SLUGS_CS[anchor])
+    if (page) industryPageIds[anchor] = page.id
+  }
 
   const log: string[] = []
   const industryImages = industryImagesOf(industries.layout)
@@ -348,9 +459,10 @@ export const writeSolutionsMenu = async (
       pageIds,
       industriesPageId: industries.id,
       industryImages,
+      industryPageIds,
     })
     log.push(`${locale}: ${[...step.changes, ...step.missing].join(', ') || 'unchanged'}`)
-    if (!step.changes.length) continue
+    if (!step.changes.length || dryRun) continue
     await payload.updateGlobal({
       slug: 'header',
       locale,

@@ -21,6 +21,7 @@
     "seed:two-variants": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyTwoVariants.ts",
     "seed:solution-text-media": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applySolutionTextMedia.ts",
     "seed:page-images": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyPageImages.ts",
+    "seed:industry-pages": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyIndustryPages.ts",
     "catalogue:build": "cross-env NODE_OPTIONS=--no-deprecation tsx catalogue/build.ts",
     "catalogue:upload": "cross-env NODE_OPTIONS=--no-deprecation tsx catalogue/upload.ts",
     "test": "pnpm run test:int && pnpm run test:e2e",

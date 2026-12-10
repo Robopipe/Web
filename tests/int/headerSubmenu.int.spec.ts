@@ -6,6 +6,7 @@ import {
   applySolutionsMenu,
   INDUSTRY_ANCHORS,
   industryImagesOf,
+  INDUSTRY_ROW_IDS,
   LEGACY_GROUP_ID,
   SOLUTION_KEYS,
   SOLUTIONS_MENU_COPY,
@@ -23,7 +24,7 @@ const pageIds = Object.fromEntries(SOLUTION_KEYS.map((key, i) => [key, 100 + i])
 >
 const INDUSTRIES = 17
 const CONTACT = 15
-const industryImages = { food: 21, pharma: 12, retail: 13, logistics: null }
+const industryImages = { food: 21, pharma: 12, retail: 13, metal: null }
 const targets = { pageIds, industriesPageId: INDUSTRIES, industryImages }
 const cs = { locale: 'cs' as const, canInsert: true, ...targets }
 const en = { locale: 'en' as const, canInsert: false, ...targets }
@@ -78,9 +79,18 @@ const roundOne: NavItem[] = [
         id: LEGACY_GROUP_ID,
         title: 'Podle typu výroby',
         links: [
-          { id: `${LEGACY_GROUP_ID}_l1`, link: { label: 'Pásová výroba', type: 'internal', page: pageIds.conveyor } },
-          { id: `${LEGACY_GROUP_ID}_l2`, link: { label: 'Kusová výroba', type: 'internal', page: pageIds.smallBatch } },
-          { id: `${LEGACY_GROUP_ID}_l3`, link: { label: 'Kamera na pronájem', type: 'internal', page: pageIds.rental } },
+          {
+            id: `${LEGACY_GROUP_ID}_l1`,
+            link: { label: 'Pásová výroba', type: 'internal', page: pageIds.conveyor },
+          },
+          {
+            id: `${LEGACY_GROUP_ID}_l2`,
+            link: { label: 'Kusová výroba', type: 'internal', page: pageIds.smallBatch },
+          },
+          {
+            id: `${LEGACY_GROUP_ID}_l3`,
+            link: { label: 'Kamera na pronájem', type: 'internal', page: pageIds.rental },
+          },
         ],
       },
       {
@@ -88,7 +98,11 @@ const roundOne: NavItem[] = [
         title: 'Podle úlohy',
         links: TASK_KEYS.map((key, i) => ({
           id: `hdr_solutions_g2_l${i + 1}`,
-          link: { label: SOLUTIONS_MENU_COPY.cs.tasks.links[key], type: 'internal', page: pageIds[key] },
+          link: {
+            label: SOLUTIONS_MENU_COPY.cs.tasks.links[key],
+            type: 'internal',
+            page: pageIds[key],
+          },
         })),
       },
     ],
@@ -102,8 +116,14 @@ const roundOne: NavItem[] = [
 
 const TOP_LEVEL_CS = ['Řešení', 'Případové studie', 'Ceník', 'Blog', 'Kontakt']
 const GROUPS_CS = [
-  ['Potravinářství', 'Farmacie a zdravotnictví', 'Retail a e-commerce', 'Logistika'],
-  ['Detekce vad', 'Počítání kusů', 'Kontrola etiket', 'Kompletnost balení', 'Automatické označování snímků'],
+  ['Potravinářství', 'Farmacie a zdravotnictví', 'Retail a e-commerce', 'Strojírenství a plech'],
+  [
+    'Detekce vad',
+    'Počítání kusů',
+    'Kontrola etiket',
+    'Kompletnost balení',
+    'Automatické označování snímků',
+  ],
 ]
 const labelsOf = (item: NavItem) => item.groups?.map((g) => g.links?.map((l) => l.link.label))
 
@@ -118,7 +138,7 @@ describe('applySolutionsMenu', () => {
       [INDUSTRIES, 'food', 21],
       [INDUSTRIES, 'pharma', 12],
       [INDUSTRIES, 'retail', 13],
-      [INDUSTRIES, 'logistics', null],
+      [INDUSTRIES, 'metal', null],
     ])
     expect(solutions.groups?.[1].links?.map((l) => l.link.page)).toEqual(
       TASK_KEYS.map((key) => pageIds[key]),
@@ -165,7 +185,7 @@ describe('applySolutionsMenu', () => {
       'Food processing',
       'Pharma & healthcare',
       'Retail & e-commerce',
-      'Logistics',
+      'Engineering & sheet metal',
     ])
     expect(enStep.items[0].moreLink?.label).toBe('All industries')
   })
@@ -210,7 +230,7 @@ describe('applySolutionsMenu', () => {
         { blockType: 'industrySection', anchor: 'other', image: 99 },
         { blockType: 'industrySection', anchor: 'retail', image: null },
       ]),
-    ).toEqual({ food: 21, pharma: 12, retail: null, logistics: null })
+    ).toEqual({ food: 21, pharma: 12, retail: null, metal: null })
   })
 
   it('seed:two-variants (#69) does not put submenu pages back on the top level', () => {
@@ -229,6 +249,122 @@ describe('applySolutionsMenu', () => {
   })
 })
 
+describe('industry cards lead to the industry pages (Filip, 10. 12. 2026)', () => {
+  const industryPageIds = { food: 201, pharma: 202, retail: 203, metal: 204 }
+  const withPages = { ...cs, industryPageIds }
+  const cardsOf = (items: NavItem[]) =>
+    items[0].groups?.[0].links?.map((l) => [l.link.label, l.link.page, l.anchor ?? null])
+
+  /** The menu on the test web before the change: 4 cards to the Obory sections, l4 Logistika. */
+  const sectionMenu = (): NavItem[] => {
+    const items = applySolutionsMenu(before, cs).items
+    const [solutions, ...rest] = items
+    const [industries, ...groups] = solutions.groups ?? []
+    const links = [
+      ...(industries.links ?? []).slice(0, 3),
+      {
+        id: 'hdr_solutions_industries_l4',
+        link: { label: 'Logistika', type: 'internal' as const, page: INDUSTRIES },
+        anchor: 'logistics',
+        image: 14,
+      },
+    ]
+    return [{ ...solutions, groups: [{ ...industries, links }, ...groups] }, ...rest]
+  }
+
+  it('a new menu links each card to its page, without an anchor', () => {
+    expect(cardsOf(applySolutionsMenu(before, withPages).items)).toEqual([
+      ['Potravinářství', 201, null],
+      ['Farmacie a zdravotnictví', 202, null],
+      ['Retail a e-commerce', 203, null],
+      ['Strojírenství a plech', 204, null],
+    ])
+  })
+
+  it('cs: relinks the section cards, Logistika goes, Strojírenství a plech comes in a new row', () => {
+    const step = applySolutionsMenu(sectionMenu(), withPages)
+    expect(cardsOf(step.items)).toEqual([
+      ['Potravinářství', 201, null],
+      ['Farmacie a zdravotnictví', 202, null],
+      ['Retail a e-commerce', 203, null],
+      ['Strojírenství a plech', 204, null],
+    ])
+    expect(step.items[0].groups?.[0].links?.map((l) => l.id)).toEqual(
+      INDUSTRY_ANCHORS.map((key) => INDUSTRY_ROW_IDS[key]),
+    )
+    expect(step.changes).toEqual([
+      'card "Potravinářství" links to page 201',
+      'card "Farmacie a zdravotnictví" links to page 202',
+      'card "Retail a e-commerce" links to page 203',
+      'added card "Strojírenství a plech"',
+      'removed card "Logistika"',
+    ])
+    // The task group and the top level stay as they were.
+    expect(step.items[0].groups?.[1]).toEqual(sectionMenu()[0].groups?.[1])
+    expect(step.items.map((item) => item.link.label)).toEqual(TOP_LEVEL_CS)
+    expect(applySolutionsMenu(step.items, withPages).changes).toEqual([])
+  })
+
+  it('en fills only the label of the new card', () => {
+    const csItems = applySolutionsMenu(sectionMenu(), withPages).items
+    const enItems = csItems.map((item, i) =>
+      i === 0
+        ? {
+            ...item,
+            groups: item.groups?.map((group, g) =>
+              g === 0
+                ? {
+                    ...group,
+                    links: group.links?.map((l) =>
+                      l.id === INDUSTRY_ROW_IDS.metal
+                        ? { ...l, link: { ...l.link, label: null as unknown as string } }
+                        : l,
+                    ),
+                  }
+                : group,
+            ),
+          }
+        : item,
+    )
+    const step = applySolutionsMenu(enItems, { ...en, industryPageIds })
+    expect(step.changes).toEqual(['label "Engineering & sheet metal"'])
+  })
+
+  it('keeps an image that someone set in the admin, fills a missing one', () => {
+    const images = { ...industryImages, metal: 129 }
+    const step = applySolutionsMenu(sectionMenu(), { ...withPages, industryImages: images })
+    expect(step.items[0].groups?.[0].links?.map((l) => l.image)).toEqual([21, 12, 13, 129])
+    const edited = step.items.map((item, i) =>
+      i === 0
+        ? {
+            ...item,
+            groups: item.groups?.map((group, g) =>
+              g === 0
+                ? {
+                    ...group,
+                    links: group.links?.map((l) =>
+                      l.id === INDUSTRY_ROW_IDS.food ? { ...l, image: 77 } : l,
+                    ),
+                  }
+                : group,
+            ),
+          }
+        : item,
+    )
+    expect(applySolutionsMenu(edited, { ...withPages, industryImages: images }).changes).toEqual([])
+  })
+
+  it('without the page a card falls back to its Obory section', () => {
+    const step = applySolutionsMenu(sectionMenu(), { ...cs, industryPageIds: { food: 201 } })
+    expect(cardsOf(step.items)).toEqual([
+      ['Potravinářství', 201, null],
+      ['Farmacie a zdravotnictví', INDUSTRIES, 'pharma'],
+      ['Retail a e-commerce', INDUSTRIES, 'retail'],
+      ['Strojírenství a plech', INDUSTRIES, 'metal'],
+    ])
+  })
+})
+
 describe('headerNav', () => {
   const page = (id: number, slug: string) => ({ id, slug }) as Page
   const header = {
@@ -242,7 +378,14 @@ describe('headerNav', () => {
             id: 'g1',
             title: 'Podle typu výroby',
             links: [
-              { id: 'l1', link: { label: 'Pásová výroba', type: 'internal', page: page(20, 'kamerova-kontrola-kvality') } },
+              {
+                id: 'l1',
+                link: {
+                  label: 'Pásová výroba',
+                  type: 'internal',
+                  page: page(20, 'kamerova-kontrola-kvality'),
+                },
+              },
               // An unpublished or deleted page: no link.
               { id: 'l2', link: { label: 'Smazaná', type: 'internal', page: 99 } },
             ],
@@ -265,7 +408,11 @@ describe('headerNav', () => {
                 } as Media,
               },
               // A card without an image keeps its link.
-              { id: 'l4', link: { label: 'Logistika', type: 'internal', page: page(17, 'obory') }, anchor: 'logistics' },
+              {
+                id: 'l4',
+                link: { label: 'Logistika', type: 'internal', page: page(17, 'obory') },
+                anchor: 'logistics',
+              },
             ],
           },
         ],
@@ -290,7 +437,9 @@ describe('headerNav', () => {
             {
               title: 'Podle typu výroby',
               layout: 'list',
-              links: [{ label: 'Pásová výroba', href: '/cs/kamerova-kontrola-kvality', newTab: false }],
+              links: [
+                { label: 'Pásová výroba', href: '/cs/kamerova-kontrola-kvality', newTab: false },
+              ],
             },
             {
               title: 'Podle oboru',
