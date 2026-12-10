@@ -127,8 +127,6 @@
     "privacyNotice": "Jak s údaji zacházíme, popisují <link>zásady ochrany osobních údajů</link>."
   },
   "catalogue": {
-    "heading": "Stáhnout katalog a ceník",
-    "text": "Pošleme vám PDF s parametry a ceníkem.",
     "emailLabel": "E-mail",
     "emailPlaceholder": "jan.novak@firma.cz",
     "emailInvalid": "Zadejte platný e-mail",

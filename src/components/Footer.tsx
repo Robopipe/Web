@@ -11,7 +11,6 @@ import type { Footer as FooterType, SiteSetting } from '@/payload-types'
 
 import { CMSLink } from './CMSLink'
 import { CookieSettingsButton } from './consent/CookieSettingsButton'
-import { FooterCatalogue } from './FooterCatalogue'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
 /** legalName may already end with a full stop ("s.r.o."). */
@@ -29,11 +28,9 @@ type Props = {
   settings: SiteSetting
   /** site-settings.solutions and footer.solutionsExtra, resolved by the layout. Empty = no "Solutions" column. */
   solutions: SolutionPage[]
-  /** Catalogue form (issue #69). Null while the language has no catalogue PDF. */
-  catalogue?: { consentText?: string | null } | null
 }
 
-export const Footer: React.FC<Props> = ({ footer, settings, solutions, catalogue }) => {
+export const Footer: React.FC<Props> = ({ footer, settings, solutions }) => {
   const locale = useLocale() as Locale
   const t = useTranslations('footer')
   const columns = footer.columns ?? []
@@ -43,7 +40,6 @@ export const Footer: React.FC<Props> = ({ footer, settings, solutions, catalogue
 
   return (
     <footer className="bg-surface-dark text-text-invert-60">
-      {catalogue && <FooterCatalogue consentText={catalogue.consentText} />}
       {/* One track for the brand column plus one per link column, the Solutions column included. */}
       <div
         className="container-site grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_repeat(var(--footer-columns),minmax(0,1fr))]"

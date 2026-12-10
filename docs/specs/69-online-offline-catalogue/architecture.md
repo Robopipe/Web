@@ -38,7 +38,7 @@ Závazné zadání je `product.md`. Tento dokument určuje, kam patří každá 
 | `src/blocks/FeatureGrid/config.ts`, `Component.tsx` | Pole karty `points` (pole textů, max 3), seznam pod textem |
 | `src/blocks/CatalogueForm/config.ts`, `Component.tsx` (nový) | Blok `catalogueForm`: `heading`, `text`. Zaregistrovat v `src/blocks/index.ts` a `RenderBlocks.tsx` |
 | `src/components/CatalogueForm.tsx` (nový) | Klientský formulář. Vzor `LeadForm.tsx` a `NewsletterForm.tsx` |
-| `src/components/Footer.tsx` | Formulář v patičce, varianta `compact` |
+| `src/components/Footer.tsx` | Bez formuláře katalogu (bod 18 ho odebral) |
 | `src/components/LeadForm.tsx` | Věta s odkazem na zásady pod tlačítkem. Jinak beze změny. |
 | `src/actions/requestCatalogue.ts` (nový) | Kontrakt níže |
 | `src/actions/submitLead.ts`, `subscribeNewsletter.ts` | Jen převod na společné funkce. Chování beze změny. |
@@ -116,7 +116,7 @@ Odkaz v e-mailu: `absoluteUrl('/api/catalogue/' + locale)`. Chybí-li `{link}` v
 
 | Krok | Místo |
 |---|---|
-| Blok nebo patička předá `consentText` z `settings.catalogue.newsletterConsentText` | `CatalogueForm/Component.tsx`, `Footer.tsx` |
+| Blok předá `consentText` z `settings.catalogue.newsletterConsentText` | `CatalogueForm/Component.tsx` |
 | Formulář se nevykreslí, když `settings.catalogue.file` pro jazyk chybí | stejné komponenty |
 | Klient: skrytá pole `locale`, `sourcePage`, `website`, `appendPageSource`, kontrola e-mailu | `CatalogueForm.tsx` |
 | Úspěch: `trackEvent('catalogue_request', { form_location })`. Ne `generate_lead`. | `CatalogueForm.tsx` |

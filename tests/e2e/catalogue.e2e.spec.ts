@@ -9,8 +9,8 @@ import {
 import { cleanupTestUser, seedTestUser, testUser } from '../helpers/seedUser'
 
 /**
- * Issue #69: two inspection variants on the home page, the catalogue form on the pricing page
- * and in the footer. Pricing round 1 (10. 12.) removed the variant comparison from the pricing
+ * Issue #69: two inspection variants on the home page, the catalogue form on the pricing page.
+ * Point 18 (10. 12.) removed the catalogue form from the footer. Pricing round 1 (10. 12.) removed the variant comparison from the pricing
  * page. Round 2 moved the catalogue form after the tier comparison and replaced three pricing
  * FAQs. Needs a local database after `pnpm seed:two-variants` and
  * `pnpm catalogue:upload` (a PDF per language), and a server at E2E_BASE_URL. Test leads use a
@@ -297,14 +297,14 @@ test('criteria 5 and 6: the pricing form stores a catalogue lead without news co
   expect(names).not.toContain('generate_lead')
 })
 
-test('criterion 6: the footer form (en, mobile) stores the time and text of the news consent', async ({
+test('criterion 6: the form (en, mobile) stores the time and text of the news consent', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/en')
+  await page.goto('/en/pricing')
   await declineCookies(page)
-  const form = page.getByTestId('catalogue-form-compact')
-  const email = `footer.${MARK}@koala42.com`
+  const form = page.getByTestId('catalogue-form-card')
+  const email = `mobile.${MARK}@koala42.com`
   await form.getByLabel(/Email/).fill(email)
   await form.getByLabel('I want to receive news').check()
   await form.getByRole('button', { name: 'Send the catalogue' }).click()
@@ -330,21 +330,14 @@ test('criterion 7: an invalid email shows an error and stores nothing', async ({
 test('the pricing page has one catalogue form: the large one, no footer form', async ({ page }) => {
   await page.goto('/cs/cenik')
   await expect(page.getByTestId('catalogue-form-card')).toBeVisible()
-  await expect(page.getByTestId('catalogue-form-compact')).toHaveCount(0)
+  await expect(page.locator('footer form')).toHaveCount(0)
 })
 
-test('a page with the inquiry form also has the footer catalogue form (#69 round 2)', async ({
-  page,
-}) => {
-  await page.goto('/cs/kontakt')
-  await expect(page.locator('#lead-email')).toBeVisible()
-  // The footer form renders on the client.
-  await expect(page.getByTestId('catalogue-form-compact')).toBeVisible()
-  const ids = await page
-    .locator('form input[name="email"], form input[type="email"]')
-    .evaluateAll((inputs) => inputs.map((input) => input.id))
-  expect(ids.length).toBeGreaterThanOrEqual(2)
-  expect(new Set(ids).size).toBe(ids.length)
+test('other pages have no catalogue form (#69 point 18)', async ({ page }) => {
+  for (const path of ['/cs', '/cs/kontakt', '/en/blog']) {
+    await page.goto(path)
+    await expect(page.locator('form[data-testid^="catalogue-form-"]'), path).toHaveCount(0)
+  }
 })
 
 test('criterion 11: pricing and home have no sideways scroll on a phone', async ({ page }) => {

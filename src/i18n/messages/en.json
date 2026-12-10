@@ -127,8 +127,6 @@
     "privacyNotice": "Our <link>privacy policy</link> explains how we handle your data."
   },
   "catalogue": {
-    "heading": "Download the catalogue and price list",
-    "text": "We will email you a PDF with the specifications and the price list.",
     "emailLabel": "Email",
     "emailPlaceholder": "you@company.com",
     "emailInvalid": "Please enter a valid email",

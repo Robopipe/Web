@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 /**
  * Robopipe Vision page, round 1 (issue #69): `textMedia` sections at the container width,
  * app screenshots per language, a diagram above the steps, a pricing link, and the page
- * ending with the inquiry form plus the one-row catalogue form in the footer.
+ * ending with the inquiry form. The footer has no catalogue form (point 18).
  * Needs the page from upsertVisionPage.ts in the database under test.
  */
 
@@ -130,15 +130,14 @@ for (const [locale, spec] of Object.entries(PAGES)) {
     await expect(page.locator('main section.bg-surface-dark')).toHaveCount(0)
     await expect(page.locator('main section').last()).toHaveAttribute('id', 'contact')
 
-    // The footer starts with the one-row catalogue form (round 2, point 11).
-    await expect(page.getByTestId('footer-catalogue')).toBeVisible()
-    await expect(page.getByTestId('catalogue-form-compact')).toBeVisible()
+    // No catalogue form in the footer (point 18).
+    await expect(page.locator('footer form')).toHaveCount(0)
   })
 
   test(`${locale}: no sideways scroll on a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(spec.path)
-    await page.getByTestId('footer-catalogue').waitFor()
+    await page.locator('footer').waitFor()
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )

@@ -206,7 +206,6 @@ for (const width of [1280, 390]) {
       expect(news.y + news.height).toBeLessThanOrEqual(button.y)
       expect(email.y + email.height).toBeLessThanOrEqual(news.y)
       await form.screenshot({ path: `${shots}/d2-${locale}-${width}-card.png` })
-      // The footer form is one row since #69 round 2 (point 11): see pageEnding.e2e.spec.ts.
     })
   }
 }

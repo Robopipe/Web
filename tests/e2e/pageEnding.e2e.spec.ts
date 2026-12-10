@@ -1,12 +1,13 @@
 import { expect, type APIRequestContext, type Page, test } from '@playwright/test'
 
 /**
- * Issue #69, round 2 points 11 and 12 (Filip 10. 12.):
+ * Issue #69, round 2 points 12 and 18 (Filip 10. 12.):
  *
- * - 12: every page except home, contact and the legal pages ends with a white section with the
- *   inquiry form, and the dark footer follows at once. No dark call to action in the content.
- * - 11: the footer starts with the catalogue form in one row (email and button). The pricing
- *   page has the large catalogue form in its content and no footer form.
+ * - Every page except home and contact ends with a white section with the inquiry form, and the
+ *   dark footer follows at once. The legal pages too (point 18). No dark call to action in the
+ *   content, and never two inquiry forms on one page.
+ * - Point 18 removed the catalogue strip from the footer (point 11 added it). The pricing page
+ *   keeps its large catalogue form under the tier comparison.
  *
  * Read only: the tests send no form.
  */
@@ -42,6 +43,8 @@ const ENDING_PAGES = [
   '/en/case-studies',
   '/cs/blog',
   '/en/blog',
+  '/cs/ochrana-osobnich-udaju',
+  '/en/privacy-policy',
 ]
 
 /** The last element of `main`, its id and whether it holds the inquiry form. */
@@ -69,7 +72,7 @@ const expectFormEnding = async (page: Page, path: string) => {
   await expect(page.locator('main#main + footer'), path).toHaveCount(1)
 }
 
-test.describe('page ending (point 12)', () => {
+test.describe('page ending (points 12 and 18)', () => {
   for (const path of ENDING_PAGES) {
     test(`${path} ends with the inquiry form`, async ({ page }) => {
       await expectFormEnding(page, path)
@@ -93,9 +96,7 @@ test.describe('page ending (point 12)', () => {
     ).toBeVisible()
   })
 
-  test('home keeps its dark call to action, contact its sidebar, privacy no form', async ({
-    page,
-  }) => {
+  test('home keeps its dark call to action, contact its sidebar', async ({ page }) => {
     await page.goto('/cs')
     await expect(page.locator('main [data-block="cta-banner"]')).toHaveCount(1)
     await expect(page.locator('main #lead-name')).toHaveCount(0)
@@ -103,49 +104,31 @@ test.describe('page ending (point 12)', () => {
     await page.goto('/cs/kontakt')
     await expect(page.locator('main #lead-name')).toHaveCount(1)
     await expect(page.locator('section#contact a[href^="mailto:"]')).not.toHaveCount(0)
-
-    await page.goto('/cs/ochrana-osobnich-udaju')
-    await expect(page.locator('main #lead-name')).toHaveCount(0)
-    await expect(page.locator('main [data-block="cta-banner"]')).toHaveCount(0)
   })
 })
 
-test.describe('footer catalogue form (point 11)', () => {
-  for (const path of ['/cs', '/cs/pocitani-kusu-kamerou', '/cs/kontakt', '/en/blog']) {
-    test(`${path} starts the footer with the catalogue form`, async ({ page }) => {
+test.describe('footer without the catalogue (point 18)', () => {
+  for (const path of [
+    '/cs',
+    '/cs/pocitani-kusu-kamerou',
+    '/cs/kontakt',
+    '/cs/cenik',
+    '/en/blog',
+    '/cs/ochrana-osobnich-udaju',
+  ]) {
+    test(`${path}: no catalogue form or link in the footer`, async ({ page }) => {
       await page.goto(path)
-      const strip = page.getByTestId('footer-catalogue')
-      await expect(strip).toBeVisible()
-      await expect(page.locator('footer').getByTestId('catalogue-form-compact')).toBeVisible()
+      const footer = page.locator('footer')
+      await expect(footer).toBeVisible()
+      await expect(footer.locator('form')).toHaveCount(0)
+      await expect(footer.getByText(/Stáhnout katalog|Download the catalogue/)).toHaveCount(0)
+      await expect(footer.locator('a[href*="#catalogue"]')).toHaveCount(0)
     })
   }
 
-  test('the pricing page shows only the large catalogue form', async ({ page }) => {
+  test('the pricing page keeps the catalogue form after the tier comparison', async ({ page }) => {
     await page.goto('/cs/cenik')
     await expect(page.getByTestId('catalogue-form-card')).toBeVisible()
-    await expect(page.getByTestId('footer-catalogue')).toHaveCount(0)
-    await expect(page.getByTestId('catalogue-form-compact')).toHaveCount(0)
+    await expect(page.locator('form[data-testid^="catalogue-form-"]')).toHaveCount(1)
   })
-
-  for (const width of [1280, 390]) {
-    test(`${width} px: email and button in one row from 640 px, newsletter under them`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto('/cs')
-      const form = page.getByTestId('catalogue-form-compact')
-      await form.scrollIntoViewIfNeeded()
-      const box = async (selector: string) => (await form.locator(selector).boundingBox())!
-      const email = await box('input[name="email"]')
-      const button = await box('button[type="submit"]')
-      const news = await box('input[name="newsletter"]')
-      if (width >= 640) {
-        expect(Math.abs(email.y - button.y)).toBeLessThanOrEqual(1)
-        expect(button.x).toBeGreaterThan(email.x + email.width)
-      } else {
-        expect(button.y).toBeGreaterThanOrEqual(email.y + email.height)
-      }
-      expect(news.y).toBeGreaterThanOrEqual(Math.max(email.y + email.height, button.y))
-    })
-  }
 })

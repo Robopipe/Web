@@ -23,7 +23,7 @@ import {
 } from '@/lib/jsonLd'
 import { buildMeta } from '@/lib/meta'
 import { withPageEnding } from '@/lib/pageEnding'
-import { localizedPaths, PRIVACY_SLUGS, pathFor } from '@/lib/paths'
+import { localizedPaths, pathFor } from '@/lib/paths'
 import { getGlobals, getLocalizedSlugs, getPageBySlug, getPayloadClient } from '@/lib/queries'
 import { redirectOrNotFound, redirectTranslatedSlug } from '@/lib/redirects'
 
@@ -94,11 +94,8 @@ export default async function CMSPage({ params }: Props) {
   const path = pathFor('pages', slug, locale)
   const fallbackImage = settings.defaultSeo?.image
   const pricingTable = ownPricingTable(page.layout)
-  // Every page ends with the inquiry form, the legal pages with the footer (issue #69, point 12).
-  const layout =
-    slug === PRIVACY_SLUGS[locale]
-      ? page.layout
-      : withPageEnding(page.layout ?? [], await defaultEndingCopy())
+  // Every page ends with the inquiry form, the legal pages too (issue #69, points 12 and 18).
+  const layout = withPageEnding(page.layout ?? [], await defaultEndingCopy())
 
   return (
     <>

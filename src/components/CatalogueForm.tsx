@@ -27,27 +27,12 @@ const styles = {
     success: 'text-text-heading',
     successText: 'text-sm text-text-60',
   },
-  compact: {
-    form: 'space-y-3',
-    field: 'sm:flex-1',
-    label: 'sr-only',
-    input:
-      'h-12 w-full rounded-sm border border-border-invert-12 bg-white/5 px-3.5 text-sm text-text-invert placeholder:text-text-invert-60 focus:border-brand focus:outline-none',
-    check: 'text-sm text-text-invert-60',
-    notice: 'text-xs text-text-invert-60',
-    link: 'underline hover:text-text-invert',
-    success: 'text-brand',
-    successText: 'text-sm text-text-invert-60',
-  },
 } as const
 
 type Props = {
   /** Label of the newsletter checkbox from site-settings. The server stores its own copy. */
   consentText?: string | null
-  /**
-   * `card` on a light page block: the fields one under another. `compact` in the dark footer:
-   * the email and the send button in one row, the newsletter choice under them (issue #69, 11).
-   */
+  /** `card` on a light page block: the fields one under another. */
   variant?: keyof typeof styles
 }
 
@@ -57,7 +42,7 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
   const tForms = useTranslations('forms')
   const locale = useLocale() as Locale
   const pathname = usePathname()
-  // Two forms can share a page (pricing block and footer): ids must differ.
+  // Ids must stay unique if a page ever shows two forms.
   const id = useId()
   const [state, formAction, pending] = useActionState(requestCatalogue, initialState)
   const trackedState = useRef<CatalogueFormState | null>(null)
@@ -172,23 +157,10 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
         </label>
       </div>
 
-      {variant === 'compact' ? (
-        <>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            {emailField}
-            {submitButton}
-          </div>
-          {/* In one row, the newsletter choice goes under the email and the button. */}
-          {newsletterField}
-        </>
-      ) : (
-        <>
-          {emailField}
-          {/* The newsletter choice comes before the send button (issue #69, D2). */}
-          {newsletterField}
-          {submitButton}
-        </>
-      )}
+      {emailField}
+      {/* The newsletter choice comes before the send button (issue #69, D2). */}
+      {newsletterField}
+      {submitButton}
 
       {state.status === 'error' && state.error !== 'email' && (
         <p role="alert" className="text-sm font-medium text-danger">

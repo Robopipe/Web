@@ -19,8 +19,9 @@ export const endingBlock = (copy: EndingCopy): ContactFormBlock => ({
 })
 
 /**
- * The layout of a page that ends with the inquiry form (issue #69, point 12). Every page except
- * the home page and the legal pages ends like this, and the dark footer follows at once.
+ * The layout of a page that ends with the inquiry form (issue #69, points 12 and 18). Every page
+ * except the home page and the contact page ends like this, the legal pages too, and the dark
+ * footer follows at once.
  *
  * - The dark call to action (`ctaBanner`) at the end of the layout is not shown. Its heading and
  *   text move beside the form, so the page keeps its own words.
@@ -28,6 +29,7 @@ export const endingBlock = (copy: EndingCopy): ContactFormBlock => ({
  * - A form without the sidebar moves to the end. Without its own text it gets the text of the
  *   removed call to action, or `fallback`.
  * - A page without a form gets one at the end.
+ * - A page never shows two inquiry forms: only the last form stays.
  *
  * The function does not change the stored content: an editor still sees the blocks in the admin.
  */
@@ -43,12 +45,15 @@ export const withPageEnding = (layout: Block[], fallback: EndingCopy): Block[] =
   }
 
   const forms = body.filter((block) => block.blockType === 'contactForm')
-  if (forms.some((form) => form.showSidebar !== false)) return body
+  const withSidebar = forms.find((form) => form.showSidebar !== false)
+  if (withSidebar) {
+    return body.filter((block) => block.blockType !== 'contactForm' || block === withSidebar)
+  }
 
   const form = forms.at(-1)
-  if (!form) return [...body, endingBlock(copy)]
+  const rest = body.filter((block) => block.blockType !== 'contactForm')
+  if (!form) return [...rest, endingBlock(copy)]
 
-  const rest = body.filter((block) => block !== form)
   const ending: ContactFormBlock = form.text
     ? form
     : {

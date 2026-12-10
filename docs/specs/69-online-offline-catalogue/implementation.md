@@ -10,7 +10,7 @@ Stav k 30. 11. 2026. Kroky 1 až 11 plánu jsou hotové. Změna zadání od Fili
 | 2 | Schéma a jedna migrace (jen přidání, uvolnění `NOT NULL`) | `Leads.ts`, `SiteSettings.ts`, bloky, `src/migrations/20261130_104219_two_variants_catalogue.ts` |
 | 3 | `catalogue` nejde do exportu Google Ads. Změna zadání A to ruší: viz oddíl níže. | `src/lib/googleAds.ts` |
 | 4 | Serverová akce a e-mail návštěvníkovi | `src/actions/requestCatalogue.ts`, `src/lib/catalogueEmail.ts` |
-| 5 | Formulář na Ceníku (blok) a v patičce, věta o zásadách v poptávce, karty a cena za fotku | `CatalogueForm.tsx`, `FooterCatalogue.tsx`, `src/blocks/CatalogueForm/` |
+| 5 | Formulář na Ceníku (blok) a v patičce, věta o zásadách v poptávce, karty a cena za fotku | `CatalogueForm.tsx`, `src/blocks/CatalogueForm/` (patička bez formuláře od bodu 18) |
 | 6 | `/api/catalogue/{locale}` (302, 404, `no-store`) a oddíl variant v `/llms.txt` | `src/app/api/catalogue/[locale]/route.ts`, `src/lib/llmsTxt.ts`, `src/lib/variantComparison.ts` |
 | 7, 8 | `seed:two-variants` s `--dry-run`, `--production`, `--remote`, zapojený do `pnpm seed` | `src/seed/twoVariants.ts`, `seed-assets/copy/two-variants/{cs,en}.json` |
 | 9 | Katalog PDF, kontrola 6 stran, přetečení a cen | `catalogue/` (`build.ts`, `upload.ts`, `template.ts`, `prices.ts`, `print.css`, `content/`) |

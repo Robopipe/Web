@@ -21,7 +21,7 @@ const form = (extra: Partial<Extract<Block, { blockType: 'contactForm' }>> = {})
 const last = (layout: Block[]) => layout.at(-1) as Extract<Block, { blockType: 'contactForm' }>
 const types = (layout: Block[]) => layout.map((block) => block.blockType)
 
-/** Issue #69, point 12: every page except home and legal pages ends with the inquiry form. */
+/** Issue #69, points 12 and 18: every page except home and contact ends with the inquiry form. */
 describe('withPageEnding', () => {
   it('moves the dark call to action beside the form of a solution page', () => {
     const layout = withPageEnding([hero, faq, form({ showSidebar: false }), banner], fallback)
@@ -64,6 +64,17 @@ describe('withPageEnding', () => {
     const contact = form()
     expect(withPageEnding([hero, contact], fallback)).toEqual([hero, contact])
     expect(withPageEnding([hero, contact, banner], fallback)).toEqual([hero, contact])
+  })
+
+  it('keeps only one inquiry form on a page (point 18)', () => {
+    const first = form({ id: 'cf1', showSidebar: false })
+    const second = form({ id: 'cf2', showSidebar: false, text: 'Own words' })
+    const layout = withPageEnding([hero, first, faq, second, banner], fallback)
+    expect(types(layout)).toEqual(['hero', 'faqAccordion', 'contactForm'])
+    expect(last(layout)).toBe(second)
+
+    const contact = form()
+    expect(withPageEnding([hero, contact, first], fallback)).toEqual([hero, contact])
   })
 
   it('never shows a dark call to action at the end', () => {

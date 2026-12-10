@@ -76,7 +76,7 @@ pnpm catalogue:upload                                            # Media + site-
 SEED_REMOTE_EMAIL=… SEED_REMOTE_PASSWORD=… pnpm catalogue:upload --remote=https://robopipe.io
 ```
 
-Emails link to `/api/catalogue/{locale}`, which redirects to the current file. A new upload replaces the PDF for old emails too. Without a PDF for a language, the catalogue form is hidden in that language. The footer form shows only on pages without the inquiry form. A page with the inquiry form (`section#contact`) gets one footer row with a link to the catalogue form on the pricing page (`/cs/cenik#catalogue`, `/en/pricing#catalogue`) instead, so a page never has two lead forms.
+Emails link to `/api/catalogue/{locale}`, which redirects to the current file. A new upload replaces the PDF for old emails too. Without a PDF for a language, the catalogue form is hidden in that language. The catalogue form is on the pricing page only, after the tier comparison. The footer has no catalogue form (#69 point 18). Every page except home and contact ends with the inquiry form (`withPageEnding()` in `src/lib/pageEnding.ts`).
 
 ### Content sections and the page ending (Robopipe Vision, round 1)
 

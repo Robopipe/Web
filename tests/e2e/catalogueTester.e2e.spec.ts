@@ -151,10 +151,6 @@ test('variant pages have no sideways scroll on a phone', async ({ page }) => {
     '/en/subscription-ai-camera-quality-inspection',
   ]) {
     await page.goto(path)
-    await page
-      .getByTestId('catalogue-form-compact')
-      .waitFor({ timeout: 5000 })
-      .catch(() => {})
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
