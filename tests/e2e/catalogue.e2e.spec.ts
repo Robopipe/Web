@@ -48,11 +48,7 @@ const PAGES = {
         'Individuálně',
       ],
     },
-    cta: {
-      heading: 'Pomůžeme vám vybrat vhodný tarif',
-      demo: 'Domluvit demo',
-      demoHref: '/cs/kontakt',
-    },
+    cta: { heading: 'Pomůžeme vám vybrat vhodný tarif' },
     catalogue: { text: 'Parametry a ceník v jednom PDF.' },
   },
   en: {
@@ -85,7 +81,7 @@ const PAGES = {
         'Custom',
       ],
     },
-    cta: { heading: 'Help choosing the right plan', demo: 'Book a demo', demoHref: '/en/contact' },
+    cta: { heading: 'Help choosing the right plan' },
     catalogue: { text: 'Parameters and the price list in one PDF.' },
   },
 } as const
@@ -214,14 +210,15 @@ for (const locale of ['cs', 'en'] as const) {
     await expect(page.getByText(/33 000|33,000|5 000 Kč|€200/)).toHaveCount(0)
   })
 
-  test(`pricing round 1 (${locale}): the dark section only books a demo`, async ({ page }) => {
+  test(`pricing (${locale}): the page ends with the inquiry form, not a dark section`, async ({
+    page,
+  }) => {
+    // Round 2 point 12: the heading of the former dark section stands beside the inquiry form.
     await page.goto(p.pricing)
-    const section = page.locator('section', {
-      has: page.getByRole('heading', { name: p.cta.heading }),
-    })
-    const links = section.getByRole('link')
-    await expect(links).toHaveText([p.cta.demo])
-    await expect(links.nth(0)).toHaveAttribute('href', p.cta.demoHref)
+    const section = page.locator('section#contact')
+    await expect(section.getByRole('heading', { name: p.cta.heading })).toBeVisible()
+    await expect(section.locator('#lead-name')).toHaveCount(1)
+    await expect(page.locator('main [data-block="cta-banner"]')).toHaveCount(0)
 
     const catalogue = page.locator('#catalogue')
     await expect(catalogue).toContainText(p.catalogue.text)
@@ -330,22 +327,24 @@ test('criterion 7: an invalid email shows an error and stores nothing', async ({
   expect(await findLeads(`bad-${MARK}`)).toHaveLength(0)
 })
 
-test('two forms on the pricing page have their own field ids', async ({ page }) => {
+test('the pricing page has one catalogue form: the large one, no footer form', async ({ page }) => {
   await page.goto('/cs/cenik')
+  await expect(page.getByTestId('catalogue-form-card')).toBeVisible()
+  await expect(page.getByTestId('catalogue-form-compact')).toHaveCount(0)
+})
+
+test('a page with the inquiry form also has the footer catalogue form (#69 round 2)', async ({
+  page,
+}) => {
+  await page.goto('/cs/kontakt')
+  await expect(page.locator('#lead-email')).toBeVisible()
   // The footer form renders on the client.
   await expect(page.getByTestId('catalogue-form-compact')).toBeVisible()
   const ids = await page
-    .locator('form[data-testid^="catalogue-form"] input[name="email"]')
+    .locator('form input[name="email"], form input[type="email"]')
     .evaluateAll((inputs) => inputs.map((input) => input.id))
-  expect(ids).toHaveLength(2)
-  expect(new Set(ids).size).toBe(2)
-})
-
-test('a page with the inquiry form has no footer catalogue form', async ({ page }) => {
-  await page.goto('/cs/kontakt')
-  await expect(page.locator('#lead-email')).toBeVisible()
-  await expect(page.getByTestId('catalogue-form-compact')).toHaveCount(0)
-  await expect(page.locator('form button[type="submit"]')).toHaveCount(1)
+  expect(ids.length).toBeGreaterThanOrEqual(2)
+  expect(new Set(ids).size).toBe(ids.length)
 })
 
 test('criterion 11: pricing and home have no sideways scroll on a phone', async ({ page }) => {

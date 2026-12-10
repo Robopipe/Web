@@ -23,7 +23,8 @@ type MeasurementIds = typeof TEST_IDS
 
 /** Pages of the ad campaign. The measurement checks poll them. */
 const AD_PAGES = ['/cs', '/cs/kamerova-kontrola-kvality', '/cs/detekce-vad-na-vyrobni-lince']
-const HEADING = { cs: 'Pošlete nám poptávku', en: 'Send us a message' }
+// The default page ending (pageEnding in the messages), shown on a case study.
+const ENDING = { cs: 'Vyzkoušejte kameru na své lince', en: 'Put a camera over your line' }
 const PHONE_LABEL = { cs: 'Telefon (nepovinné)', en: 'Phone (optional)' }
 
 let session: APIRequestContext
@@ -152,7 +153,8 @@ for (const slug of copy.pages) {
       await page.goto(path!)
       const section = page.locator('section#contact')
       await expect(section).toHaveCount(1)
-      await expect(section.getByRole('heading', { name: HEADING[locale] })).toBeVisible()
+      // Round 2 point 12 of #69: the heading of the closing call to action stands beside the form.
+      await expect(section.getByRole('heading', { level: 2 })).toBeVisible()
       await expect(page.locator('form #lead-name')).toHaveCount(1)
       await expect(page.locator('#lead-phone')).not.toHaveAttribute('required')
       await expect(page.locator('label[for="lead-phone"]')).toHaveText(PHONE_LABEL[locale])
@@ -200,27 +202,28 @@ const caseStudyPaths = async (): Promise<Record<'cs' | 'en', string>> => {
 }
 
 for (const locale of ['cs', 'en'] as const) {
-  test(`a case study (${locale}) shows one form without the sidebar before the closing CTA`, async ({
-    page,
-  }) => {
+  test(`a case study (${locale}) ends with one form without the sidebar`, async ({ page }) => {
     const path = (await caseStudyPaths())[locale]
     await page.goto(path)
     const section = page.locator('section#contact')
     await expect(section).toHaveCount(1)
-    await expect(section.getByRole('heading', { name: HEADING[locale] })).toBeVisible()
+    await expect(section.getByRole('heading', { name: ENDING[locale] })).toBeVisible()
     await expect(page.locator('form #lead-name')).toHaveCount(1)
     await expect(page.locator('#lead-phone')).not.toHaveAttribute('required')
     await expect(page.locator('label[for="lead-phone"]')).toHaveText(PHONE_LABEL[locale])
     await expect(section.locator('a[href^="mailto:"]')).toHaveCount(0)
-    // The form sits after the article and before the dark CTA section.
-    await expect(page.locator('article + section#contact + section.bg-surface-dark')).toHaveCount(1)
+    // The form follows the article and ends the page: no dark call to action (#69 round 2).
+    await expect(page.locator('article + section#contact')).toHaveCount(1)
+    await expect(page.locator('main section.bg-surface-dark')).toHaveCount(0)
   })
 }
 
-test('the case study list and the industries page have no form', async ({ page }) => {
+test('the case study list and the industries page end with the form (#69 round 2)', async ({
+  page,
+}) => {
   for (const path of ['/cs/case-studies', '/en/case-studies', '/cs/obory']) {
     await page.goto(path)
-    await expect(page.locator('section#contact'), path).toHaveCount(0)
+    await expect(page.locator('section#contact'), path).toHaveCount(1)
   }
 })
 
@@ -232,7 +235,7 @@ test('a lead from a case study keeps the case study path as its source page', as
   await page.locator('#lead-name').fill('TEST E2E case study 65')
   await page.locator('#lead-email').fill(email)
   await page.locator('#lead-message').fill('Test of the case study form (issue #65).')
-  await page.locator('form button[type="submit"]').click()
+  await page.locator('section#contact form button[type="submit"]').click()
   await expect(page.getByRole('status')).toBeVisible()
   const lead = await findLead(email)
   expect(lead?.sourcePage).toBe(path)
@@ -269,13 +272,13 @@ test('a lead without a phone from an ad click keeps utm, consent, click and the 
   await banner(page).getByRole('button', { name: 'Přijmout vše' }).click()
 
   // Name, email and message stay required.
-  await page.locator('form button[type="submit"]').click()
+  await page.locator('section#contact form button[type="submit"]').click()
   await expect(page.locator('form [role="alert"]')).toHaveCount(3)
 
   await page.locator('#lead-name').fill('TEST E2E landing 65')
   await page.locator('#lead-email').fill(email)
   await page.locator('#lead-message').fill('Test of the landing page form (issue #65).')
-  await page.locator('form button[type="submit"]').click()
+  await page.locator('section#contact form button[type="submit"]').click()
   await expect(page.getByRole('status')).toBeVisible()
 
   // Give a second event the chance to appear before the count.

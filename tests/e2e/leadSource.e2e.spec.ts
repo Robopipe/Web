@@ -80,7 +80,7 @@ const submitForm = async (page: Page, email: string) => {
   await page.locator('#lead-email').fill(email)
   await page.locator('#lead-phone').fill('+420 777 000 061')
   await page.locator('#lead-message').fill('Test of utm values with the lead (issue #61).')
-  await page.locator('form button[type="submit"]').click()
+  await page.locator('section#contact form button[type="submit"]').click()
   await expect(page.getByRole('status')).toBeVisible()
 }
 

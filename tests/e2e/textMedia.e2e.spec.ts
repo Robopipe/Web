@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 /**
  * Robopipe Vision page, round 1 (issue #69): `textMedia` sections at the container width,
  * app screenshots per language, a diagram above the steps, a pricing link, and the page
- * ending with the inquiry form plus the catalogue link row in the footer.
+ * ending with the inquiry form plus the one-row catalogue form in the footer.
  * Needs the page from upsertVisionPage.ts in the database under test.
  */
 
@@ -13,7 +13,6 @@ const PAGES = {
     headings: ['Jak to funguje', 'Kdy se hodí', 'Kdy zvolit kontrolu v jednotce u linky', 'Cena'],
     pricing: { label: 'Zobrazit ceník', href: '/cs/cenik' },
     ending: 'Domluvte si demo',
-    catalogue: { label: 'Vyžádat katalog', href: '/cs/cenik#catalogue' },
   },
   en: {
     path: '/en/robopipe-vision',
@@ -25,7 +24,6 @@ const PAGES = {
     ],
     pricing: { label: 'View pricing', href: '/en/pricing' },
     ending: 'Book a demo',
-    catalogue: { label: 'Request the catalogue', href: '/en/pricing#catalogue' },
   },
 } as const
 
@@ -132,36 +130,18 @@ for (const [locale, spec] of Object.entries(PAGES)) {
     await expect(page.locator('main section.bg-surface-dark')).toHaveCount(0)
     await expect(page.locator('main section').last()).toHaveAttribute('id', 'contact')
 
-    // The footer holds a link to the catalogue form, not a second form.
-    const row = page.getByTestId('footer-catalogue-link')
-    await expect(row.getByRole('link', { name: spec.catalogue.label })).toHaveAttribute(
-      'href',
-      spec.catalogue.href,
-    )
-    await expect(page.getByTestId('catalogue-form-compact')).toHaveCount(0)
-    await expect(page.locator('form button[type="submit"]')).toHaveCount(1)
+    // The footer starts with the one-row catalogue form (round 2, point 11).
+    await expect(page.getByTestId('footer-catalogue')).toBeVisible()
+    await expect(page.getByTestId('catalogue-form-compact')).toBeVisible()
   })
 
   test(`${locale}: no sideways scroll on a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(spec.path)
-    await page.getByTestId('footer-catalogue-link').waitFor()
+    await page.getByTestId('footer-catalogue').waitFor()
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow).toBeLessThanOrEqual(0)
   })
 }
-
-test('the footer link opens the catalogue form on the pricing page', async ({ page }) => {
-  await page.goto('/cs/robopipe-vision')
-  await page.getByTestId('footer-catalogue-link').getByRole('link').click()
-  await expect(page).toHaveURL(/\/cs\/cenik#catalogue$/)
-  await expect(page.getByTestId('catalogue-form-card')).toBeVisible()
-})
-
-test('a page without a form keeps the catalogue form in the footer', async ({ page }) => {
-  await page.goto('/cs')
-  await expect(page.getByTestId('catalogue-form-compact')).toBeVisible()
-  await expect(page.getByTestId('footer-catalogue-link')).toHaveCount(0)
-})
