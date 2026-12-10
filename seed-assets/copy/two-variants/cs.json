@@ -79,34 +79,6 @@
       "demoPage": "kontakt"
     }
   },
-  "twoPaths": {
-    "heading": "Dvě cesty ke kontrole kvality",
-    "text": "Zvolte kontrolu podle tempa a podmínek výroby. Kamera i měsíční tarif jsou u obou stejné.",
-    "cards": [
-      {
-        "title": "Robopipe Vision",
-        "text": "Ukážete jednu fotku správného kusu a kontrolujete ještě ten den.",
-        "points": [
-          "Vyhodnocení do 5 sekund",
-          "Snímky zpracuje cloud Google",
-          "Potřebuje internet"
-        ],
-        "linkLabel": "Kontrola pro kusovou výrobu",
-        "page": "kamerova-kontrola-kusova-vyroba"
-      },
-      {
-        "title": "Kontrola v taktu linky",
-        "text": "Model naučený na vašich snímcích zkontroluje každý kus do 50 ms, i bez internetu.",
-        "points": [
-          "Vyhodnocení do 50 ms",
-          "Funguje bez internetu",
-          "Snímky bez vašeho souhlasu neopouštějí závod"
-        ],
-        "linkLabel": "Kamerová kontrola kvality na lince",
-        "page": "kamerova-kontrola-kvality"
-      }
-    ]
-  },
   "catalogueForm": {
     "heading": "Stáhnout katalog a ceník",
     "text": "Parametry a ceník v jednom PDF. Pošleme vám ho e-mailem."

@@ -8,7 +8,7 @@ import {
   applyNavItems,
   applyPricing,
   applyTextFixes,
-  applyTwoPaths,
+  removeTwoPaths,
   readTwoVariantsCopy,
   replaceText,
   TWO_PATHS_BLOCK_NAME,
@@ -126,7 +126,6 @@ describe('seed:two-variants', () => {
     const shape = (c: TwoVariantsCopy) => ({
       columns: c.comparison.columns.length,
       rows: c.comparison.groups.map((group) => group.rows.map((row) => row.values.length)),
-      cards: c.twoPaths.cards.map((card) => card.points.length),
       faqs: c.faqUpdates.map((faq) => faq.key),
       tiers: Object.keys(c.pricing.features),
       comparisonRow: c.pricing.comparisonRow.values.length,
@@ -136,7 +135,6 @@ describe('seed:two-variants', () => {
     expect(copy.en.comparison.text.split('\n')).toHaveLength(3)
     for (const c of [copy.cs, copy.en]) {
       expect(c.catalogueSettings.emailBody).toContain('{link}')
-      for (const card of c.twoPaths.cards) expect(card.points.length).toBeLessThanOrEqual(3)
     }
   })
 
@@ -367,7 +365,9 @@ describe('seed:two-variants', () => {
     expect(tiers[1].features?.[0].text).toBe(
       'Robopipe Vision: 25,000 inspections per month included, then €0.006 each',
     )
-    expect(blockOf(step.layout, 'ctaBanner').links?.map((row) => row.link.label)).toEqual(['Book a demo'])
+    expect(blockOf(step.layout, 'ctaBanner').links?.map((row) => row.link.label)).toEqual([
+      'Book a demo',
+    ])
     const rows = tableOf(step.layout).groups?.[0].rows ?? []
     expect(rows.map((row) => row.id)).toEqual(['r1', 'cenik_vision_row'])
     expect(rows[1].values?.map((cell) => cell.value)).toEqual([
@@ -401,25 +401,22 @@ describe('seed:two-variants', () => {
     expect(applyPricing(pricingLayout(), copy.cs, cs, null).missing).toEqual(['page "kontakt"'])
   })
 
-  it('adds the two paths cards after the logo band with links and up to 3 points', () => {
+  it('removes the two paths cards from the home page, in the cs pass only', () => {
     const layout: Layout = [
       { blockType: 'hero', heading: 'Home' } as Layout[number],
       { blockType: 'logoCloud', logos: [] } as unknown as Layout[number],
-      { blockType: 'cta', heading: 'x' } as unknown as Layout[number],
+      { blockType: 'featureGrid', blockName: TWO_PATHS_BLOCK_NAME } as unknown as Layout[number],
+      { blockType: 'featureGrid', blockName: 'Benefits' } as unknown as Layout[number],
     ]
-    const step = applyTwoPaths(layout, copy.cs, [27, 20], cs)
-    expect(step.layout[2]).toMatchObject({
-      blockType: 'featureGrid',
-      blockName: TWO_PATHS_BLOCK_NAME,
-      features: [
-        { title: 'Robopipe Vision', link: { type: 'internal', page: 27 } },
-        { title: 'Kontrola v taktu linky', link: { type: 'internal', page: 20 } },
-      ],
-    })
-    expect(applyTwoPaths(step.layout, copy.cs, [27, 20], cs).changes).toEqual([])
-    expect(applyTwoPaths(layout, copy.cs, [null, 20], cs).missing).toEqual([
-      'page "kamerova-kontrola-kusova-vyroba" for the card link',
+    const step = removeTwoPaths(layout, cs)
+    expect(step.changes).toEqual(['two paths cards removed'])
+    expect(step.layout.map((block) => block.blockName ?? block.blockType)).toEqual([
+      'hero',
+      'logoCloud',
+      'Benefits',
     ])
+    expect(removeTwoPaths(step.layout, cs).changes).toEqual([])
+    expect(removeTwoPaths(layout, en)).toEqual({ layout, changes: [], missing: [] })
   })
 
   it('header: the two items go before "Ceník" once, en only fills the empty label', () => {
@@ -487,12 +484,6 @@ describe('seed:two-variants', () => {
       'Kusová výroba',
       'Pásová výroba',
     ])
-  })
-
-  it('header items and the "Two paths" cards lead to the same pages', () => {
-    for (const c of [copy.cs, copy.en]) {
-      expect(c.navItems.map((item) => item.page)).toEqual(c.twoPaths.cards.map((card) => card.page))
-    }
   })
 
   it('text fixes: a missing old text is reported, an appended paragraph is added once', async () => {

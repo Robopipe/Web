@@ -128,13 +128,12 @@ describe('catalogue', () => {
     },
   )
 
-  it('the cards repeat the facts of the website cards', () => {
+  // The home page had the same cards until 10. 12. (Filip removed them from the website).
+  it('the cards name the variants of the comparison, with up to 3 points each', () => {
     for (const locale of ['cs', 'en'] as const) {
       const cards = content(locale).variants.cards
       expect(cards.map((card) => card.title)).toEqual(copy[locale].comparison.columns)
-      expect(cards.map((card) => card.points)).toEqual(
-        copy[locale].twoPaths.cards.map((card) => card.points),
-      )
+      for (const card of cards) expect(card.points.length).toBeLessThanOrEqual(3)
     }
   })
 })

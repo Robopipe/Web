@@ -10,8 +10,8 @@ import type { Faq, Header, Page } from '@/payload-types'
 import type { SeoGeoClient } from './remoteClient'
 
 /**
- * Content of issue #69: two inspection variants, the photo price, the "Two paths" cards, the
- * catalogue form and its settings, text fixes, FAQs and the privacy paragraph. The copy lives in
+ * Content of issue #69: two inspection variants, the photo price, the catalogue form and its
+ * settings, text fixes, FAQs and the privacy paragraph. The copy lives in
  * `seed-assets/copy/two-variants/{cs,en}.json`. The script reads it at run time (never a static
  * import: the Docker build context has no `seed-assets`).
  */
@@ -38,11 +38,6 @@ export type TwoVariantsCopy = {
     comparisonRow: { group: string; values: string[] }
     /** CTA banner button. `demoPage` is the slug of the contact page in this locale. */
     cta: { demoLabel: string; demoPage: string }
-  }
-  twoPaths: {
-    heading: string
-    text: string
-    cards: { title: string; text: string; points: string[]; linkLabel: string; page: string }[]
   }
   catalogueForm: { heading: string; text: string }
   catalogueSettings: { emailSubject: string; emailBody: string; newsletterConsentText: string }
@@ -81,7 +76,7 @@ export type TwoVariantsReport = { changed: string[]; unchanged: string[]; missin
  */
 export const CATALOGUE_CONVERSION_NAME = 'Stazeni katalogu'
 
-/** `blockName` that marks the "Two paths" block on the home page. */
+/** `blockName` that marked the "Two paths" block on the home page (removed 10. 12.). */
 export const TWO_PATHS_BLOCK_NAME = 'Two paths (#69)'
 
 const LOCALES: Locale[] = ['cs', 'en']
@@ -381,76 +376,19 @@ export const applyPricing = (
 }
 
 /**
- * Value without row ids and with sorted keys. The database returns keys in its own order and
- * new rows have no id yet, so a repeated run with the same texts finds no change.
+ * Filip, 10. 12. 2026: the "Two paths" cards leave the home page. An earlier run of this seed
+ * added them on the preview databases, so the cs pass removes the block (the blocks are the
+ * same in all locales). Production never had it.
  */
-export const withoutIds = (value: unknown): unknown => {
-  if (Array.isArray(value)) return value.map(withoutIds)
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value)
-        .filter(([key]) => key !== 'id')
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([key, item]) => [key, withoutIds(item)]),
-    )
-  }
-  return value
-}
-
-/** The "Two paths" cards on the home page, after the logo band under the hero. */
-export const applyTwoPaths = (
-  layout: Layout,
-  copy: TwoVariantsCopy,
-  pageIds: (number | null)[],
-  pass: Pass,
-): Step => {
-  const step: Step = { layout: [...layout], changes: [], missing: [] }
-  const { twoPaths } = copy
-  pageIds.forEach((id, i) => {
-    if (id === null) step.missing.push(`page "${twoPaths.cards[i]?.page}" for the card link`)
-  })
-  if (step.missing.length) return step
-
-  const index = step.layout.findIndex(
-    (block) => block.blockType === 'featureGrid' && block.blockName === TWO_PATHS_BLOCK_NAME,
+export const removeTwoPaths = (layout: Layout, pass: Pass): Step => {
+  const step: Step = { layout, changes: [], missing: [] }
+  if (!pass.canInsert) return step
+  const kept = layout.filter(
+    (block) => !(block.blockType === 'featureGrid' && block.blockName === TWO_PATHS_BLOCK_NAME),
   )
-  const old =
-    index === -1 ? null : (step.layout[index] as Extract<Block, { blockType: 'featureGrid' }>)
-  if (old && old.features.length !== twoPaths.cards.length && !pass.canInsert) {
-    step.missing.push('two paths: cards differ from the cs copy')
-    return step
-  }
-  const block = {
-    ...(old ?? { blockType: 'featureGrid', blockName: TWO_PATHS_BLOCK_NAME, background: 'light' }),
-    heading: twoPaths.heading,
-    text: twoPaths.text,
-    columns: '2',
-    features: twoPaths.cards.map((card, i) => ({
-      ...(old?.features[i] ?? {}),
-      title: card.title,
-      text: card.text,
-      points: card.points.map((text) => ({ text })),
-      link: {
-        ...old?.features[i]?.link,
-        label: card.linkLabel,
-        type: 'internal',
-        page: pageIds[i],
-      },
-    })),
-  } as Block
-
-  if (!old) {
-    if (!pass.canInsert) {
-      notYet(pass, 'two paths', step)
-      return step
-    }
-    let at = afterHero(step.layout)
-    if (step.layout[at]?.blockType === 'logoCloud') at += 1
-    step.layout.splice(at, 0, block)
-    step.changes.push('two paths cards added')
-  } else if (!same(withoutIds(old), withoutIds(block))) {
-    step.layout[index] = block
-    step.changes.push('two paths texts')
+  if (kept.length !== layout.length) {
+    step.layout = kept
+    step.changes.push('two paths cards removed')
   }
   return step
 }
@@ -647,16 +585,8 @@ const runTwoVariants = async (
     applyPricing(layout, copy[pass.locale], pass, contact?.id ?? null),
   )
 
-  // 2. Home page: the "Two paths" cards, linked by page id.
-  await editPage({ cs: 'home', en: 'home' }, async (layout, pass) => {
-    const ids = await Promise.all(
-      copy[pass.locale].twoPaths.cards.map(async (card) => {
-        const page = await findPage(client, card.page, pass.locale)
-        return page?.id ?? null
-      }),
-    )
-    return applyTwoPaths(layout, copy[pass.locale], ids, pass)
-  })
+  // 2. Home page: no "Two paths" cards.
+  await editPage({ cs: 'home', en: 'home' }, async (layout, pass) => removeTwoPaths(layout, pass))
 
   // 3. Text fixes, appended sentences and the privacy paragraph, per locale and page.
   for (const locale of LOCALES) {

@@ -23,7 +23,6 @@ const PAGES = {
   cs: {
     pricing: '/cs/cenik',
     home: '/cs',
-    variants: ['Robopipe Vision', 'Kontrola v taktu linky'],
     oldName: 'Kontrola z jedné fotky',
     comparison: 'Porovnání tarifů',
     installation: 'V tarifu Pro kameru namontujeme a převezmeme servis',
@@ -59,7 +58,6 @@ const PAGES = {
   en: {
     pricing: '/en/pricing',
     home: '/en',
-    variants: ['Robopipe Vision', 'Line-Speed Inspection'],
     oldName: 'One-Photo Inspection',
     comparison: 'Compare plans',
     installation: 'On-site installation and support included with Pro',
@@ -216,9 +214,7 @@ for (const locale of ['cs', 'en'] as const) {
     await expect(page.getByText(/33 000|33,000|5 000 Kč|€200/)).toHaveCount(0)
   })
 
-  test(`pricing round 1 (${locale}): the dark section only books a demo`, async ({
-    page,
-  }) => {
+  test(`pricing round 1 (${locale}): the dark section only books a demo`, async ({ page }) => {
     await page.goto(p.pricing)
     const section = page.locator('section', {
       has: page.getByRole('heading', { name: p.cta.heading }),
@@ -234,21 +230,22 @@ for (const locale of ['cs', 'en'] as const) {
     await expect(box).toHaveCSS('border-top-width', '0px')
   })
 
-  test(`criterion 2 (${locale}): home shows "Two paths" and the cards lead to the right pages`, async ({
+  test(`10. 12. (${locale}): home has no "Two paths" section and no link to it`, async ({
     page,
   }) => {
+    // Filip removed the section from the home page. Its block had no anchor, so no link can
+    // lead to it. The test checks the heading and every in-page link of the home page.
     await page.goto(p.home)
-    const block = page.locator('section', {
-      has: page.getByRole('heading', { name: p.twoPaths }),
-    })
-    await expect(block).toBeVisible()
-    for (const [i, title] of p.variants.entries()) {
-      const card = block.locator('div', { has: page.getByRole('heading', { name: title }) }).last()
-      await expect(card.locator('li')).toHaveCount(3)
-      await expect(card.getByRole('link')).toHaveAttribute('href', p.links[i])
-    }
-    for (const href of p.links) {
-      expect((await session.get(href)).status()).toBe(200)
+    await expect(page.getByRole('heading', { name: p.twoPaths })).toHaveCount(0)
+    // Links to a section of this page: "#id" or the home path with "#id".
+    const anchors = await page.locator('a[href*="#"]').evaluateAll((els) =>
+      els
+        .map((el) => new URL((el as HTMLAnchorElement).href))
+        .filter((url) => url.pathname === location.pathname && url.hash.length > 1)
+        .map((url) => decodeURIComponent(url.hash.slice(1))),
+    )
+    for (const id of anchors) {
+      expect(await page.locator(`[id="${id}"]`).count(), `#${id}`).toBeGreaterThan(0)
     }
   })
 

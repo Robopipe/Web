@@ -79,34 +79,6 @@
       "demoPage": "contact"
     }
   },
-  "twoPaths": {
-    "heading": "Two ways to inspect quality",
-    "text": "Choose the inspection for your production pace and site. Both use the same camera and monthly plan.",
-    "cards": [
-      {
-        "title": "Robopipe Vision",
-        "text": "Show one photo of a good part and start inspecting the same day.",
-        "points": [
-          "Evaluation within 5 seconds",
-          "Google Cloud processes the images",
-          "Needs internet"
-        ],
-        "linkLabel": "Inspection for small-batch production",
-        "page": "camera-quality-control-small-batch-production"
-      },
-      {
-        "title": "Line-Speed Inspection",
-        "text": "A model trained on your images checks every part within 50 ms, even without internet.",
-        "points": [
-          "Evaluation within 50 ms",
-          "Works without internet",
-          "Images never leave the plant without your consent"
-        ],
-        "linkLabel": "Camera quality inspection on the line",
-        "page": "camera-quality-inspection"
-      }
-    ]
-  },
   "catalogueForm": {
     "heading": "Download the catalogue and price list",
     "text": "Parameters and the price list in one PDF. We will email it to you."
