@@ -277,11 +277,13 @@ export const Header: React.FC<Props> = ({ nav }) => {
       </a>
       <header className="sticky top-0 z-50 border-b border-border-12 bg-white">
         {/*
-          From lg: logo left, main menu in the centre, the rest right (grid 1fr auto 1fr, no gap).
-          From 1280 px the menu is exactly in the centre. Between 1024 and 1279 px the right block
-          is wider than its half, so the grid moves the menu a little left instead of overlapping.
+          From lg: logo left, main menu in the centre, the rest right (grid 1fr auto 1fr).
+          The bar is wider than the page content (88rem), so the right block fits in its half
+          with a 32 px gap and the menu is exactly in the centre from 1280 px. Between 1024 and
+          1279 px the right block is wider than its half: the grid moves the menu a little left
+          instead of overlapping it.
         */}
-        <div className="container-site flex h-18 items-center gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-0">
+        <div className="container-site flex h-18 items-center gap-2 lg:grid lg:max-w-[88rem] lg:grid-cols-[1fr_auto_1fr] lg:gap-x-8">
           <Link
             href={`/${locale}`}
             className="flex min-h-11 shrink-0 flex-col items-end justify-center justify-self-start"
@@ -319,7 +321,6 @@ export const Header: React.FC<Props> = ({ nav }) => {
           </nav>
 
           <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:justify-self-end">
-            <LanguageSwitcher variant="header" className="hidden lg:flex" />
             {secondary && (
               <NavAnchor
                 link={secondary}
@@ -336,6 +337,8 @@ export const Header: React.FC<Props> = ({ nav }) => {
                 })}
               />
             )}
+            {/* The language switch is the last item, after the demo button (#70 round 4). */}
+            <LanguageSwitcher variant="header" className="hidden lg:flex" />
             <MobileNav nav={nav} open={mobileOpen} onOpenChange={setMobileOpen} />
           </div>
         </div>

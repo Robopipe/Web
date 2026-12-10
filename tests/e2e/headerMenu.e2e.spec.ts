@@ -130,14 +130,40 @@ test.describe('desktop', () => {
     await expect(panel).toBeHidden()
   })
 
-  test('the bar: menu in the centre, quiet language switch without a frame', async ({ page }) => {
+  for (const locale of ['cs', 'en']) {
+    for (const width of [1280, 1440, 1920]) {
+      test(`the bar at ${width} px (${locale}): menu in the centre, language switch last`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await page.goto(`/${locale}`)
+        const bar = page.locator('header > div').first()
+        const header = await bar.boundingBox()
+        const nav = await mainNav(page).locator(':scope > ul').boundingBox()
+        if (!header || !nav) throw new Error('no box')
+        const centre = header.x + header.width / 2
+        expect(Math.abs(nav.x + nav.width / 2 - centre)).toBeLessThanOrEqual(2)
+
+        // Right block: login, demo button, then the language switch as the last item.
+        const right = bar.locator(':scope > div').last()
+        const visible = await right
+          .locator(':scope > *')
+          .evaluateAll((els) =>
+            els
+              .filter((el) => el.getBoundingClientRect().width > 0)
+              .map((el) => ({ lang: el.tagName === 'NAV', x: el.getBoundingClientRect().x })),
+          )
+        expect(visible.map((el) => el.lang)).toEqual([false, false, true])
+        // The menu does not touch the right block.
+        const rightBox = await right.boundingBox()
+        expect((rightBox?.x ?? 0) - (nav.x + nav.width)).toBeGreaterThanOrEqual(24)
+      })
+    }
+  }
+
+  test('quiet language switch without a frame', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 800 })
     await page.goto('/cs')
-    const header = await page.locator('header > div').first().boundingBox()
-    const nav = await mainNav(page).locator(':scope > ul').boundingBox()
-    if (!header || !nav) throw new Error('no box')
-    const centre = header.x + header.width / 2
-    expect(Math.abs(nav.x + nav.width / 2 - centre)).toBeLessThanOrEqual(2)
 
     const lang = page.locator('header').getByRole('navigation', { name: 'Jazyk' })
     const style = await lang.evaluate((el) => {
@@ -295,6 +321,15 @@ test.describe('sizes', () => {
         expect(navBoxes[i].x - navBoxes[i - 1].right).toBeGreaterThanOrEqual(8)
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      // Logo, menu and right block do not overlap.
+      const parts = await page
+        .locator('header > div > *')
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect()).map((b) => [b.x, b.right]),
+        )
+      for (let i = 1; i < parts.length; i++) {
+        expect(parts[i][0]).toBeGreaterThanOrEqual(parts[i - 1][1])
+      }
 
       // The open panel stays inside the viewport.
       const { panel } = await openPanel(page)
