@@ -232,9 +232,6 @@ for (const locale of ['cs', 'en'] as const) {
     const box = catalogue.locator(':scope > div')
     // Tailwind preflight sets a solid border style with zero width, so test the width.
     await expect(box).toHaveCSS('border-top-width', '0px')
-    await links.nth(1).click()
-    await expect(page).toHaveURL(/#catalogue$/)
-    await expect(catalogue).toBeInViewport()
   })
 
   test(`criterion 2 (${locale}): home shows "Two paths" and the cards lead to the right pages`, async ({

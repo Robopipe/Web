@@ -277,16 +277,15 @@ export const Header: React.FC<Props> = ({ nav }) => {
       </a>
       <header className="sticky top-0 z-50 border-b border-border-12 bg-white">
         {/*
-          From lg: logo left, main menu in the centre, the rest right (grid 1fr auto 1fr).
-          The bar is wider than the page content (88rem), so the right block fits in its half
-          with a 32 px gap and the menu is exactly in the centre from 1280 px. Between 1024 and
-          1279 px the right block is wider than its half: the grid moves the menu a little left
-          instead of overlapping it.
+          The bar is as wide as the page content. From lg: logo left, the rest right, and the
+          main menu in the middle of the free space between them. The space from the logo to
+          the first menu label equals the space from the last menu label to the login label
+          (#70 round 5).
         */}
-        <div className="container-site flex h-18 items-center gap-2 lg:grid lg:max-w-[88rem] lg:grid-cols-[1fr_auto_1fr] lg:gap-x-8">
+        <div className="container-site flex h-18 items-center gap-2 lg:justify-between">
           <Link
             href={`/${locale}`}
-            className="flex min-h-11 shrink-0 flex-col items-end justify-center justify-self-start"
+            className="flex min-h-11 shrink-0 flex-col items-end justify-center"
             aria-label="Robopipe by KOALA42"
           >
             <Image
@@ -302,7 +301,8 @@ export const Header: React.FC<Props> = ({ nav }) => {
             </span>
           </Link>
 
-          <nav aria-label={t('nav.main')} className="hidden lg:block">
+          {/* The left padding equals the padding of the login link, so both label gaps match. */}
+          <nav aria-label={t('nav.main')} className="hidden lg:block lg:pl-2.5 xl:pl-3">
             <ul className="flex items-center gap-2">
               {items.map((entry) =>
                 entry.kind === 'menu' ? (
@@ -320,7 +320,7 @@ export const Header: React.FC<Props> = ({ nav }) => {
             </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:justify-self-end">
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
             {secondary && (
               <NavAnchor
                 link={secondary}

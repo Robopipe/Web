@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * Issue #70: main menu. Four items in the centre of the bar, a "Řešení" submenu on click and on
+ * Issue #70: main menu. Four items between the logo and the right block, a "Řešení" submenu on click and on
  * mouse hover (W3C Disclosure Navigation Menu) with industry cards and tasks, a full-screen
  * mobile menu and a quiet language switch in the header. Needs the data of migration 20261209_151204_header_submenu_industries (or the seed).
  */
@@ -132,7 +132,7 @@ test.describe('desktop', () => {
 
   for (const locale of ['cs', 'en']) {
     for (const width of [1280, 1440, 1920]) {
-      test(`the bar at ${width} px (${locale}): menu in the centre, language switch last`, async ({
+      test(`the bar at ${width} px (${locale}): content width, equal gaps around the menu, language switch last`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height: 800 })
@@ -141,8 +141,28 @@ test.describe('desktop', () => {
         const header = await bar.boundingBox()
         const nav = await mainNav(page).locator(':scope > ul').boundingBox()
         if (!header || !nav) throw new Error('no box')
-        const centre = header.x + header.width / 2
-        expect(Math.abs(nav.x + nav.width / 2 - centre)).toBeLessThanOrEqual(2)
+        // The bar is as wide as the page content, not wider.
+        const content = await page.locator('main .container-site').first().boundingBox()
+        expect(header.width).toBe(content?.width)
+        // Logo to the first menu label = last menu label to the login label.
+        const gaps = await bar.evaluate((el) => {
+          const items = el.querySelectorAll(':scope > nav > ul > li > :is(a, button)')
+          // Boxes of the label texts: first menu item, last menu item, login link.
+          const [first, last, login] = [
+            items[0],
+            items[items.length - 1],
+            el.querySelector(':scope > div > a')!,
+          ].map((node) => {
+            const range = document.createRange()
+            range.selectNodeContents(
+              document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!,
+            )
+            return range.getBoundingClientRect()
+          })
+          const logo = el.querySelector(':scope > a')!.getBoundingClientRect()
+          return { left: first.left - logo.right, right: login.left - last.right }
+        })
+        expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(2)
 
         // Right block: login, demo button, then the language switch as the last item.
         const right = bar.locator(':scope > div').last()
