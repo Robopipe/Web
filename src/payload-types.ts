@@ -553,6 +553,10 @@ export interface TextMediaBlock {
    * Picture for this language. Leave empty for text only.
    */
   media?: (number | null) | Media;
+  /**
+   * Optional phone version of a wide picture (a diagram in a column). Shown below 640 px.
+   */
+  mediaMobile?: (number | null) | Media;
   mediaPosition?: ('right' | 'left' | 'wide') | null;
   mediaStyle?: ('window' | 'shadow' | 'plain') | null;
   itemsStyle?: ('cards' | 'steps') | null;
@@ -1898,6 +1902,7 @@ export interface TextMediaBlockSelect<T extends boolean = true> {
         id?: T;
       };
   media?: T;
+  mediaMobile?: T;
   mediaPosition?: T;
   mediaStyle?: T;
   itemsStyle?: T;

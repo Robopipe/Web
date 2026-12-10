@@ -39,6 +39,17 @@ export const TextMedia: Block = {
       admin: { description: 'Picture for this language. Leave empty for text only.' },
     },
     {
+      name: 'mediaMobile',
+      type: 'upload',
+      relationTo: 'media',
+      localized: true,
+      admin: {
+        description:
+          'Optional phone version of a wide picture (a diagram in a column). Shown below 640 px.',
+        condition: (_data, siblingData) => siblingData?.mediaPosition === 'wide',
+      },
+    },
+    {
       name: 'mediaPosition',
       type: 'select',
       defaultValue: 'right',

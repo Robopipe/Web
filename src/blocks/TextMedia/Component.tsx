@@ -62,6 +62,7 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
   content,
   links,
   media,
+  mediaMobile,
   mediaPosition,
   mediaStyle,
   items,
@@ -141,14 +142,25 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
       <div className="container-site py-16 lg:py-20">
         {top}
 
-        {position === 'wide' && (
-          // A diagram keeps a legible size on a phone: it scrolls sideways inside its frame.
-          <figure className="mt-10 overflow-x-auto" data-media="wide">
-            <div className="min-w-[40rem]">
-              <Picture media={media} frame={mediaStyle} sizes={DEFAULT_SIZES} />
-            </div>
-          </figure>
-        )}
+        {position === 'wide' &&
+          (hasMedia(mediaMobile) ? (
+            // A phone shows the column version of the diagram, wider screens the row version.
+            <figure className="mt-10" data-media="wide">
+              <div className="sm:hidden" data-media-version="mobile">
+                <Picture media={mediaMobile} frame={mediaStyle} sizes="100vw" />
+              </div>
+              <div className="hidden sm:block">
+                <Picture media={media} frame={mediaStyle} sizes={DEFAULT_SIZES} />
+              </div>
+            </figure>
+          ) : (
+            // Without a phone version a diagram keeps a legible size: it scrolls sideways.
+            <figure className="mt-10 overflow-x-auto" data-media="wide">
+              <div className="min-w-[40rem]">
+                <Picture media={media} frame={mediaStyle} sizes={DEFAULT_SIZES} />
+              </div>
+            </figure>
+          ))}
 
         {cards.length > 0 && (
           <List className={`mt-12 grid gap-6 ${gridClasses[columns]}`} data-items={itemsStyle}>

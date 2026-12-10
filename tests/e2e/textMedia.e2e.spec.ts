@@ -77,13 +77,15 @@ for (const [locale, spec] of Object.entries(PAGES)) {
     const how = page.locator('section[data-block="text-media"]').first()
     const figure = how.locator('figure[data-media="wide"]')
     const steps = how.locator('ol[data-items="steps"] > li')
-    await expect(figure.locator('img')).toHaveCount(1)
+    // The row version for wide screens, the column version (data-media-version) for phones.
+    await expect(figure.locator('img')).toHaveCount(2)
+    await expect(figure.locator('img:visible')).toHaveCount(1)
     await expect(steps).toHaveCount(3)
     const figureBottom = (await figure.boundingBox())!.y + (await figure.boundingBox())!.height
     expect((await steps.first().boundingBox())!.y).toBeGreaterThan(figureBottom)
     // Payload stores a replaced file under a numbered name, for example "...-cs-1.svg".
-    expect((await imageSources(page, 'figure[data-media="wide"] img'))[0]).toMatch(
-      new RegExp(`robopipe-vision-diagram-placeholder-${locale}(-\\d+)?\\.svg`),
+    expect((await imageSources(page, 'figure[data-media="wide"] img:visible'))[0]).toMatch(
+      new RegExp(`robopipe-vision-diagram-${locale}(-\\d+)?\\.svg`),
     )
 
     const stepSources = await imageSources(page, 'ol[data-items="steps"] img')
@@ -95,6 +97,25 @@ for (const [locale, spec] of Object.entries(PAGES)) {
     const framed = await imageSources(page, '[data-frame="window"] img')
     expect(framed).toHaveLength(1)
     expect(framed[0]).toContain(`${locale}-08-check-history`)
+  })
+
+  test(`${locale}: at 390 px the diagram is a column that fits without sideways scrolling`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(spec.path)
+    const figure = page.locator('figure[data-media="wide"]')
+    const visible = figure.locator('img:visible')
+    await expect(visible).toHaveCount(1)
+    expect((await imageSources(page, 'figure[data-media="wide"] img:visible'))[0]).toMatch(
+      new RegExp(`robopipe-vision-diagram-mobile-${locale}(-\\d+)?\\.svg`),
+    )
+    expect(await figure.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+    const box = (await visible.boundingBox())!
+    // A column: taller than wide, at the full content width.
+    expect(box.height).toBeGreaterThan(box.width)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 
   test(`${locale}: pricing link and the page ending with the inquiry form`, async ({ page }) => {
