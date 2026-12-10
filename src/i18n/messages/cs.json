@@ -143,6 +143,7 @@
     "successTitle": "Katalog je na cestě",
     "successText": "Odkaz na PDF jsme poslali na váš e-mail.",
     "error": "Odeslání se nezdařilo. Zkuste to prosím znovu.",
-    "rateLimit": "Příliš mnoho pokusů. Zkuste to prosím později."
+    "rateLimit": "Příliš mnoho pokusů. Zkuste to prosím později.",
+    "toForm": "Vyžádat katalog"
   }
 }

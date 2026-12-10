@@ -172,6 +172,7 @@ export interface Page {
     | HeroBlock
     | FeatureGridBlock
     | ContentBlock
+    | TextMediaBlock
     | MediaBlockType
     | VideoEmbedBlock
     | StatsBlock
@@ -511,6 +512,68 @@ export interface ContentBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextMediaBlock".
+ */
+export interface TextMediaBlock {
+  heading?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Buttons under the text. The first is filled, the second outlined.
+   */
+  links?:
+    | {
+        link: {
+          label: string;
+          type?: ('internal' | 'external') | null;
+          page?: (number | null) | Page;
+          url?: string | null;
+          newTab?: boolean | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Picture for this language. Leave empty for text only.
+   */
+  media?: (number | null) | Media;
+  mediaPosition?: ('right' | 'left' | 'wide') | null;
+  mediaStyle?: ('window' | 'shadow' | 'plain') | null;
+  itemsStyle?: ('cards' | 'steps') | null;
+  /**
+   * Cards or steps under the text, three per row on a wide screen.
+   */
+  items?:
+    | {
+        /**
+         * Screenshot for this language (optional).
+         */
+        image?: (number | null) | Media;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  background?: ('white' | 'tinted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'textMedia';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1145,6 +1208,10 @@ export interface ContactFormBlock {
    */
   heading?: string | null;
   /**
+   * Optional. Without the sidebar, the heading and this text stand beside the form as the page ending.
+   */
+  text?: string | null;
+  /**
    * Small line beside the submit button.
    */
   microcopy?: string | null;
@@ -1691,6 +1758,7 @@ export interface PagesSelect<T extends boolean = true> {
         hero?: T | HeroBlockSelect<T>;
         featureGrid?: T | FeatureGridBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        textMedia?: T | TextMediaBlockSelect<T>;
         mediaBlock?: T | MediaBlockTypeSelect<T>;
         videoEmbed?: T | VideoEmbedBlockSelect<T>;
         stats?: T | StatsBlockSelect<T>;
@@ -1805,6 +1873,43 @@ export interface FeatureGridBlockSelect<T extends boolean = true> {
 export interface ContentBlockSelect<T extends boolean = true> {
   content?: T;
   width?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextMediaBlock_select".
+ */
+export interface TextMediaBlockSelect<T extends boolean = true> {
+  heading?: T;
+  content?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              label?: T;
+              type?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        id?: T;
+      };
+  media?: T;
+  mediaPosition?: T;
+  mediaStyle?: T;
+  itemsStyle?: T;
+  items?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  background?: T;
   id?: T;
   blockName?: T;
 }
@@ -2157,6 +2262,7 @@ export interface CTABannerBlockSelect<T extends boolean = true> {
  */
 export interface ContactFormBlockSelect<T extends boolean = true> {
   heading?: T;
+  text?: T;
   microcopy?: T;
   showSidebar?: T;
   id?: T;

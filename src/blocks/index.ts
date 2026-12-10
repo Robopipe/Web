@@ -19,6 +19,7 @@ import { ProcessSteps } from './ProcessSteps/config'
 import { SplitSection } from './SplitSection/config'
 import { Stats } from './Stats/config'
 import { TestimonialBar } from './TestimonialBar/config'
+import { TextMedia } from './TextMedia/config'
 import { VideoEmbed } from './VideoEmbed/config'
 
 /** All blocks available in the page builder, in admin display order. */
@@ -26,6 +27,7 @@ export const pageBlocks: Block[] = [
   Hero,
   FeatureGrid,
   Content,
+  TextMedia,
   MediaBlock,
   VideoEmbed,
   Stats,

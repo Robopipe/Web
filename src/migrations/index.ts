@@ -22,6 +22,7 @@ import * as migration_20261130_122333_catalogue_conversion from './20261130_1223
 import * as migration_20261209_052430_header_submenu from './20261209_052430_header_submenu';
 import * as migration_20261209_151204_header_submenu_industries from './20261209_151204_header_submenu_industries';
 import * as migration_20261210_090023_cenik_vision_links from './20261210_090023_cenik_vision_links';
+import * as migration_20261210_130813_vision_text_media from './20261210_130813_vision_text_media';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261210_090023_cenik_vision_links.up,
     down: migration_20261210_090023_cenik_vision_links.down,
-    name: '20261210_090023_cenik_vision_links'
+    name: '20261210_090023_cenik_vision_links',
+  },
+  {
+    up: migration_20261210_130813_vision_text_media.up,
+    down: migration_20261210_130813_vision_text_media.down,
+    name: '20261210_130813_vision_text_media'
   },
 ];

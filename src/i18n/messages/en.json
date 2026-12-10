@@ -143,6 +143,7 @@
     "successTitle": "The catalogue is on its way",
     "successText": "We have sent the PDF link to your email.",
     "error": "Sending failed. Please try again.",
-    "rateLimit": "Too many attempts. Please try again later."
+    "rateLimit": "Too many attempts. Please try again later.",
+    "toForm": "Request the catalogue"
   }
 }

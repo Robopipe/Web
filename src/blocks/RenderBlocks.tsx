@@ -21,6 +21,7 @@ import { ProcessStepsComponent } from './ProcessSteps/Component'
 import { SplitSectionComponent } from './SplitSection/Component'
 import { StatsComponent } from './Stats/Component'
 import { TestimonialBarComponent } from './TestimonialBar/Component'
+import { TextMediaComponent } from './TextMedia/Component'
 import { VideoEmbedComponent } from './VideoEmbed/Component'
 
 type LayoutBlock = NonNullable<Page['layout']>[number]
@@ -30,6 +31,7 @@ const components: Record<LayoutBlock['blockType'], React.FC<any>> = {
   hero: HeroComponent,
   featureGrid: FeatureGridComponent,
   content: ContentComponent,
+  textMedia: TextMediaComponent,
   mediaBlock: MediaBlockComponent,
   videoEmbed: VideoEmbedComponent,
   stats: StatsComponent,

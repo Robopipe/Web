@@ -76,7 +76,13 @@ pnpm catalogue:upload                                            # Media + site-
 SEED_REMOTE_EMAIL=… SEED_REMOTE_PASSWORD=… pnpm catalogue:upload --remote=https://robopipe.io
 ```
 
-Emails link to `/api/catalogue/{locale}`, which redirects to the current file. A new upload replaces the PDF for old emails too. Without a PDF for a language, the catalogue form is hidden in that language. The footer form shows only on pages without the inquiry form.
+Emails link to `/api/catalogue/{locale}`, which redirects to the current file. A new upload replaces the PDF for old emails too. Without a PDF for a language, the catalogue form is hidden in that language. The footer form shows only on pages without the inquiry form. A page with the inquiry form (`section#contact`) gets one footer row with a link to the catalogue form on the pricing page (`/cs/cenik#catalogue`, `/en/pricing#catalogue`) instead, so a page never has two lead forms.
+
+### Content sections and the page ending (Robopipe Vision, round 1)
+
+The `textMedia` block ("Text with media") is a content section at the container width. The text column stays at most `max-w-3xl`. The picture stands right or left of the text, or under it over the container width (`wide`, for a diagram). Without a picture, the heading stands left of the text. The `media` and the card images are localised, so each language shows the screenshots of its own app. `items` holds up to 6 cards or numbered steps with an optional image each. Alternate `mediaPosition` and `background` between sections.
+
+A page ends with the inquiry form like this: a `contactForm` block with `showSidebar` off and the new `text` field filled. The heading and the text then stand beside the form card, and no dark call-to-action banner is needed before the footer. Industry pages can use the same ending: fill `text` and remove their `ctaBanner`.
 
 A catalogue request is a Google Ads conversion with a smaller value. Set `catalogueConversionName` and `catalogueConversionValue` in *Site settings → Measurement*. `company-leads.csv` then gives one row per catalogue request that passes the same rule as an inquiry (marketing consent, company email, not a test lead). Without the name or the value, catalogue requests stay out of the export and the inquiry rows do not change. The form sends the hashed email for enhanced conversions like the inquiry form, but never `generate_lead`.
 
