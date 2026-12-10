@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/i18n/routing'
 import { isActiveHref, menuLinks, type HeaderNav, type NavEntry, type NavGroup } from '@/lib/nav'
@@ -85,10 +85,20 @@ const ListGroup: React.FC<{ group: NavGroup; labelId: string }> = ({ group, labe
   )
 }
 
+/** Delay before a hover-opened panel closes, so the pointer can cross the gap to the panel. */
+const HOVER_CLOSE_DELAY_MS = 200
+/** Smallest distance between the panel and the edge of the window. */
+const PANEL_EDGE_PX = 16
+
+/** Only a real mouse on a device with hover opens the panel on hover. Touch keeps the click. */
+const isHoverPointer = (event: React.PointerEvent) =>
+  event.pointerType === 'mouse' && window.matchMedia('(hover: hover)').matches
+
 /**
- * Submenu on click, after the W3C "Disclosure Navigation Menu" pattern: a button with
- * aria-expanded and aria-controls. Esc, a click outside and focus leaving the item close it.
- * The card images load when the panel opens for the first time.
+ * Submenu after the W3C "Disclosure Navigation Menu" pattern: a button with aria-expanded and
+ * aria-controls. A click opens and pins the panel. A mouse hover opens it too, and leaving the
+ * item closes it after a short delay unless a click pinned it. Esc, a click outside and focus
+ * leaving the item close it. The card images load when the panel opens for the first time.
  */
 const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({ entry }) => {
   const locale = useLocale() as Locale
@@ -97,6 +107,23 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
   const [opened, setOpened] = useState(false)
   const itemRef = useRef<HTMLLIElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  /** True when a click or a key opened the panel: then leaving with the mouse does not close it. */
+  const pinned = useRef(false)
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const cancelClose = () => clearTimeout(closeTimer.current)
+  const show = (pin: boolean) => {
+    cancelClose()
+    pinned.current = pin
+    setOpen(true)
+    setOpened(true)
+  }
+  const hide = useCallback(() => {
+    clearTimeout(closeTimer.current)
+    pinned.current = false
+    setOpen(false)
+  }, [])
 
   const [lastPathname, setLastPathname] = useState(pathname)
   if (lastPathname !== pathname) {
@@ -104,14 +131,34 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
     setOpen(false)
   }
 
+  useEffect(() => () => clearTimeout(closeTimer.current), [])
+
+  // The panel starts at the left edge of the item. Near the right edge of the window it moves
+  // left so it does not overflow (the centred bar leaves less room on narrow screens).
+  useLayoutEffect(() => {
+    const item = itemRef.current
+    const panel = panelRef.current
+    if (!open || !item || !panel) return
+    const place = () => {
+      const left = item.getBoundingClientRect().left
+      const room = document.documentElement.clientWidth - PANEL_EDGE_PX - left
+      const overflow = panel.offsetWidth - room
+      const shift = overflow > 0 ? Math.min(overflow, left - PANEL_EDGE_PX) : 0
+      panel.style.left = `${-Math.max(shift, 0)}px`
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [open])
+
   useEffect(() => {
     if (!open) return
     const onPointerDown = (event: PointerEvent) => {
-      if (!itemRef.current?.contains(event.target as Node)) setOpen(false)
+      if (!itemRef.current?.contains(event.target as Node)) hide()
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
-      setOpen(false)
+      hide()
       buttonRef.current?.focus()
     }
     document.addEventListener('pointerdown', onPointerDown)
@@ -120,7 +167,7 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [open])
+  }, [open, hide])
 
   const active = menuLinks(entry).some((link) => isActiveHref(link.href, pathname, locale))
   const more = entry.more
@@ -132,7 +179,17 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
       className="relative"
       onBlur={(event) => {
         const next = event.relatedTarget as Node | null
-        if (next && !itemRef.current?.contains(next)) setOpen(false)
+        if (next && !itemRef.current?.contains(next)) hide()
+      }}
+      onPointerEnter={(event) => {
+        if (!isHoverPointer(event)) return
+        if (open) cancelClose()
+        else show(false)
+      }}
+      onPointerLeave={(event) => {
+        if (!isHoverPointer(event) || !open || pinned.current) return
+        cancelClose()
+        closeTimer.current = setTimeout(() => setOpen(false), HOVER_CLOSE_DELAY_MS)
       }}
     >
       <button
@@ -141,18 +198,21 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
         aria-expanded={open}
         aria-controls={entry.id}
         onClick={() => {
-          setOpen((v) => !v)
-          setOpened(true)
+          // A click on a hover-opened panel pins it instead of closing it under the pointer.
+          if (open && pinned.current) hide()
+          else show(true)
         }}
         className={`${itemClasses(active)} ${open ? 'bg-surface-5' : ''}`}
       >
         {entry.label}
         <Chevron open={open} />
       </button>
+      {/* The ::before strip covers the gap under the button, so hover does not drop there. */}
       <div
+        ref={panelRef}
         id={entry.id}
         hidden={!open}
-        className="absolute left-0 top-full z-50 mt-3.5 w-[min(760px,calc(100vw-2rem))] rounded-md bg-white p-6 shadow-popup"
+        className="absolute left-0 top-full z-50 mt-3.5 w-[min(760px,calc(100vw-2rem))] rounded-md bg-white p-6 shadow-popup before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:content-['']"
       >
         <div className="flex gap-8">
           {entry.groups.map((group, g) => {
@@ -216,10 +276,15 @@ export const Header: React.FC<Props> = ({ nav }) => {
         {t('common.skipToContent')}
       </a>
       <header className="sticky top-0 z-50 border-b border-border-12 bg-white">
-        <div className="container-site flex h-18 items-center gap-2">
+        {/*
+          From lg: logo left, main menu in the centre, the rest right (grid 1fr auto 1fr, no gap).
+          From 1280 px the menu is exactly in the centre. Between 1024 and 1279 px the right block
+          is wider than its half, so the grid moves the menu a little left instead of overlapping.
+        */}
+        <div className="container-site flex h-18 items-center gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-0">
           <Link
             href={`/${locale}`}
-            className="flex min-h-11 shrink-0 flex-col items-end justify-center"
+            className="flex min-h-11 shrink-0 flex-col items-end justify-center justify-self-start"
             aria-label="Robopipe by KOALA42"
           >
             <Image
@@ -235,7 +300,7 @@ export const Header: React.FC<Props> = ({ nav }) => {
             </span>
           </Link>
 
-          <nav aria-label={t('nav.main')} className="ml-4 hidden lg:block xl:ml-8">
+          <nav aria-label={t('nav.main')} className="hidden lg:block">
             <ul className="flex items-center gap-2">
               {items.map((entry) =>
                 entry.kind === 'menu' ? (
@@ -253,7 +318,7 @@ export const Header: React.FC<Props> = ({ nav }) => {
             </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:justify-self-end">
             <LanguageSwitcher variant="header" className="hidden lg:flex" />
             {secondary && (
               <NavAnchor

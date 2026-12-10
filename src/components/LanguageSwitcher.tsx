@@ -9,7 +9,10 @@ import { commitLocaleChoice } from '@/lib/localeSuggestion'
 import { useLocaleHref } from '@/lib/useLocaleHref'
 
 type Props = {
-  /** `footer`: small text on the dark footer. `header`: a "CS | EN" box with 44 px targets (#70). */
+  /**
+   * `footer`: small text on the dark footer. `header`: a quiet "CS | EN" with 44 px targets
+   * (#70): no frame, the current language darker, the other one grey (both AA on white).
+   */
   variant?: 'footer' | 'header'
   className?: string
 }
@@ -22,11 +25,10 @@ const styles = {
     link: 'px-1 text-text-invert-60 transition-colors hover:text-brand',
   },
   header: {
-    nav: 'flex h-11 shrink-0 items-center rounded-sm text-[15px] ring-1 ring-inset ring-border-12',
-    separator: 'text-text-60',
-    current:
-      'flex h-full min-w-11 items-center justify-center px-2 font-semibold text-text-90 underline underline-offset-4',
-    link: 'flex h-full min-w-11 items-center justify-center rounded-sm px-2 text-text-60 transition-colors hover:bg-surface-3 hover:text-text-90',
+    nav: 'flex h-11 shrink-0 items-center text-[13px] font-medium',
+    separator: 'text-text-60/50',
+    current: 'flex h-full min-w-11 items-center justify-center px-1.5 text-text-90',
+    link: 'flex h-full min-w-11 items-center justify-center rounded-sm px-1.5 text-text-60 transition-colors hover:text-text-90',
   },
 }
 

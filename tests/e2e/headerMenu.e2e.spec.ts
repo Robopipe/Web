@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * Issue #70: main menu. Four items, a "Řešení" submenu on click (W3C Disclosure Navigation
- * Menu) with industry cards and tasks, a full-screen mobile menu and a language switch in the
- * header. Needs the data of migration 20261209_151204_header_submenu_industries (or the seed).
+ * Issue #70: main menu. Four items in the centre of the bar, a "Řešení" submenu on click and on
+ * mouse hover (W3C Disclosure Navigation Menu) with industry cards and tasks, a full-screen
+ * mobile menu and a quiet language switch in the header. Needs the data of migration 20261209_151204_header_submenu_industries (or the seed).
  */
 
 const INDUSTRIES_CS = [
@@ -50,7 +50,7 @@ const hideOverlays = (page: Page) =>
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('four items, submenu opens on click and closes with Esc and a click outside', async ({
+  test('four items, submenu opens on click and closes with Esc, a click and a click outside', async ({
     page,
   }) => {
     await page.goto('/cs')
@@ -62,10 +62,6 @@ test.describe('desktop', () => {
     const panelId = await button.getAttribute('aria-controls')
     const panel = page.locator(`#${panelId}`)
     await expect(button).toHaveAttribute('aria-expanded', 'false')
-    await expect(panel).toBeHidden()
-
-    // Hover does nothing.
-    await button.hover()
     await expect(panel).toBeHidden()
 
     await button.click()
@@ -84,6 +80,82 @@ test.describe('desktop', () => {
     await button.click()
     await page.mouse.click(1200, 700)
     await expect(panel).toBeHidden()
+
+    // A click pins the panel: it stays open after the mouse leaves. A second click closes it.
+    await button.click()
+    await page.mouse.move(640, 780)
+    await page.waitForTimeout(400)
+    await expect(panel).toBeVisible()
+    await button.click()
+    await expect(panel).toBeHidden()
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('hover opens the submenu, the way into the panel keeps it, leaving closes it', async ({
+    page,
+  }) => {
+    await page.goto('/cs')
+    const button = mainNav(page).getByRole('button', { name: 'Řešení' })
+    const panel = page.locator(`#${await button.getAttribute('aria-controls')}`)
+
+    await button.hover()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await expect(panel).toBeVisible()
+
+    // Move slowly down from the button across the gap to the first card.
+    const card = panel.getByRole('link', { name: 'Potravinářství' })
+    const from = await button.boundingBox()
+    const to = await card.boundingBox()
+    if (!from || !to) throw new Error('no box')
+    await page.mouse.move(to.x + 20, from.y + from.height / 2)
+    await page.mouse.move(to.x + 20, to.y + 20, { steps: 10 })
+    await page.waitForTimeout(400)
+    await expect(panel).toBeVisible()
+    await expect(card).toBeVisible()
+
+    // Out of the panel and the button: closes after the short delay.
+    await page.mouse.move(640, 780)
+    await expect(panel).toBeHidden()
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+
+    // A click on a hover-opened panel keeps it open (and pins it).
+    await button.hover()
+    await expect(panel).toBeVisible()
+    await button.click()
+    await expect(panel).toBeVisible()
+    await page.mouse.move(640, 780)
+    await page.waitForTimeout(400)
+    await expect(panel).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+  })
+
+  test('the bar: menu in the centre, quiet language switch without a frame', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 })
+    await page.goto('/cs')
+    const header = await page.locator('header > div').first().boundingBox()
+    const nav = await mainNav(page).locator(':scope > ul').boundingBox()
+    if (!header || !nav) throw new Error('no box')
+    const centre = header.x + header.width / 2
+    expect(Math.abs(nav.x + nav.width / 2 - centre)).toBeLessThanOrEqual(2)
+
+    const lang = page.locator('header').getByRole('navigation', { name: 'Jazyk' })
+    const style = await lang.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { shadow: cs.boxShadow, border: cs.borderTopWidth, bg: cs.backgroundColor }
+    })
+    expect(style.shadow).toBe('none')
+    expect(style.border).toBe('0px')
+    expect(style.bg).toBe('rgba(0, 0, 0, 0)')
+    const current = lang.locator('[aria-current="true"]')
+    await expect(current).toHaveText('CS')
+    await expect(current).toHaveCSS('text-decoration-line', 'none')
+    await expect(current).toHaveCSS('color', 'rgba(0, 0, 0, 0.9)')
+    // The other language: 60 % black on white is 5.7:1, AA for small text.
+    await expect(lang.getByRole('link', { name: 'EN', exact: true })).toHaveCSS(
+      'color',
+      'rgba(0, 0, 0, 0.6)',
+    )
   })
 
   test('4 industry cards with an image, links to the Obory sections, "Všechny obory"', async ({
@@ -227,6 +299,7 @@ test.describe('sizes', () => {
       // The open panel stays inside the viewport.
       const { panel } = await openPanel(page)
       const panelBox = await panel.boundingBox()
+      expect(panelBox?.x ?? -1).toBeGreaterThanOrEqual(0)
       expect((panelBox?.x ?? 0) + (panelBox?.width ?? 0)).toBeLessThanOrEqual(width)
     })
   }
@@ -280,7 +353,9 @@ test.describe('mobile', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
       'hidden',
     )
-    await expect(page.getByRole('link', { name: 'Domluvit demo' }).filter({ visible: true })).toHaveCount(1)
+    await expect(
+      page.getByRole('link', { name: 'Domluvit demo' }).filter({ visible: true }),
+    ).toHaveCount(1)
     await expect(panel.getByRole('link', { name: 'Přihlášení' })).toBeVisible()
     await expect(panel.getByRole('link', { name: 'EN', exact: true })).toBeVisible()
 
@@ -317,9 +392,7 @@ test.describe('mobile', () => {
     await expect(panel).toBeHidden()
   })
 
-  test('at 320 px the open "Řešení" fits: no overlap, targets at least 44 px', async ({
-    page,
-  }) => {
+  test('at 320 px the open "Řešení" fits: no overlap, targets at least 44 px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 })
     await page.goto('/cs')
     await hideOverlays(page)
@@ -338,7 +411,8 @@ test.describe('mobile', () => {
       expect(box.height).toBeGreaterThanOrEqual(44)
       expect(box.right).toBeLessThanOrEqual(320)
     }
-    for (let i = 1; i < boxes.length; i++) expect(boxes[i].y).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 0.5)
+    for (let i = 1; i < boxes.length; i++)
+      expect(boxes[i].y).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 0.5)
     expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   })
 })
