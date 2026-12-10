@@ -134,7 +134,7 @@
   },
   "catalogue": {
     "heading": "Stáhnout katalog a ceník",
-    "text": "Pošleme vám PDF s oběma variantami kontroly a ceníkem.",
+    "text": "Pošleme vám PDF s parametry a ceníkem.",
     "emailLabel": "E-mail",
     "emailPlaceholder": "jan.novak@firma.cz",
     "emailInvalid": "Zadejte platný e-mail",

@@ -134,7 +134,7 @@
   },
   "catalogue": {
     "heading": "Download the catalogue and price list",
-    "text": "We will email you a PDF with both inspection variants and the price list.",
+    "text": "We will email you a PDF with the specifications and the price list.",
     "emailLabel": "Email",
     "emailPlaceholder": "you@company.com",
     "emailInvalid": "Please enter a valid email",
