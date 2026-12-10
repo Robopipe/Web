@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import Link from 'next/link'
 import React from 'react'
 
 import { IndustryCardsComponent } from '@/blocks/IndustryCards/Component'
 import { CaseStudyCard } from '@/components/CaseStudyCard'
 import { JsonLd } from '@/components/JsonLd'
-import { buttonClasses, Chip } from '@/components/ui'
+import { PageEnding } from '@/components/PageEnding'
+import { Chip } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
 import { checkedParams } from '@/lib/checkedParams'
 import { breadcrumbLd } from '@/lib/jsonLd'
@@ -101,15 +101,7 @@ export default async function CaseStudiesPage({ params }: Props) {
 
       <IndustryCardsComponent blockType="industryCards" source="solutions" heading={t('byTask')} />
 
-      <section className="bg-surface-dark">
-        <div className="container-site flex flex-col items-center gap-6 py-16 text-center lg:py-18">
-          <h2 className="max-w-3xl text-text-invert">{t('ctaHeading')}</h2>
-          <p className="max-w-2xl text-lg text-text-invert-60">{t('ctaText')}</p>
-          <Link href={t('ctaHref')} className={buttonClasses({ variant: 'filled', size: 'lg' })}>
-            {t('ctaButton')}
-          </Link>
-        </div>
-      </section>
+      <PageEnding />
     </>
   )
 }

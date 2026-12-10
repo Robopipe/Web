@@ -17,6 +17,7 @@ const initialState: CatalogueFormState = { status: 'idle' }
 const styles = {
   card: {
     form: 'space-y-4',
+    field: '',
     label: 'mb-1.5 block text-sm font-medium text-text-heading',
     input:
       'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-brand-tint',
@@ -28,6 +29,7 @@ const styles = {
   },
   compact: {
     form: 'space-y-3',
+    field: 'sm:flex-1',
     label: 'sr-only',
     input:
       'h-12 w-full rounded-sm border border-border-invert-12 bg-white/5 px-3.5 text-sm text-text-invert placeholder:text-text-invert-60 focus:border-brand focus:outline-none',
@@ -42,7 +44,10 @@ const styles = {
 type Props = {
   /** Label of the newsletter checkbox from site-settings. The server stores its own copy. */
   consentText?: string | null
-  /** `card` on a light page block, `compact` in the dark footer. */
+  /**
+   * `card` on a light page block: the fields one under another. `compact` in the dark footer:
+   * the email and the send button in one row, the newsletter choice under them (issue #69, 11).
+   */
   variant?: keyof typeof styles
 }
 
@@ -98,6 +103,57 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
     )
   }
 
+  const emailField = (
+    <div className={s.field}>
+      <label htmlFor={`${id}-email`} className={s.label}>
+        {t('emailLabel')} *
+      </label>
+      <input
+        id={`${id}-email`}
+        name="email"
+        type="email"
+        required
+        maxLength={EMAIL_MAX_LENGTH}
+        autoComplete="email"
+        placeholder={t('emailPlaceholder')}
+        className={s.input}
+        aria-invalid={showEmailError || undefined}
+        aria-describedby={showEmailError ? `${id}-email-error` : undefined}
+        onInput={() => {
+          setEmailError(false)
+          if (state.error === 'email') setEditedAfter(state)
+        }}
+      />
+      {showEmailError && (
+        <p id={`${id}-email-error`} role="alert" className="mt-1.5 text-sm text-danger">
+          {t('emailInvalid')}
+        </p>
+      )}
+    </div>
+  )
+  const newsletterField = consentText && (
+    <div className="flex items-start gap-2.5">
+      <input
+        id={`${id}-newsletter`}
+        name="newsletter"
+        type="checkbox"
+        className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+      />
+      <label htmlFor={`${id}-newsletter`} className={s.check}>
+        {consentText}
+      </label>
+    </div>
+  )
+  const submitButton = (
+    <button
+      type="submit"
+      disabled={pending}
+      className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-sm bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
+    >
+      {pending ? t('submitting') : t('submit')}
+    </button>
+  )
+
   return (
     <form
       action={submit}
@@ -116,55 +172,23 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
         </label>
       </div>
 
-      <div>
-        <label htmlFor={`${id}-email`} className={s.label}>
-          {t('emailLabel')} *
-        </label>
-        <input
-          id={`${id}-email`}
-          name="email"
-          type="email"
-          required
-          maxLength={EMAIL_MAX_LENGTH}
-          autoComplete="email"
-          placeholder={t('emailPlaceholder')}
-          className={s.input}
-          aria-invalid={showEmailError || undefined}
-          aria-describedby={showEmailError ? `${id}-email-error` : undefined}
-          onInput={() => {
-            setEmailError(false)
-            if (state.error === 'email') setEditedAfter(state)
-          }}
-        />
-        {showEmailError && (
-          <p id={`${id}-email-error`} role="alert" className="mt-1.5 text-sm text-danger">
-            {t('emailInvalid')}
-          </p>
-        )}
-      </div>
-
-      {/* The newsletter choice comes before the send button (issue #69, D2). */}
-      {consentText && (
-        <div className="flex items-start gap-2.5">
-          <input
-            id={`${id}-newsletter`}
-            name="newsletter"
-            type="checkbox"
-            className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
-          />
-          <label htmlFor={`${id}-newsletter`} className={s.check}>
-            {consentText}
-          </label>
-        </div>
+      {variant === 'compact' ? (
+        <>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            {emailField}
+            {submitButton}
+          </div>
+          {/* In one row, the newsletter choice goes under the email and the button. */}
+          {newsletterField}
+        </>
+      ) : (
+        <>
+          {emailField}
+          {/* The newsletter choice comes before the send button (issue #69, D2). */}
+          {newsletterField}
+          {submitButton}
+        </>
       )}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex h-12 w-full items-center justify-center rounded-sm bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
-      >
-        {pending ? t('submitting') : t('submit')}
-      </button>
 
       {state.status === 'error' && state.error !== 'email' && (
         <p role="alert" className="text-sm font-medium text-danger">

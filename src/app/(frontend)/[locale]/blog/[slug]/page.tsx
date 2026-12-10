@@ -8,9 +8,10 @@ import React from 'react'
 import { JsonLd } from '@/components/JsonLd'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Media } from '@/components/Media'
+import { PageEnding } from '@/components/PageEnding'
 import { PostCard } from '@/components/PostCard'
 import { RichText } from '@/components/RichText'
-import { buttonClasses, Chip } from '@/components/ui'
+import { Chip } from '@/components/ui'
 import { locales, type Locale } from '@/i18n/routing'
 import { checkedParams } from '@/lib/checkedParams'
 import { blogPostingLd, breadcrumbLd } from '@/lib/jsonLd'
@@ -186,17 +187,7 @@ export default async function PostPage({ params }: Props) {
         </aside>
       )}
 
-      <section className="bg-surface-dark">
-        <div className="container-site flex flex-col items-center gap-6 py-16 text-center lg:py-18">
-          <h2 className="max-w-3xl text-text-invert">{post.ctaHeadline || tBlog('ctaHeadline')}</h2>
-          <Link
-            href={tBlog('ctaHref')}
-            className={buttonClasses({ variant: 'filled', size: 'lg' })}
-          >
-            {tBlog('ctaButton')}
-          </Link>
-        </div>
-      </section>
+      <PageEnding heading={post.ctaHeadline || tBlog('ctaHeadline')} />
     </>
   )
 }

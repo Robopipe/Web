@@ -34,9 +34,7 @@
     "relatedPosts": "Keep reading",
     "noPosts": "No posts here yet.",
     "backToBlog": "All posts",
-    "ctaHeadline": "See it on your own product.",
-    "ctaButton": "Book a demo",
-    "ctaHref": "/en/contact"
+    "ctaHeadline": "See it on your own product."
   },
   "newsletter": {
     "heading": "Get new posts by email",
@@ -52,10 +50,6 @@
     "title": "Case studies",
     "headline": "Camera inspection case studies from production",
     "description": "How production and e-commerce teams run AI quality inspection on their lines.",
-    "ctaHeading": "Put a camera over your line",
-    "ctaText": "Book a 30-minute demo and we'll walk through a deployment on a line like yours.",
-    "ctaButton": "Book a demo",
-    "ctaHref": "/en/contact",
     "metaTitle": "AI quality inspection use cases | Robopipe",
     "problem": "The problem",
     "solution": "The solution",
@@ -143,7 +137,10 @@
     "successTitle": "The catalogue is on its way",
     "successText": "We have sent the PDF link to your email.",
     "error": "Sending failed. Please try again.",
-    "rateLimit": "Too many attempts. Please try again later.",
-    "toForm": "Request the catalogue"
+    "rateLimit": "Too many attempts. Please try again later."
+  },
+  "pageEnding": {
+    "heading": "Put a camera over your line",
+    "text": "Book a 30-minute demo and we'll walk through a deployment on a line like yours."
   }
 }

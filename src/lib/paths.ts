@@ -52,10 +52,6 @@ export const PRICING_SLUGS: Record<Locale, string> = {
   en: 'pricing',
 }
 
-/** Catalogue form on the pricing page (CatalogueForm block, `section#catalogue`). */
-export const catalogueFormPath = (locale: Locale): string =>
-  `${pathFor('pages', PRICING_SLUGS[locale], locale)}#catalogue`
-
 /** Stable catalogue link for emails. It redirects to the current PDF of the language. */
 export const cataloguePath = (locale: Locale): string => `/api/catalogue/${locale}`
 

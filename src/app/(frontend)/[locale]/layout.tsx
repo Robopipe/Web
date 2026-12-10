@@ -88,10 +88,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { googleAnalyticsId, googleAdsId } = settings.measurement ?? {}
 
   return (
-    <html
-      lang={locale}
-      className={`${spaceGrotesk.variable} ${barlow.variable} ${inter.variable}`}
-    >
+    <html lang={locale} className={`${spaceGrotesk.variable} ${barlow.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col">
         <JsonLd data={[organizationLd(settings), websiteLd(settings, locale as Locale)]} />
         <NextIntlClientProvider>

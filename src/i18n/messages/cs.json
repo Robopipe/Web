@@ -34,9 +34,7 @@
     "relatedPosts": "Mohlo by vás zajímat",
     "noPosts": "Zatím zde nejsou žádné články.",
     "backToBlog": "Všechny články",
-    "ctaHeadline": "Vyzkoušejte to na vlastním produktu.",
-    "ctaButton": "Domluvit demo",
-    "ctaHref": "/cs/kontakt"
+    "ctaHeadline": "Vyzkoušejte to na vlastním produktu."
   },
   "newsletter": {
     "heading": "Nové články e-mailem",
@@ -52,10 +50,6 @@
     "title": "Případové studie",
     "headline": "Nasazení AI kontroly kvality ve výrobě a e-shopech",
     "description": "Konkrétní projekty, kde kamery s AI kontrolují výrobu, plnění a katalog produktů.",
-    "ctaHeading": "Vyzkoušejte kameru na své lince",
-    "ctaText": "Domluvte si půlhodinové demo a probereme, jak kameru nasadit přímo na vaši linku.",
-    "ctaButton": "Domluvit demo",
-    "ctaHref": "/cs/kontakt",
     "metaTitle": "Případové studie AI a kamerové kontroly kvality | Robopipe",
     "problem": "Problém",
     "solution": "Řešení",
@@ -143,7 +137,10 @@
     "successTitle": "Katalog je na cestě",
     "successText": "Odkaz na PDF jsme poslali na váš e-mail.",
     "error": "Odeslání se nezdařilo. Zkuste to prosím znovu.",
-    "rateLimit": "Příliš mnoho pokusů. Zkuste to prosím později.",
-    "toForm": "Vyžádat katalog"
+    "rateLimit": "Příliš mnoho pokusů. Zkuste to prosím později."
+  },
+  "pageEnding": {
+    "heading": "Vyzkoušejte kameru na své lince",
+    "text": "Domluvte si půlhodinové demo a probereme, jak kameru nasadit přímo na vaši linku."
   }
 }

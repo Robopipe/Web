@@ -4,6 +4,7 @@ import React from 'react'
 
 import { JsonLd } from '@/components/JsonLd'
 import { NewsletterForm } from '@/components/NewsletterForm'
+import { PageEnding } from '@/components/PageEnding'
 import { PostCard } from '@/components/PostCard'
 import { Chip } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
@@ -86,13 +87,16 @@ export const BlogListing = async ({ locale, page, posts }: Props) => {
         )}
       </div>
 
-      <section className="bg-surface-dark">
-        <div className="container-site flex flex-col items-center gap-5 py-16 text-center lg:py-18">
-          <h2 className="text-text-invert">{tNewsletter('heading')}</h2>
-          <p className="max-w-md text-base text-text-invert-60">{tNewsletter('text')}</p>
+      {/* Light newsletter strip: the dark footer comes only after the page ending. */}
+      <section className="border-t border-border-12 bg-surface-3" data-testid="blog-newsletter">
+        <div className="container-site flex flex-col items-center gap-5 py-14 text-center lg:py-16">
+          <h2>{tNewsletter('heading')}</h2>
+          <p className="max-w-md text-base text-text-60">{tNewsletter('text')}</p>
           <NewsletterForm />
         </div>
       </section>
+
+      <PageEnding />
     </>
   )
 }
