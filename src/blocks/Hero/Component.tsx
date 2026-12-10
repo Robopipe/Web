@@ -37,6 +37,8 @@ export const HeroComponent: React.FC<HeroBlock> = ({
   const mobileVideoDoc = mobileVideo && typeof mobileVideo !== 'number' ? mobileVideo : null
   const sizes = centered ? SIZES.centered : SIZES.split
   const trustItems = trust?.items ?? []
+  // An SVG is a line illustration: show the whole drawing, without a frame and without a crop.
+  const isIllustration = !!image && typeof image !== 'number' && image.mimeType === 'image/svg+xml'
 
   return (
     <section className="bg-surface-page">
@@ -85,7 +87,7 @@ export const HeroComponent: React.FC<HeroBlock> = ({
               <Media
                 media={image}
                 size="hero"
-                className={`${MEDIA_BOX} rounded-xl object-cover`}
+                className={`${MEDIA_BOX} ${isIllustration ? 'object-contain' : 'rounded-xl object-cover'}`}
                 priority
                 sizes={sizes}
               />
