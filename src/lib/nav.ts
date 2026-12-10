@@ -2,7 +2,7 @@ import type { Locale } from '@/i18n/routing'
 import type { Header } from '@/payload-types'
 
 import { hrefFor, type LinkData } from '@/components/CMSLink'
-import { relativize } from '@/components/Media'
+import { focalStyle, relativize } from '@/components/Media'
 
 /**
  * Header menu as plain links (issue #70). The layout resolves it on the server, so the client
@@ -32,11 +32,10 @@ const toImage = (media: GroupLink['image']): NavImage | null => {
   if (!media || typeof media === 'number') return null
   const url = media.sizes?.thumbnail?.url ?? media.url
   if (!url) return null
+  const objectPosition = focalStyle(media)?.objectPosition
   return {
     src: relativize(url),
-    ...(media.focalX != null && media.focalY != null
-      ? { objectPosition: `${media.focalX}% ${media.focalY}%` }
-      : {}),
+    ...(objectPosition ? { objectPosition: String(objectPosition) } : {}),
   }
 }
 

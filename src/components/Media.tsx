@@ -9,6 +9,20 @@ import type { Media as MediaType } from '@/payload-types'
 export const relativize = (url: string): string =>
   url.startsWith(SERVER_URL) ? url.slice(SERVER_URL.length) : url
 
+/**
+ * `object-position` from the focal point of the media (Payload `focalX`, `focalY` in percent).
+ * A cropped image (`object-cover`) then keeps the chosen subject in view. Payload stores 50/50
+ * for every upload, so the centre adds no style: a class such as `object-top` then still
+ * applies to screenshots.
+ */
+export const focalStyle = (
+  media: Pick<MediaType, 'focalX' | 'focalY'>,
+): React.CSSProperties | undefined => {
+  const { focalX, focalY } = media
+  if (focalX == null || focalY == null || (focalX === 50 && focalY === 50)) return undefined
+  return { objectPosition: `${focalX}% ${focalY}%` }
+}
+
 type Props = {
   media: (number | null | undefined) | MediaType
   size?: 'thumbnail' | 'card' | 'hero' | 'og'
@@ -40,10 +54,7 @@ export const Media: React.FC<Props> = ({
   if (!rawUrl) return null
   const url = relativize(rawUrl)
 
-  const style =
-    media.focalX != null && media.focalY != null
-      ? { objectPosition: `${media.focalX}% ${media.focalY}%` }
-      : undefined
+  const style = focalStyle(media)
 
   if (fill) {
     return (
