@@ -1901,8 +1901,8 @@ Under the GDPR you have the right to access, correct, delete and port your data,
   const headerData = (loc: 'cs' | 'en') =>
     withRowIds(
       {
-        // No "Úvod" item, as in production (removeHomeNavItem.ts). Issue #70: "Kontakt" is in
-        // the footer only, "Obory" is in the submenu. writeSolutionsMenu adds the "Řešení"
+        // No "Úvod" item, as in production (removeHomeNavItem.ts). Issue #70: "Obory" is in
+        // the submenu, "Kontakt" is the last item. writeSolutionsMenu adds the "Řešení"
         // submenu after the pages exist.
         navItems: [
           {
@@ -1920,6 +1920,13 @@ Under the GDPR you have the right to access, correct, delete and port your data,
             },
           },
           { link: { label: 'Blog', type: 'external' as const, url: `/${loc}/blog` } },
+          {
+            link: {
+              label: loc === 'cs' ? 'Kontakt' : 'Contact',
+              type: 'internal' as const,
+              page: contactPage.id,
+            },
+          },
         ],
         secondaryLink: {
           link: {

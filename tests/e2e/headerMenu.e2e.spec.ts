@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * Issue #70: main menu. Four items between the logo and the right block, a "Řešení" submenu on click and on
+ * Issue #70: main menu. Five items between the logo and the right block ("Kontakt" last, Filip 10. 12.), a "Řešení" submenu on click and on
  * mouse hover (W3C Disclosure Navigation Menu) with industry cards and tasks, a full-screen
  * mobile menu and a quiet language switch in the header. Needs the data of migration 20261209_151204_header_submenu_industries (or the seed).
  */
@@ -50,13 +50,13 @@ const hideOverlays = (page: Page) =>
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('four items, submenu opens on click and closes with Esc, a click and a click outside', async ({
+  test('five items with "Kontakt" last, submenu opens on click and closes with Esc, a click and a click outside', async ({
     page,
   }) => {
     await page.goto('/cs')
     const items = mainNav(page).locator(':scope > ul > li > :is(a, button)')
-    await expect(items).toHaveText(['Řešení', 'Případové studie', 'Ceník', 'Blog'])
-    await expect(mainNav(page).getByRole('link', { name: 'Kontakt' })).toHaveCount(0)
+    await expect(items).toHaveText(['Řešení', 'Případové studie', 'Ceník', 'Blog', 'Kontakt'])
+    await expect(items.last()).toHaveAttribute('href', '/cs/kontakt')
 
     const button = mainNav(page).getByRole('button', { name: 'Řešení' })
     const panelId = await button.getAttribute('aria-controls')
@@ -249,7 +249,8 @@ test.describe('desktop', () => {
   test('en: the same structure with English labels', async ({ page }) => {
     await page.goto('/en')
     const items = mainNav(page).locator(':scope > ul > li > :is(a, button)')
-    await expect(items).toHaveCount(4)
+    await expect(items).toHaveText(['Solutions', 'Case studies', 'Pricing', 'Blog', 'Contact'])
+    await expect(items.last()).toHaveAttribute('href', '/en/contact')
     const { panel } = await openPanel(page, 'Solutions')
     const industries = panel.getByRole('list', { name: 'By industry' }).getByRole('link')
     await expect(industries).toHaveText(INDUSTRIES_EN.map(([name]) => name))
@@ -319,10 +320,19 @@ test.describe('desktop', () => {
 })
 
 test.describe('sizes', () => {
-  for (const width of [1024, 1440]) {
-    test(`bar at ${width} px: targets at least 44 px high, 8 px apart`, async ({ page }) => {
+  // 1024 to 1279 px is the narrow desktop range: five items must fit there too, nothing hidden.
+  for (const [locale, width] of [
+    ['cs', 1024],
+    ['en', 1024],
+    ['cs', 1152],
+    ['cs', 1279],
+    ['cs', 1440],
+  ] as const) {
+    test(`bar at ${width} px (${locale}): five targets at least 44 px high, 8 px apart`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 800 })
-      await page.goto('/cs')
+      await page.goto(`/${locale}`)
       const box = (sel: ReturnType<Page['locator']>) =>
         sel.evaluateAll((els) =>
           els
@@ -334,12 +344,24 @@ test.describe('sizes', () => {
         ...(await box(mainNav(page).locator(':scope > ul > li > :is(a, button)'))),
         ...(await box(page.locator('header [data-locale-switch]'))),
       ]
-      expect(boxes.length).toBe(5)
+      expect(boxes.length).toBe(6)
       for (const box of boxes) expect(box.height).toBeGreaterThanOrEqual(44)
-      const navBoxes = boxes.slice(0, 4)
+      const navBoxes = boxes.slice(0, 5)
       for (let i = 1; i < navBoxes.length; i++) {
         expect(navBoxes[i].x - navBoxes[i - 1].right).toBeGreaterThanOrEqual(8)
       }
+      // Every label is whole on one line.
+      const clipped = await page
+        .locator('header :is(nav, div) > :is(ul > li > :is(a, button), a)')
+        .evaluateAll((els) =>
+          els
+            .filter((el) => el.getBoundingClientRect().width > 0)
+            .filter(
+              (el) => el.scrollWidth > el.clientWidth || el.getBoundingClientRect().height > 48,
+            )
+            .map((el) => el.textContent),
+        )
+      expect(clipped).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       // Logo, menu and right block do not overlap.
       const parts = await page
@@ -352,7 +374,7 @@ test.describe('sizes', () => {
       }
 
       // The open panel stays inside the viewport.
-      const { panel } = await openPanel(page)
+      const { panel } = await openPanel(page, locale === 'cs' ? 'Řešení' : 'Solutions')
       const panelBox = await panel.boundingBox()
       expect(panelBox?.x ?? -1).toBeGreaterThanOrEqual(0)
       expect((panelBox?.x ?? 0) + (panelBox?.width ?? 0)).toBeLessThanOrEqual(width)
@@ -413,6 +435,10 @@ test.describe('mobile', () => {
     ).toHaveCount(1)
     await expect(panel.getByRole('link', { name: 'Přihlášení' })).toBeVisible()
     await expect(panel.getByRole('link', { name: 'EN', exact: true })).toBeVisible()
+    await expect(panel.getByRole('link', { name: 'Kontakt', exact: true })).toHaveAttribute(
+      'href',
+      '/cs/kontakt',
+    )
 
     const solutions = panel.getByRole('button', { name: 'Řešení' })
     await solutions.click()

@@ -8,8 +8,10 @@ import type { Header } from '@/payload-types'
  *
  * Round 2 (Filip, 9. 12. 2026): the submenu shows industries (cards with an image, links to
  * the sections of the Obory page) and tasks. The production types (conveyor, small batch,
- * rental) leave the menu. The footer and the pricing page link to them. "Obory" and
- * "Kontakt" leave the top level ("Všechny obory" is at the bottom of the submenu).
+ * rental) leave the menu. The footer and the pricing page link to them. "Obory" leaves the
+ * top level ("Všechny obory" is at the bottom of the submenu).
+ *
+ * Filip, 10. 12. 2026: "Kontakt" stays on the top level as the last item, as on robopipe.io.
  *
  * The migration 20261209_151204_header_submenu_industries and the local seed use this module.
  */
@@ -55,9 +57,6 @@ export const FOOTER_EXTRA_KEYS = ['conveyor', 'smallBatch', 'rental'] as const
 
 /** cs slug of the industries page. Its top-level item moves into the submenu. */
 export const INDUSTRIES_SLUG_CS = 'obory'
-
-/** cs slug of the contact page, which leaves the top level. */
-export const CONTACT_SLUG_CS = 'kontakt'
 
 type MenuCopy = {
   label: string
@@ -180,7 +179,6 @@ type Pass = MenuTargets & {
   locale: Locale
   /** Only the cs pass changes the item structure. The en pass fills en labels. */
   canInsert: boolean
-  contactId: number | null
 }
 
 /** Drops top-level plain links to pages that the submenu now holds. */
@@ -195,7 +193,7 @@ const dropMoved = (items: NavItem[], moved: Set<number>): NavItem[] =>
  * Plans the header change for one locale. Repeated runs change nothing.
  *
  * - No item with groups yet (cs pass): drop top-level items to the solution pages, the
- *   industries page and the contact page, then put the submenu item first.
+ *   industries page, then put the submenu item first. "Kontakt" stays last.
  * - The round 1 submenu (it has the "Podle typu výroby" group, cs pass): replace that group
  *   with the industries group, add "Všechny obory" and drop the top-level "Obory" item.
  * - Otherwise: fill only empty labels of this locale. A label that someone edited stays, and
@@ -203,14 +201,10 @@ const dropMoved = (items: NavItem[], moved: Set<number>): NavItem[] =>
  */
 export const applySolutionsMenu = (
   items: NavItem[],
-  { locale, canInsert, contactId, ...targets }: Pass,
+  { locale, canInsert, ...targets }: Pass,
 ): { items: NavItem[]; changes: string[]; missing: string[] } => {
   const at = items.findIndex((item) => (item.groups?.length ?? 0) > 0)
-  const moved = new Set<number>([
-    ...Object.values(targets.pageIds),
-    targets.industriesPageId,
-    ...(contactId ? [contactId] : []),
-  ])
+  const moved = new Set<number>([...Object.values(targets.pageIds), targets.industriesPageId])
 
   if (at < 0) {
     if (!canInsert) return { items, changes: [], missing: ['submenu: run the cs pass first'] }
@@ -339,7 +333,6 @@ export const writeSolutionsMenu = async (
   const industryImages = industryImagesOf(industries.layout)
   const noImage = INDUSTRY_ANCHORS.filter((anchor) => industryImages[anchor] === null)
   if (noImage.length) log.push(`no industry image for: ${noImage.join(', ')}`)
-  const contactId = (await findPage(CONTACT_SLUG_CS))?.id ?? null
 
   for (const locale of ['cs', 'en'] as const) {
     const header = await payload.findGlobal({
@@ -355,7 +348,6 @@ export const writeSolutionsMenu = async (
       pageIds,
       industriesPageId: industries.id,
       industryImages,
-      contactId,
     })
     log.push(`${locale}: ${[...step.changes, ...step.missing].join(', ') || 'unchanged'}`)
     if (!step.changes.length) continue

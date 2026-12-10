@@ -24,7 +24,7 @@ const pageIds = Object.fromEntries(SOLUTION_KEYS.map((key, i) => [key, 100 + i])
 const INDUSTRIES = 17
 const CONTACT = 15
 const industryImages = { food: 21, pharma: 12, retail: 13, logistics: null }
-const targets = { pageIds, industriesPageId: INDUSTRIES, industryImages, contactId: CONTACT }
+const targets = { pageIds, industriesPageId: INDUSTRIES, industryImages }
 const cs = { locale: 'cs' as const, canInsert: true, ...targets }
 const en = { locale: 'en' as const, canInsert: false, ...targets }
 
@@ -97,9 +97,10 @@ const roundOne: NavItem[] = [
   { id: 'row-cs', link: { label: 'Případové studie', type: 'external', url: '/cs/case-studies' } },
   internal('Ceník', 16),
   { id: 'row-blog', link: { label: 'Blog', type: 'external', url: '/cs/blog' } },
+  internal('Kontakt', CONTACT),
 ]
 
-const TOP_LEVEL_CS = ['Řešení', 'Případové studie', 'Ceník', 'Blog']
+const TOP_LEVEL_CS = ['Řešení', 'Případové studie', 'Ceník', 'Blog', 'Kontakt']
 const GROUPS_CS = [
   ['Potravinářství', 'Farmacie a zdravotnictví', 'Retail a e-commerce', 'Logistika'],
   ['Detekce vad', 'Počítání kusů', 'Kontrola etiket', 'Kompletnost balení', 'Automatické označování snímků'],
@@ -107,7 +108,7 @@ const GROUPS_CS = [
 const labelsOf = (item: NavItem) => item.groups?.map((g) => g.links?.map((l) => l.link.label))
 
 describe('applySolutionsMenu', () => {
-  it('cs: submenu with industries and tasks, its pages leave the top level', () => {
+  it('cs: submenu with industries and tasks, its pages leave the top level, Kontakt stays last', () => {
     const step = applySolutionsMenu(before, cs)
     expect(step.items.map((item) => item.link.label)).toEqual(TOP_LEVEL_CS)
     const [solutions] = step.items
@@ -123,7 +124,7 @@ describe('applySolutionsMenu', () => {
       TASK_KEYS.map((key) => pageIds[key]),
     )
     expect(solutions.moreLink).toMatchObject({ label: 'Všechny obory', page: INDUSTRIES })
-    expect(step.changes).toEqual(['added submenu "Řešení"', 'removed 4 items'])
+    expect(step.changes).toEqual(['added submenu "Řešení"', 'removed 3 items'])
   })
 
   it('the menu has no production-type group and no production-type pages', () => {
