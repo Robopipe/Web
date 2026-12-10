@@ -54,7 +54,7 @@ const PAGES = {
       demo: 'Domluvit demo',
       demoHref: '/cs/kontakt',
     },
-    catalogue: { button: 'Stáhnout katalog', text: 'Parametry a ceník v jednom PDF.' },
+    catalogue: { text: 'Parametry a ceník v jednom PDF.' },
   },
   en: {
     pricing: '/en/pricing',
@@ -88,10 +88,7 @@ const PAGES = {
       ],
     },
     cta: { heading: 'Help choosing the right plan', demo: 'Book a demo', demoHref: '/en/contact' },
-    catalogue: {
-      button: 'Download the catalogue',
-      text: 'Parameters and the price list in one PDF.',
-    },
+    catalogue: { text: 'Parameters and the price list in one PDF.' },
   },
 } as const
 
@@ -219,7 +216,7 @@ for (const locale of ['cs', 'en'] as const) {
     await expect(page.getByText(/33 000|33,000|5 000 Kč|€200/)).toHaveCount(0)
   })
 
-  test(`pricing round 1 (${locale}): the dark section books a demo and opens the catalogue`, async ({
+  test(`pricing round 1 (${locale}): the dark section only books a demo`, async ({
     page,
   }) => {
     await page.goto(p.pricing)
@@ -227,9 +224,8 @@ for (const locale of ['cs', 'en'] as const) {
       has: page.getByRole('heading', { name: p.cta.heading }),
     })
     const links = section.getByRole('link')
-    await expect(links).toHaveText([p.cta.demo, p.catalogue.button])
+    await expect(links).toHaveText([p.cta.demo])
     await expect(links.nth(0)).toHaveAttribute('href', p.cta.demoHref)
-    await expect(links.nth(1)).toHaveAttribute('href', '#catalogue')
 
     const catalogue = page.locator('#catalogue')
     await expect(catalogue).toContainText(p.catalogue.text)

@@ -36,8 +36,8 @@ export type TwoVariantsCopy = {
     features: Record<string, string>
     /** Row at the end of the group `group` of the tier comparison. One value per column. */
     comparisonRow: { group: string; values: string[] }
-    /** CTA banner buttons. `demoPage` is the slug of the contact page in this locale. */
-    cta: { demoLabel: string; demoPage: string; catalogueLabel: string }
+    /** CTA banner button. `demoPage` is the slug of the contact page in this locale. */
+    cta: { demoLabel: string; demoPage: string }
   }
   twoPaths: {
     heading: string
@@ -175,11 +175,7 @@ export const PRICING_ROW_IDS = {
   feature: (tier: string) => `cenik_vision_${tier.toLowerCase()}`,
   comparisonRow: VISION_ROW_ID,
   ctaDemo: 'cenik_cta_demo',
-  ctaCatalogue: 'cenik_cta_catalogue',
 } as const
-
-/** Anchor of the catalogue form (`CatalogueForm` block). */
-const CATALOGUE_ANCHOR = '#catalogue'
 
 /** Link fields in one shape, so a link from the database compares with a planned one. */
 const linkShape = (link: LinkValue | null | undefined) => ({
@@ -193,8 +189,8 @@ const linkShape = (link: LinkValue | null | undefined) => ({
 /**
  * Pricing page (issue #69, pricing rounds 1 and 2 of 10. 12.): no variant comparison, the
  * catalogue form right after the tier comparison (under the hero without one), no photo price under the tier prices, a "Robopipe Vision" item in the Standard
- * and Pro features and a row in the tier comparison, and the CTA banner with "book a demo" and
- * "download the catalogue". `contactPageId` is the target of "book a demo".
+ * and Pro features and a row in the tier comparison, and the CTA banner with "book a demo" only (Filip 10. 12.:
+ * no "download the catalogue" button, the form is on the page). `contactPageId` is the target of "book a demo".
  */
 export const applyPricing = (
   layout: Layout,
@@ -347,7 +343,7 @@ export const applyPricing = (
     }
   }
 
-  // CTA banner at the end: "book a demo" (main) and "download the catalogue".
+  // CTA banner at the end: one button, "book a demo".
   let ctaIndex = step.layout.length - 1
   while (ctaIndex >= 0 && step.layout[ctaIndex].blockType !== 'ctaBanner') ctaIndex -= 1
   if (ctaIndex === -1) step.missing.push('CTA banner')
@@ -362,16 +358,6 @@ export const applyPricing = (
           type: 'internal' as const,
           page: contactPageId,
           url: null,
-          newTab: false,
-        },
-      },
-      {
-        id: PRICING_ROW_IDS.ctaCatalogue,
-        link: {
-          label: pricing.cta.catalogueLabel,
-          type: 'external' as const,
-          page: null,
-          url: CATALOGUE_ANCHOR,
           newTab: false,
         },
       },

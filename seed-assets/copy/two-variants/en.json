@@ -76,8 +76,7 @@
     },
     "cta": {
       "demoLabel": "Book a demo",
-      "demoPage": "contact",
-      "catalogueLabel": "Download the catalogue"
+      "demoPage": "contact"
     }
   },
   "twoPaths": {

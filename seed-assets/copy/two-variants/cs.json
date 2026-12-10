@@ -76,8 +76,7 @@
     },
     "cta": {
       "demoLabel": "Domluvit demo",
-      "demoPage": "kontakt",
-      "catalogueLabel": "Stáhnout katalog"
+      "demoPage": "kontakt"
     }
   },
   "twoPaths": {

@@ -310,16 +310,6 @@ describe('seed:two-variants', () => {
           newTab: false,
         },
       },
-      {
-        id: 'cenik_cta_catalogue',
-        link: {
-          label: 'Stáhnout katalog',
-          type: 'external',
-          page: null,
-          url: '#catalogue',
-          newTab: false,
-        },
-      },
     ])
 
     const second = applyPricing(first.layout, copy.cs, cs, CONTACT_ID)
@@ -377,10 +367,7 @@ describe('seed:two-variants', () => {
     expect(tiers[1].features?.[0].text).toBe(
       'Robopipe Vision: 25,000 inspections per month included, then €0.006 each',
     )
-    expect(blockOf(step.layout, 'ctaBanner').links?.map((row) => row.link.label)).toEqual([
-      'Book a demo',
-      'Download the catalogue',
-    ])
+    expect(blockOf(step.layout, 'ctaBanner').links?.map((row) => row.link.label)).toEqual(['Book a demo'])
     const rows = tableOf(step.layout).groups?.[0].rows ?? []
     expect(rows.map((row) => row.id)).toEqual(['r1', 'cenik_vision_row'])
     expect(rows[1].values?.map((cell) => cell.value)).toEqual([
