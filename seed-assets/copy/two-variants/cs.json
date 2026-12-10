@@ -20,7 +20,7 @@
           {
             "label": "Kde se snímek vyhodnotí",
             "values": [
-              "V cloudu Google",
+              "V cloudu",
               "V jednotce u linky"
             ]
           },
@@ -105,8 +105,9 @@
     {
       "slug": "kamerova-kontrola-kusova-vyroba",
       "old": "Obsluha položí kus pod kameru, kamera sama pozná, že je pod ní nový kus, a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje žádné čidlo. Pro kusovou výrobu používá Robopipe online model, který je chytřejší než model na řídicí jednotce a vyžaduje připojení k internetu. Kontrola jednoho kusu trvá až 5 sekund. Na ručním pracovišti, kde obsluha kus pokládá, to nevadí. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka ",
-      "new": "Obsluha položí kus pod kameru, kamera ho sama rozpozná a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje čidlo. Pro kusovou výrobu slouží Robopipe Vision. Snímek zpracuje cloud Google, proto pracoviště potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund, což při ručním zakládání provoz nebrzdí. V tarifu Standard stojí každá kontrola 0,15 Kč od první. Tarif Pro má v ceně 25 000 kontrol měsíčně a další kontrola stojí 0,15 Kč. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka ",
+      "new": "Obsluha položí kus pod kameru, kamera ho sama rozpozná a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje čidlo. Pro kusovou výrobu slouží Robopipe Vision. Snímek zpracuje cloud Robopipe Vision, proto pracoviště potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund, což při ručním zakládání provoz nebrzdí. V tarifu Standard stojí každá kontrola 0,15 Kč od první. Tarif Pro má v ceně 25 000 kontrol měsíčně a další kontrola stojí 0,15 Kč. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka ",
       "previous": [
+        "Obsluha položí kus pod kameru, kamera ho sama rozpozná a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje čidlo. Pro kusovou výrobu slouží Robopipe Vision. Snímek zpracuje cloud Google, proto pracoviště potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund, což při ručním zakládání provoz nebrzdí. V tarifu Standard stojí každá kontrola 0,15 Kč od první. Tarif Pro má v ceně 25 000 kontrol měsíčně a další kontrola stojí 0,15 Kč. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka ",
         "Obsluha položí kus pod kameru, kamera ho sama rozpozná a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje čidlo. Pro kusovou výrobu slouží kontrola z jedné fotky. Snímek zpracuje cloud Google, proto pracoviště potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund, což při ručním zakládání provoz nebrzdí. V tarifu Standard stojí každá fotka 0,15 Kč od první. Tarif Pro má v ceně vyhodnocení za 5 000 Kč měsíčně a další fotka stojí 0,15 Kč. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka "
       ]
     },
@@ -131,8 +132,9 @@
     {
       "slug": "kamerova-kontrola-kvality-na-pronajem",
       "old": "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. Snímky se ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. Základ platformy je otevřený v organizaci robopipe na GitHubu.",
-      "new": "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. U kontroly v taktu linky se snímky ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. U Robopipe Vision zpracuje každý snímek cloud Google. Základ platformy je otevřený v organizaci robopipe na GitHubu.",
+      "new": "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. U kontroly v taktu linky se snímky ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. U Robopipe Vision zpracuje každý snímek cloud. Základ platformy je otevřený v organizaci robopipe na GitHubu.",
       "previous": [
+        "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. U kontroly v taktu linky se snímky ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. U Robopipe Vision zpracuje každý snímek cloud Google. Základ platformy je otevřený v organizaci robopipe na GitHubu.",
         "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. U kontroly v taktu linky se snímky ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. U kontroly z jedné fotky zpracuje každý snímek cloud Google. Základ platformy je otevřený v organizaci robopipe na GitHubu."
       ]
     }
@@ -163,12 +165,12 @@
     {
       "key": "workshop-internet",
       "question": "Funguje kontrola na dílně bez připojení k internetu?",
-      "answer": "Robopipe Vision ne, protože snímky zpracuje cloud Google a pracoviště potřebuje internet. Bez internetu funguje kontrola v taktu linky, která snímky vyhodnocuje přímo v jednotce u linky. Snímek každého zkontrolovaného kusu slouží jako doklad pro audit a reklamace."
+      "answer": "Robopipe Vision ne, protože snímky zpracuje cloud Robopipe Vision a pracoviště potřebuje internet. Bez internetu funguje kontrola v taktu linky, která snímky vyhodnocuje přímo v jednotce u linky. Snímek každého zkontrolovaného kusu slouží jako doklad pro audit a reklamace."
     },
     {
       "key": "line-internet",
       "question": "Funguje kontrola bez internetu?",
-      "answer": "Kontrola v taktu linky ano. Model vyhodnocuje snímky přímo v jednotce u linky, takže funguje i offline. Robopipe Vision internet potřebuje, protože snímky zpracuje cloud Google."
+      "answer": "Kontrola v taktu linky ano. Model vyhodnocuje snímky přímo v jednotce u linky, takže funguje i offline. Robopipe Vision internet potřebuje, protože snímky zpracuje cloud Robopipe Vision."
     },
     {
       "key": "new-part",
@@ -188,7 +190,7 @@
     {
       "key": "images-where",
       "question": "Kam jdou snímky z kontroly?",
-      "answer": "U doplňku Robopipe Vision odchází každý snímek přes internet do cloudu Google, který ho vyhodnotí. U běžné kontroly Robopipe vyhodnocuje snímky jednotka u linky a bez vašeho souhlasu závod neopouštějí.",
+      "answer": "U doplňku Robopipe Vision odchází každý snímek přes internet do cloudu Robopipe Vision, který ho vyhodnotí. U běžné kontroly Robopipe vyhodnocuje snímky jednotka u linky a bez vašeho souhlasu závod neopouštějí.",
       "pages": [
         "cenik",
         "kamerova-kontrola-kusova-vyroba"

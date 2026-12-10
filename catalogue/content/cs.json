@@ -27,7 +27,7 @@
         "sentence": "Ukážete jednu fotku správného kusu a kontrolujete ještě ten den.",
         "points": [
           "Vyhodnocení do 5 sekund",
-          "Snímky zpracuje cloud Google",
+          "Snímky zpracuje cloud Robopipe Vision",
           "Potřebuje internet"
         ]
       },
@@ -81,10 +81,10 @@
     "lead": "Co každý parametr znamená v praxi.",
     "explanations": [
       "U Robopipe Vision spustíte nový díl hned z jednoho snímku. Pro kontrolu v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model.",
-      "U Robopipe Vision snímky zpracuje cloud Google. U kontroly v taktu linky běží model přímo v jednotce u linky.",
+      "U Robopipe Vision snímky zpracuje cloud. U kontroly v taktu linky běží model přímo v jednotce u linky.",
       "Do 5 sekund stačí tam, kde obsluha pokládá kusy ručně. Na pásu kontrola v taktu linky zkontroluje každý kus do 50 ms.",
       "Robopipe Vision potřebuje připojení k internetu. Kontrola v taktu linky funguje i offline.",
-      "U Robopipe Vision odchází každý snímek do cloudu Google. U kontroly v taktu linky snímky bez vašeho souhlasu neopouštějí závod.",
+      "U Robopipe Vision odchází každý snímek do cloudu. U kontroly v taktu linky snímky bez vašeho souhlasu neopouštějí závod.",
       "Obě varianty běží na stejné kameře IP67 se stejným měsíčním tarifem."
     ]
   },

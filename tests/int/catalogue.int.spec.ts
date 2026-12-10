@@ -128,6 +128,17 @@ describe('catalogue', () => {
     },
   )
 
+  // Filip, 10. 12.: the service is "Robopipe Vision", no cloud provider by name. The privacy
+  // paragraph names its processors (legal text) and `previous` keeps old texts to match.
+  it('names no cloud provider in the catalogue and the website copy', () => {
+    for (const locale of ['cs', 'en'] as const) {
+      expect(JSON.stringify(content(locale))).not.toMatch(/google/i)
+      const { privacy: _privacy, replacements, ...rest } = copy[locale]
+      const current = [rest, replacements.map(({ previous: _previous, ...item }) => item)]
+      expect(JSON.stringify(current)).not.toMatch(/google/i)
+    }
+  })
+
   // The home page had the same cards until 10. 12. (Filip removed them from the website).
   it('the cards name the variants of the comparison, with up to 3 points each', () => {
     for (const locale of ['cs', 'en'] as const) {

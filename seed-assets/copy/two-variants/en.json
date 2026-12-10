@@ -20,7 +20,7 @@
           {
             "label": "Where images are evaluated",
             "values": [
-              "In Google Cloud",
+              "In the cloud",
               "On the unit at the line"
             ]
           },
@@ -105,8 +105,9 @@
     {
       "slug": "camera-quality-control-small-batch-production",
       "old": "The operator places the part under the camera, and the camera detects the new part and starts the check itself. The operator does not press anything, and the workstation does not need a sensor. For small-batch production, Robopipe uses an online model that is smarter than the model on a control unit and requires an internet connection. Checking one part takes up to 5 seconds. At a manual workstation where the operator places the part, this does not matter. The operator sees the result on a tablet or shop-floor screen. The ",
-      "new": "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses Robopipe Vision. Google Cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each inspection costs €0.006 from the first one. The Pro plan includes 25,000 inspections per month, and each additional inspection costs €0.006. The operator sees the result on a tablet or shop-floor screen. The ",
+      "new": "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses Robopipe Vision. The Robopipe Vision cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each inspection costs €0.006 from the first one. The Pro plan includes 25,000 inspections per month, and each additional inspection costs €0.006. The operator sees the result on a tablet or shop-floor screen. The ",
       "previous": [
+        "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses Robopipe Vision. Google Cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each inspection costs €0.006 from the first one. The Pro plan includes 25,000 inspections per month, and each additional inspection costs €0.006. The operator sees the result on a tablet or shop-floor screen. The ",
         "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses One-Photo Inspection. Google Cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each photo costs €0.006 from the first one. The Pro plan includes evaluation worth €200 per month, and each additional photo costs €0.006. The operator sees the result on a tablet or shop-floor screen. The "
       ]
     },
@@ -131,8 +132,9 @@
     {
       "slug": "subscription-ai-camera-quality-inspection",
       "old": "Raw frames stay on the local controller at the line unless exported. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you.",
-      "new": "With Line-Speed Inspection, raw frames stay on the local controller at the line unless exported. With Robopipe Vision, Google Cloud processes every image. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you.",
+      "new": "With Line-Speed Inspection, raw frames stay on the local controller at the line unless exported. With Robopipe Vision, the cloud processes every image. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you.",
       "previous": [
+        "With Line-Speed Inspection, raw frames stay on the local controller at the line unless exported. With Robopipe Vision, Google Cloud processes every image. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you.",
         "With Line-Speed Inspection, raw frames stay on the local controller at the line unless exported. With One-Photo Inspection, Google Cloud processes every image. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you."
       ]
     }
@@ -163,12 +165,12 @@
     {
       "key": "workshop-internet",
       "question": "Does workshop inspection work without an internet connection?",
-      "answer": "Robopipe Vision does not, because Google Cloud processes the images and the workstation needs internet. Line-Speed Inspection works without internet because it evaluates images on the unit at the line. Every saved image serves as proof for audits and claims."
+      "answer": "Robopipe Vision does not, because the Robopipe Vision cloud processes the images and the workstation needs internet. Line-Speed Inspection works without internet because it evaluates images on the unit at the line. Every saved image serves as proof for audits and claims."
     },
     {
       "key": "line-internet",
       "question": "Does inspection work without internet?",
-      "answer": "Line-Speed Inspection does. The model evaluates images on the unit at the line, so it works offline. Robopipe Vision needs internet because Google Cloud processes the images."
+      "answer": "Line-Speed Inspection does. The model evaluates images on the unit at the line, so it works offline. Robopipe Vision needs internet because the Robopipe Vision cloud processes the images."
     },
     {
       "key": "new-part",
@@ -188,7 +190,7 @@
     {
       "key": "images-where",
       "question": "Where do inspection images go?",
-      "answer": "With the Robopipe Vision add-on, every image leaves the plant over the internet to Google Cloud. With standard Robopipe inspection, the unit at the line evaluates the images and they do not leave the plant without your consent."
+      "answer": "With the Robopipe Vision add-on, every image leaves the plant over the internet to the Robopipe Vision cloud. With standard Robopipe inspection, the unit at the line evaluates the images and they do not leave the plant without your consent."
     },
     {
       "key": "evaluation-price",

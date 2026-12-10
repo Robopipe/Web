@@ -81,8 +81,9 @@ for (const [locale, spec] of Object.entries(PAGES)) {
     await expect(steps).toHaveCount(3)
     const figureBottom = (await figure.boundingBox())!.y + (await figure.boundingBox())!.height
     expect((await steps.first().boundingBox())!.y).toBeGreaterThan(figureBottom)
-    expect((await imageSources(page, 'figure[data-media="wide"] img'))[0]).toContain(
-      `robopipe-vision-diagram-placeholder-${locale}.svg`,
+    // Payload stores a replaced file under a numbered name, for example "...-cs-1.svg".
+    expect((await imageSources(page, 'figure[data-media="wide"] img'))[0]).toMatch(
+      new RegExp(`robopipe-vision-diagram-placeholder-${locale}(-\\d+)?\\.svg`),
     )
 
     const stepSources = await imageSources(page, 'ol[data-items="steps"] img')

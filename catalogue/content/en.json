@@ -27,7 +27,7 @@
         "sentence": "Show one photo of a good part and start inspecting the same day.",
         "points": [
           "Evaluation within 5 seconds",
-          "Google Cloud processes the images",
+          "The Robopipe Vision cloud processes the images",
           "Needs internet"
         ]
       },
@@ -81,10 +81,10 @@
     "lead": "What each parameter means in practice.",
     "explanations": [
       "With Robopipe Vision, you check a new part from one photo. For Line-Speed Inspection, you capture a set of parts, label them and train the model.",
-      "With Robopipe Vision, Google Cloud processes the images. With Line-Speed Inspection, the model runs on the unit at the line.",
+      "With Robopipe Vision, the cloud processes the images. With Line-Speed Inspection, the model runs on the unit at the line.",
       "Within 5 seconds is enough where an operator places parts by hand. On a belt, Line-Speed Inspection checks every part within 50 ms.",
       "Robopipe Vision needs an internet connection. Line-Speed Inspection also works offline.",
-      "With Robopipe Vision, every image goes to Google Cloud. With Line-Speed Inspection, images never leave the plant without your consent.",
+      "With Robopipe Vision, every image goes to the cloud. With Line-Speed Inspection, images never leave the plant without your consent.",
       "Both variants run on the same IP67 camera with the same monthly plan."
     ]
   },
