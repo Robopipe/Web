@@ -14,6 +14,8 @@ import { mdToLexical } from './lexical'
 import { applySeoGeo } from './seoGeo'
 import { applyTwoVariants, readTwoVariantsCopy } from './twoVariants'
 import { applyServiceVideo } from './serviceVideo'
+import { applySolutionTextMedia } from './solutionTextMedia'
+import { applyPageImages } from './pageImages'
 import { writeFooterSolutions, writeSolutionsMenu } from './solutionsMenu'
 
 /**
@@ -2113,6 +2115,19 @@ Under the GDPR you have the right to access, correct, delete and port your data,
     payload.logger.info(
       `Two variants: ${report.changed.length} changed, ${report.missing.length} missing` +
         (report.missing.length ? ` (${report.missing.join('; ')})` : '.'),
+    )
+  }
+
+  // Round 2 of issue #69: the first section of the solution pages with an app screenshot,
+  // the card image in the hero of the label page and the focal point of the camera photo.
+  if (process.env.SKIP_SEO_GEO !== '1') {
+    const sections = await applySolutionTextMedia(payload)
+    payload.logger.info(
+      `Solution sections: ${sections.updated.length} updated, ${sections.skipped.length} skipped.`,
+    )
+    const images = await applyPageImages(payload)
+    payload.logger.info(
+      `Page images: ${images.updated.length} updated, ${images.skipped.length} skipped.`,
     )
   }
 

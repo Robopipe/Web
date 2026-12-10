@@ -19,6 +19,8 @@
     "seed:landing-lead-form": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyLandingLeadForm.ts",
     "seed:cookie-policy": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyCookiePolicy.ts",
     "seed:two-variants": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyTwoVariants.ts",
+    "seed:solution-text-media": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applySolutionTextMedia.ts",
+    "seed:page-images": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/applyPageImages.ts",
     "catalogue:build": "cross-env NODE_OPTIONS=--no-deprecation tsx catalogue/build.ts",
     "catalogue:upload": "cross-env NODE_OPTIONS=--no-deprecation tsx catalogue/upload.ts",
     "test": "pnpm run test:int && pnpm run test:e2e",
