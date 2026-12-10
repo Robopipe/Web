@@ -99,6 +99,11 @@ export const PricingTable: Block = {
               required: true,
               localized: true,
             },
+            linkField({
+              required: false,
+              description:
+                'Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it. E.g. label "Robopipe Vision" in "Robopipe Vision (0,15 Kč / kontrolu)".',
+            }),
           ],
         },
         linkField({ name: 'cta' }),

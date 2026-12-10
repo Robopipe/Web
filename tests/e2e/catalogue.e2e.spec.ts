@@ -9,8 +9,9 @@ import {
 import { cleanupTestUser, seedTestUser, testUser } from '../helpers/seedUser'
 
 /**
- * Issue #69: two inspection variants on the pricing and home pages, the catalogue form on the
- * pricing page and in the footer. Needs a local database after `pnpm seed:two-variants` and
+ * Issue #69: two inspection variants on the home page, the catalogue form on the pricing page
+ * and in the footer. Pricing round 1 (10. 12.) removed the variant comparison from the pricing
+ * page. Needs a local database after `pnpm seed:two-variants` and
  * `pnpm catalogue:upload` (a PDF per language), and a server at E2E_BASE_URL. Test leads use a
  * koala42.com email (testLead) and are deleted after the run.
  */
@@ -22,19 +23,32 @@ const PAGES = {
     pricing: '/cs/cenik',
     home: '/cs',
     variants: ['Kontrola z jedné fotky', 'Kontrola v taktu linky'],
-    rule: 'Jeden kus za 5 sekund nebo pomaleji? Stačí jedna fotka.',
     twoPaths: 'Dvě cesty ke kontrole kvality',
     links: ['/cs/kamerova-kontrola-kusova-vyroba', '/cs/kamerova-kontrola-kvality'],
-    photoPrice: ['0,15 Kč za každou fotku od první', 'vyhodnocení za 5 000 Kč měsíčně v ceně'],
+    vision: {
+      href: '/cs/robopipe-vision',
+      features: ['Robopipe Vision (0,15 Kč / kontrolu)', 'Robopipe Vision: 25 000 kontrol měsíčně v ceně'],
+      row: ['–', '0,15 Kč / kontrolu', '25 000 kontrol měsíčně v ceně', 'Individuálně'],
+    },
+    cta: { heading: 'Pomůžeme vám vybrat vhodný tarif', demo: 'Domluvit demo', demoHref: '/cs/kontakt' },
+    catalogue: { button: 'Stáhnout katalog', text: 'Parametry a ceník v jednom PDF.' },
   },
   en: {
     pricing: '/en/pricing',
     home: '/en',
     variants: ['One-Photo Inspection', 'Line-Speed Inspection'],
-    rule: 'One part every 5 seconds or slower? One photo is enough.',
     twoPaths: 'Two ways to inspect quality',
     links: ['/en/camera-quality-control-small-batch-production', '/en/camera-quality-inspection'],
-    photoPrice: ['€0.006 per photo from the first one', 'evaluation worth €200 per month'],
+    vision: {
+      href: '/en/robopipe-vision',
+      features: [
+        'Robopipe Vision (€0.006 / inspection)',
+        'Robopipe Vision: 25,000 inspections per month included',
+      ],
+      row: ['–', '€0.006 / inspection', '25,000 inspections per month included', 'Custom'],
+    },
+    cta: { heading: 'Help choosing the right plan', demo: 'Book a demo', demoHref: '/en/contact' },
+    catalogue: { button: 'Download the catalogue', text: 'Parameters and the price list in one PDF.' },
   },
 } as const
 
@@ -112,25 +126,51 @@ test.beforeEach(async ({ page }) => {
 for (const locale of ['cs', 'en'] as const) {
   const p = PAGES[locale]
 
-  test(`criterion 1 (${locale}): pricing shows the comparison, the rule and the photo prices`, async ({
+  test(`pricing round 1 (${locale}): no variants, Robopipe Vision in the cards and the comparison`, async ({
     page,
   }) => {
     await page.goto(p.pricing)
-    const comparison = page.locator('#variants')
-    await expect(comparison.getByRole('columnheader', { name: p.variants[0] })).toBeVisible()
-    await expect(comparison.getByRole('columnheader', { name: p.variants[1] })).toBeVisible()
-    await expect(comparison).toContainText(p.rule)
-    const prices = page.getByTestId('tier-photo-price')
-    await expect(prices).toHaveCount(2)
-    await expect(prices.nth(0)).toContainText(p.photoPrice[0])
-    await expect(prices.nth(1)).toContainText(p.photoPrice[1])
-    // The comparison is above the tiers.
-    const order = await page.evaluate(() => {
-      const variants = document.getElementById('variants')!
-      const tier = document.querySelector('[data-testid="tier-photo-price"]')!
-      return variants.compareDocumentPosition(tier) & Node.DOCUMENT_POSITION_FOLLOWING
+    await expect(page.locator('#variants')).toHaveCount(0)
+    await expect(page.getByTestId('tier-photo-price')).toHaveCount(0)
+    await expect(page.getByText(p.variants[0], { exact: true })).toHaveCount(0)
+
+    // One item per Standard and Pro card. "Robopipe Vision" is the link, the rest is text.
+    for (const text of p.vision.features) {
+      const item = page.locator('li', { hasText: text })
+      await expect(item).toHaveCount(1)
+      const link = item.getByRole('link', { name: 'Robopipe Vision', exact: true })
+      await expect(link).toHaveAttribute('href', p.vision.href)
+    }
+
+    const row = page.locator('tr', { has: page.getByRole('rowheader', { name: 'Robopipe Vision' }) })
+    await expect(row).toHaveCount(1)
+    await expect(row.getByRole('link', { name: 'Robopipe Vision' })).toHaveAttribute(
+      'href',
+      p.vision.href,
+    )
+    await expect(row.locator('td')).toHaveText(p.vision.row.map((value) => value))
+  })
+
+  test(`pricing round 1 (${locale}): the dark section books a demo and opens the catalogue`, async ({
+    page,
+  }) => {
+    await page.goto(p.pricing)
+    const section = page.locator('section', {
+      has: page.getByRole('heading', { name: p.cta.heading }),
     })
-    expect(order).toBeTruthy()
+    const links = section.getByRole('link')
+    await expect(links).toHaveText([p.cta.demo, p.catalogue.button])
+    await expect(links.nth(0)).toHaveAttribute('href', p.cta.demoHref)
+    await expect(links.nth(1)).toHaveAttribute('href', '#catalogue')
+
+    const catalogue = page.locator('#catalogue')
+    await expect(catalogue).toContainText(p.catalogue.text)
+    const box = catalogue.locator(':scope > div')
+    // Tailwind preflight sets a solid border style with zero width, so test the width.
+    await expect(box).toHaveCSS('border-top-width', '0px')
+    await links.nth(1).click()
+    await expect(page).toHaveURL(/#catalogue$/)
+    await expect(catalogue).toBeInViewport()
   })
 
   test(`criterion 2 (${locale}): home shows "Two paths" and the cards lead to the right pages`, async ({

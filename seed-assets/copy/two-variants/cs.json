@@ -17,9 +17,17 @@
       }
     ]
   },
-  "photoPrices": {
-    "Standard": "Kontrola z jedné fotky: 0,15 Kč za každou fotku od první",
-    "Pro": "Kontrola z jedné fotky: vyhodnocení za 5 000 Kč měsíčně v ceně (asi 33 000 fotek). Další fotka 0,15 Kč"
+  "pricing": {
+    "vision": { "label": "Robopipe Vision", "url": "/cs/robopipe-vision" },
+    "features": {
+      "Standard": "Robopipe Vision (0,15 Kč / kontrolu)",
+      "Pro": "Robopipe Vision: 25 000 kontrol měsíčně v ceně"
+    },
+    "comparisonRow": {
+      "group": "Kontrola",
+      "values": ["–", "0,15 Kč / kontrolu", "25 000 kontrol měsíčně v ceně", "Individuálně"]
+    },
+    "cta": { "demoLabel": "Domluvit demo", "demoPage": "kontakt", "catalogueLabel": "Stáhnout katalog" }
   },
   "twoPaths": {
     "heading": "Dvě cesty ke kontrole kvality",
@@ -43,7 +51,7 @@
   },
   "catalogueForm": {
     "heading": "Stáhnout katalog a ceník",
-    "text": "Obě varianty kontroly, parametry a ceník v jednom PDF. Pošleme vám ho e-mailem."
+    "text": "Parametry a ceník v jednom PDF. Pošleme vám ho e-mailem."
   },
   "catalogueSettings": {
     "emailSubject": "Katalog a ceník Robopipe",

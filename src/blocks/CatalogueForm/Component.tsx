@@ -14,7 +14,7 @@ export const CatalogueFormComponent: React.FC<CatalogueFormBlock> = async ({ hea
 
   return (
     <section className="container-site pb-16 lg:pb-24" id="catalogue">
-      <div className="grid gap-6 rounded-lg border border-border-12 bg-white p-6 sm:p-8 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-12">
+      <div className="grid gap-6 rounded-lg bg-white p-6 sm:p-8 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-12">
         <div>
           {heading && <h2 className="text-2xl leading-8 tracking-[-0.01em]">{heading}</h2>}
           {text && <p className="mt-3 text-base whitespace-pre-line text-text-60">{text}</p>}

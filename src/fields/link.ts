@@ -3,12 +3,19 @@ import type { Field } from 'payload'
 type LinkOptions = {
   name?: string
   required?: boolean
+  /** Help text under the group in the admin. */
+  description?: string
 }
 
 /** Reusable link group: either an internal page reference or an external URL. */
-export const linkField = ({ name = 'link', required = true }: LinkOptions = {}): Field => ({
+export const linkField = ({
+  name = 'link',
+  required = true,
+  description,
+}: LinkOptions = {}): Field => ({
   name,
   type: 'group',
+  ...(description ? { admin: { description } } : {}),
   fields: [
     {
       name: 'label',

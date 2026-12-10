@@ -2,6 +2,7 @@ import { getLocale } from 'next-intl/server'
 import React from 'react'
 
 import { CMSLink } from '@/components/CMSLink'
+import { LinkedText } from '@/components/LinkedText'
 import { buttonClasses } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
 import { getPricing } from '@/lib/queries'
@@ -132,7 +133,15 @@ const PricingTiers: React.FC<
                       <CheckIcon
                         className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? 'text-brand' : 'text-brand-fg'}`}
                       />
-                      {feature.text}
+                      <span>
+                        <LinkedText
+                          text={feature.text}
+                          link={feature.link}
+                          className={`underline underline-offset-2 ${
+                            dark ? 'hover:text-text-invert' : 'hover:text-brand-fg-hover'
+                          }`}
+                        />
+                      </span>
                     </li>
                   ))}
                 </ul>

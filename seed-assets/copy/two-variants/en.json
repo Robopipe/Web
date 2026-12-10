@@ -17,9 +17,17 @@
       }
     ]
   },
-  "photoPrices": {
-    "Standard": "One-Photo Inspection: €0.006 per photo from the first one",
-    "Pro": "One-Photo Inspection: evaluation worth €200 per month included (about 33,000 photos). Each additional photo €0.006"
+  "pricing": {
+    "vision": { "label": "Robopipe Vision", "url": "/en/robopipe-vision" },
+    "features": {
+      "Standard": "Robopipe Vision (€0.006 / inspection)",
+      "Pro": "Robopipe Vision: 25,000 inspections per month included"
+    },
+    "comparisonRow": {
+      "group": "Inspection",
+      "values": ["–", "€0.006 / inspection", "25,000 inspections per month included", "Custom"]
+    },
+    "cta": { "demoLabel": "Book a demo", "demoPage": "contact", "catalogueLabel": "Download the catalogue" }
   },
   "twoPaths": {
     "heading": "Two ways to inspect quality",
@@ -43,7 +51,7 @@
   },
   "catalogueForm": {
     "heading": "Download the catalogue and price list",
-    "text": "Both inspection variants, parameters and the price list in one PDF. We will email it to you."
+    "text": "Parameters and the price list in one PDF. We will email it to you."
   },
   "catalogueSettings": {
     "emailSubject": "Robopipe catalogue and price list",

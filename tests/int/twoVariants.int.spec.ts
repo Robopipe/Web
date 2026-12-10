@@ -128,7 +128,8 @@ describe('seed:two-variants', () => {
       rows: c.comparison.groups.map((group) => group.rows.map((row) => row.values.length)),
       cards: c.twoPaths.cards.map((card) => card.points.length),
       faqs: c.faqUpdates.map((faq) => faq.key),
-      tiers: Object.keys(c.photoPrices),
+      tiers: Object.keys(c.pricing.features),
+      comparisonRow: c.pricing.comparisonRow.values.length,
     })
     expect(shape(copy.en)).toEqual(shape(copy.cs))
     expect(copy.cs.comparison.text.split('\n')).toHaveLength(3)
@@ -141,7 +142,7 @@ describe('seed:two-variants', () => {
 
   it('photo price: cs texts in Kč, en texts in € like the en plan prices', () => {
     const texts = (c: TwoVariantsCopy) =>
-      JSON.stringify([c.photoPrices, c.replacements.map((r) => r.new), c.faqUpdates])
+      JSON.stringify([c.pricing, c.replacements.map((r) => r.new), c.faqUpdates])
     expect(texts(copy.cs)).toContain('0,15 Kč')
     expect(texts(copy.cs)).not.toContain('€')
     expect(texts(copy.en)).toContain('€0.006')
@@ -178,55 +179,194 @@ describe('seed:two-variants', () => {
     expect(again.done).toBe(true)
   })
 
+  const CONTACT_ID = 15
+
+  /** Pricing page as #69 left it: variant comparison, form, tiers with photo prices, tables. */
   const pricingLayout = (): Layout => [
     { blockType: 'hero', heading: 'Ceník', id: 'h' } as Layout[number],
+    comparison(true),
+    { blockType: 'catalogueForm', heading: 'Stáhnout', text: 'Obě varianty' },
     {
       blockType: 'pricingTable',
       source: 'custom',
       tiers: [
-        { name: 'Standard', price: '9 900 Kč', cta: { label: 'Demo' } },
-        { name: 'Pro', price: '14 900 Kč', cta: { label: 'Demo' } },
+        {
+          name: 'Standard',
+          price: '9 900 Kč',
+          photoPrice: 'Kontrola z jedné fotky: 0,15 Kč',
+          features: [{ id: 'f1', text: 'Podpora e-mailem' }],
+          cta: { label: 'Demo' },
+        },
+        { name: 'Pro', price: '14 900 Kč', photoPrice: '5 000 Kč', cta: { label: 'Demo' } },
+        { name: 'Enterprise', price: 'Individuálně', cta: { label: 'Demo' } },
+      ],
+    },
+    {
+      blockType: 'planComparison',
+      heading: 'Porovnání tarifů',
+      columns: ['Open source', 'Standard', 'Pro', 'Enterprise'].map((name) => ({ name })),
+      groups: [
+        {
+          label: 'Kontrola',
+          rows: [{ id: 'r1', label: 'Kamery', values: [{ value: '✓' }, { value: '✓' }] }],
+        },
+        { label: 'Nasazení a podpora', rows: [] },
+      ],
+    },
+    {
+      blockType: 'ctaBanner',
+      heading: 'Pomůžeme vám vybrat vhodný tarif',
+      links: [
+        { id: 'l1', link: { label: 'Domluvit demo', type: 'internal', page: null } },
+        { id: 'l2', link: { label: 'Kontaktovat obchod', type: 'internal', page: null } },
       ],
     },
   ]
 
-  it('adds the comparison and the form under the hero once, then only updates', () => {
-    const first = applyPricing(pricingLayout(), copy.cs, cs)
+  type Of<T extends Layout[number]['blockType']> = Extract<Layout[number], { blockType: T }>
+  const blockOf = <T extends Layout[number]['blockType']>(layout: Layout, type: T) =>
+    layout.find((block) => block.blockType === type) as Of<T>
+  const tableOf = (layout: Layout) =>
+    layout.find(
+      (block) => block.blockType === 'planComparison' && !block.isVariantComparison,
+    ) as Of<'planComparison'>
+
+  it('cs pass: removes the variants, keeps the form under the hero, adds the Vision items', () => {
+    const first = applyPricing(pricingLayout(), copy.cs, cs, CONTACT_ID)
     expect(first.missing).toEqual([])
     expect(first.layout.map((block) => block.blockType)).toEqual([
       'hero',
-      'planComparison',
       'catalogueForm',
       'pricingTable',
+      'planComparison',
+      'ctaBanner',
     ])
-    const table = first.layout[3] as Extract<Layout[number], { blockType: 'pricingTable' }>
-    expect(table.tiers?.map((tier) => tier.photoPrice)).toEqual([
-      copy.cs.photoPrices.Standard,
-      copy.cs.photoPrices.Pro,
+    expect(blockOf(first.layout, 'catalogueForm').text).toBe(
+      'Parametry a ceník v jednom PDF. Pošleme vám ho e-mailem.',
+    )
+
+    const vision = { label: 'Robopipe Vision', type: 'external', url: '/cs/robopipe-vision' }
+    const tiers = blockOf(first.layout, 'pricingTable').tiers ?? []
+    expect(tiers.map((tier) => tier.photoPrice ?? null)).toEqual([null, null, null])
+    expect(tiers[0].features?.map((feature) => feature.text)).toEqual([
+      'Podpora e-mailem',
+      'Robopipe Vision (0,15 Kč / kontrolu)',
     ])
-    const second = applyPricing(first.layout, copy.cs, cs)
+    expect(tiers[0].features?.[1]).toMatchObject({ id: 'cenik_vision_standard', link: vision })
+    expect(tiers[1].features).toEqual([
+      expect.objectContaining({
+        id: 'cenik_vision_pro',
+        text: 'Robopipe Vision: 25 000 kontrol měsíčně v ceně',
+      }),
+    ])
+    expect(tiers[2].features ?? []).toEqual([])
+
+    const rows = tableOf(first.layout).groups?.[0].rows ?? []
+    expect(rows.map((row) => row.label)).toEqual(['Kamery', 'Robopipe Vision'])
+    expect(rows[1]).toMatchObject({ id: 'cenik_vision_row', link: vision })
+    expect(rows[1].values?.map((cell) => cell.value)).toEqual([
+      '–',
+      '0,15 Kč / kontrolu',
+      '25 000 kontrol měsíčně v ceně',
+      'Individuálně',
+    ])
+
+    expect(blockOf(first.layout, 'ctaBanner').links).toEqual([
+      {
+        id: 'cenik_cta_demo',
+        link: {
+          label: 'Domluvit demo',
+          type: 'internal',
+          page: CONTACT_ID,
+          url: null,
+          newTab: false,
+        },
+      },
+      {
+        id: 'cenik_cta_catalogue',
+        link: {
+          label: 'Stáhnout katalog',
+          type: 'external',
+          page: null,
+          url: '#catalogue',
+          newTab: false,
+        },
+      },
+    ])
+
+    const second = applyPricing(first.layout, copy.cs, cs, CONTACT_ID)
     expect(second.changes).toEqual([])
-    expect(second.layout).toHaveLength(4)
+    expect(second.layout).toEqual(first.layout)
   })
 
-  it('the en pass fills the rows from cs and never adds a block', () => {
-    const csLayout = applyPricing(pricingLayout(), copy.cs, cs).layout
-    const step = applyPricing(csLayout, copy.en, en)
-    expect(step.missing).toEqual([])
-    const block = step.layout[1] as Extract<Layout[number], { blockType: 'planComparison' }>
-    expect(block.columns.map((column) => column.name)).toEqual(copy.en.comparison.columns)
-    expect(applyPricing(pricingLayout(), copy.en, en).missing).toEqual([
-      'variant comparison: block missing, run the cs pass first',
-      'catalogue form: block missing, run the cs pass first',
+  it('adds the catalogue form under the hero when the page has none', () => {
+    const layout = pricingLayout().filter((block) => block.blockType !== 'catalogueForm')
+    const step = applyPricing(layout, copy.cs, cs, CONTACT_ID)
+    expect(step.layout.map((block) => block.blockType).slice(0, 2)).toEqual([
+      'hero',
+      'catalogueForm',
     ])
   })
 
-  it('reports a missing tier', () => {
+  it('the en pass fills the rows from cs and never adds or removes a block or row', () => {
+    const csLayout = applyPricing(pricingLayout(), copy.cs, cs, CONTACT_ID).layout
+    // A real en pass reads the en texts: the comparison group is "Inspection" there.
+    const enLayout = csLayout.map((block) =>
+      block.blockType === 'planComparison'
+        ? {
+            ...block,
+            groups: block.groups?.map((group, i) =>
+              i ? group : { ...group, label: 'Inspection' },
+            ),
+          }
+        : block,
+    )
+    const step = applyPricing(enLayout, copy.en, en, CONTACT_ID)
+    expect(step.missing).toEqual([])
+    expect(step.layout).toHaveLength(csLayout.length)
+    const tiers = blockOf(step.layout, 'pricingTable').tiers ?? []
+    expect(tiers[0].features?.[1]).toMatchObject({
+      text: 'Robopipe Vision (€0.006 / inspection)',
+      link: { label: 'Robopipe Vision', url: '/en/robopipe-vision' },
+    })
+    expect(tiers[1].features?.[0].text).toBe(
+      'Robopipe Vision: 25,000 inspections per month included',
+    )
+    expect(blockOf(step.layout, 'ctaBanner').links?.map((row) => row.link.label)).toEqual([
+      'Book a demo',
+      'Download the catalogue',
+    ])
+    const rows = tableOf(step.layout).groups?.[0].rows ?? []
+    expect(rows.map((row) => row.id)).toEqual(['r1', 'cenik_vision_row'])
+    expect(rows[1].values?.map((cell) => cell.value)).toEqual([
+      '–',
+      '€0.006 / inspection',
+      '25,000 inspections per month included',
+      'Custom',
+    ])
+
+    // Without the cs pass the en pass adds nothing and reports it. It never removes a block.
+    const before = applyPricing(pricingLayout(), copy.en, en, CONTACT_ID)
+    expect(
+      before.layout.some((block) => 'isVariantComparison' in block && block.isVariantComparison),
+    ).toBe(true)
+    expect(before.missing).toEqual([
+      'Robopipe Vision item of "Standard": block missing, run the cs pass first',
+      'Robopipe Vision item of "Pro": block missing, run the cs pass first',
+      'tier comparison with the group "Inspection"',
+      'CTA banner buttons: block missing, run the cs pass first',
+    ])
+  })
+
+  it('reports a missing tier, a missing comparison group and a missing contact page', () => {
     const layout = pricingLayout().slice(0, 1)
-    expect(applyPricing(layout, copy.cs, cs).missing).toEqual([
+    expect(applyPricing(layout, copy.cs, cs, CONTACT_ID).missing).toEqual([
       'pricing tier "Standard"',
       'pricing tier "Pro"',
+      'tier comparison with the group "Kontrola"',
+      'CTA banner',
     ])
+    expect(applyPricing(pricingLayout(), copy.cs, cs, null).missing).toEqual(['page "kontakt"'])
   })
 
   it('adds the two paths cards after the logo band with links and up to 3 points', () => {

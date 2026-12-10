@@ -809,6 +809,16 @@ export interface PricingTableBlock {
         features?:
           | {
               text: string;
+              /**
+               * Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it. E.g. label "Robopipe Vision" in "Robopipe Vision (0,15 Kč / kontrolu)".
+               */
+              link?: {
+                label?: string | null;
+                type?: ('internal' | 'external') | null;
+                page?: (number | null) | Page;
+                url?: string | null;
+                newTab?: boolean | null;
+              };
               id?: string | null;
             }[]
           | null;
@@ -867,6 +877,16 @@ export interface PlanComparisonBlock {
     label: string;
     rows: {
       label: string;
+      /**
+       * Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it.
+       */
+      link?: {
+        label?: string | null;
+        type?: ('internal' | 'external') | null;
+        page?: (number | null) | Page;
+        url?: string | null;
+        newTab?: boolean | null;
+      };
       /**
        * One value per tier column: "✓", "—", or text like "5 / month".
        */
@@ -1983,6 +2003,15 @@ export interface PricingTableBlockSelect<T extends boolean = true> {
           | T
           | {
               text?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    type?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
               id?: T;
             };
         cta?:
@@ -2025,6 +2054,15 @@ export interface PlanComparisonBlockSelect<T extends boolean = true> {
           | T
           | {
               label?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    type?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
               values?:
                 | T
                 | {

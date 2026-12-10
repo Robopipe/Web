@@ -1,5 +1,7 @@
 import type { Block } from 'payload'
 
+import { linkField } from '@/fields/link'
+
 /**
  * Plan comparison table: tier columns + grouped feature rows.
  * Cell values: "✓" renders as a check, "—" or empty as a dash, anything else as text.
@@ -69,6 +71,10 @@ export const PlanComparison: Block = {
               required: true,
               localized: true,
             },
+            linkField({
+              required: false,
+              description: 'Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it.',
+            }),
             {
               name: 'values',
               type: 'array',

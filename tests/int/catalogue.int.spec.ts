@@ -38,15 +38,20 @@ const facts = (locale: 'cs' | 'en') => {
   ])!
 }
 
-/** The tiers of the pricing page per locale: Czech prices in Kč, English prices in €. */
+/**
+ * The tiers of the pricing page per locale: Czech prices in Kč, English prices in €. The photo
+ * prices come from the PDF text (the pricing page has none since pricing round 1 of 10. 12.).
+ */
+const atWriting = (locale: 'cs' | 'en', tier: string) =>
+  content(locale).pricesAtWriting.tiers[tier].photoPrice
 const tiersOf = {
   cs: [
-    { name: 'Standard', price: '9 900 Kč', photoPrice: copy.cs.photoPrices.Standard, cta: { label: 'x' } },
-    { name: 'Pro', price: '14 900 Kč', photoPrice: copy.cs.photoPrices.Pro, cta: { label: 'x' } },
+    { name: 'Standard', price: '9 900 Kč', photoPrice: atWriting('cs', 'Standard'), cta: { label: 'x' } },
+    { name: 'Pro', price: '14 900 Kč', photoPrice: atWriting('cs', 'Pro'), cta: { label: 'x' } },
   ],
   en: [
-    { name: 'Standard', price: '€390', photoPrice: copy.en.photoPrices.Standard, cta: { label: 'x' } },
-    { name: 'Pro', price: '€590', photoPrice: copy.en.photoPrices.Pro, cta: { label: 'x' } },
+    { name: 'Standard', price: '€390', photoPrice: atWriting('en', 'Standard'), cta: { label: 'x' } },
+    { name: 'Pro', price: '€590', photoPrice: atWriting('en', 'Pro'), cta: { label: 'x' } },
   ],
 }
 const tiers = tiersOf.cs

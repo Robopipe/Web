@@ -16,6 +16,10 @@ import type { SeoGeoClient } from './remoteClient'
  */
 
 export type TwoVariantsCopy = {
+  /**
+   * Comparison of the two variants. Not on the website since pricing round 1 (10. 12.): the seed
+   * removes the block. The catalogue PDF test still uses it as the facts of the two variants.
+   */
   comparison: {
     heading: string
     /** Choice rule, 3 lines. */
@@ -23,8 +27,17 @@ export type TwoVariantsCopy = {
     columns: string[]
     groups: { label: string; rows: { label: string; values: string[] }[] }[]
   }
-  /** Photo price per tier name in this locale. */
-  photoPrices: Record<string, string>
+  /** Pricing page, round 1 of 10. 12. */
+  pricing: {
+    /** "Robopipe Vision" link: the label is the linked part of the texts below. */
+    vision: { label: string; url: string }
+    /** Feature item per tier name in this locale, added at the end of the tier features. */
+    features: Record<string, string>
+    /** Row at the end of the group `group` of the tier comparison. One value per column. */
+    comparisonRow: { group: string; values: string[] }
+    /** CTA banner buttons. `demoPage` is the slug of the contact page in this locale. */
+    cta: { demoLabel: string; demoPage: string; catalogueLabel: string }
+  }
   twoPaths: {
     heading: string
     text: string
@@ -121,74 +134,82 @@ const notYet = (pass: Pass, what: string, step: Step) => {
   else step.missing.push(`${what}: block missing, run the cs pass first`)
 }
 
-/** The variant comparison under the hero of the pricing page, the catalogue form under it. */
-export const applyPricing = (layout: Layout, copy: TwoVariantsCopy, pass: Pass): Step => {
+type PricingTableBlock = Extract<Block, { blockType: 'pricingTable' }>
+type PricingTier = NonNullable<PricingTableBlock['tiers']>[number]
+type PlanComparisonBlock = Extract<Block, { blockType: 'planComparison' }>
+type ComparisonRow = NonNullable<NonNullable<PlanComparisonBlock['groups']>[number]['rows']>[number]
+type CTABannerBlock = Extract<Block, { blockType: 'ctaBanner' }>
+type LinkValue = {
+  label?: string | null
+  type?: 'internal' | 'external' | null
+  page?: number | Page | null
+  url?: string | null
+  newTab?: boolean | null
+}
+
+/**
+ * Fixed ids of the rows that the cs pass adds to the pricing page. Arrays are not localized, so
+ * the en pass finds the same rows by these ids and fills their en texts.
+ */
+export const PRICING_ROW_IDS = {
+  feature: (tier: string) => `cenik_vision_${tier.toLowerCase()}`,
+  comparisonRow: 'cenik_vision_row',
+  ctaDemo: 'cenik_cta_demo',
+  ctaCatalogue: 'cenik_cta_catalogue',
+} as const
+
+/** Anchor of the catalogue form (`CatalogueForm` block). */
+const CATALOGUE_ANCHOR = '#catalogue'
+
+/** Link fields in one shape, so a link from the database compares with a planned one. */
+const linkShape = (link: LinkValue | null | undefined) => ({
+  label: link?.label ?? null,
+  type: link?.type ?? 'internal',
+  page: link?.page && typeof link.page === 'object' ? link.page.id : (link?.page ?? null),
+  url: link?.url ?? null,
+  newTab: link?.newTab ?? false,
+})
+
+/**
+ * Pricing page (issue #69, pricing round 1 of 10. 12.): no variant comparison, the catalogue form
+ * under the hero, no photo price under the tier prices, a "Robopipe Vision" item in the Standard
+ * and Pro features and a row in the tier comparison, and the CTA banner with "book a demo" and
+ * "download the catalogue". `contactPageId` is the target of "book a demo".
+ */
+export const applyPricing = (
+  layout: Layout,
+  copy: TwoVariantsCopy,
+  pass: Pass,
+  contactPageId: number | null,
+): Step => {
   const step: Step = { layout: [...layout], changes: [], missing: [] }
-  const { comparison } = copy
-
-  const shape = (rowsFrom?: Extract<Block, { blockType: 'planComparison' }>) => ({
-    heading: comparison.heading,
-    text: comparison.text,
-    isVariantComparison: true,
-    columns: comparison.columns.map((name, i) => ({ id: rowsFrom?.columns?.[i]?.id, name })),
-    groups: comparison.groups.map((group, gi) => {
-      const oldGroup = rowsFrom?.groups?.[gi]
-      return {
-        id: oldGroup?.id,
-        label: group.label,
-        rows: group.rows.map((row, ri) => {
-          const oldRow = oldGroup?.rows?.[ri]
-          return {
-            id: oldRow?.id,
-            label: row.label,
-            values: row.values.map((value, vi) => ({ id: oldRow?.values?.[vi]?.id, value })),
-          }
-        }),
-      }
-    }),
+  const { pricing } = copy
+  const visionLink = linkShape({
+    label: pricing.vision.label,
+    type: 'external',
+    url: pricing.vision.url,
   })
-  const sameShape = (block: Extract<Block, { blockType: 'planComparison' }>) =>
-    block.columns?.length === comparison.columns.length &&
-    block.groups?.length === comparison.groups.length &&
-    comparison.groups.every(
-      (group, gi) =>
-        block.groups?.[gi]?.rows?.length === group.rows.length &&
-        group.rows.every(
-          (row, ri) => block.groups?.[gi]?.rows?.[ri]?.values?.length === row.values.length,
-        ),
-    )
 
-  let index = step.layout.findIndex(
-    (block) => block.blockType === 'planComparison' && block.isVariantComparison === true,
-  )
-  if (index === -1) {
-    if (pass.canInsert) {
-      index = afterHero(step.layout)
-      step.layout.splice(index, 0, { blockType: 'planComparison', ...shape() } as Block)
-      step.changes.push('variant comparison added under the hero')
-    } else notYet(pass, 'variant comparison', step)
-  } else {
-    const block = step.layout[index] as Extract<Block, { blockType: 'planComparison' }>
-    if (!pass.canInsert && !sameShape(block)) {
-      step.missing.push('variant comparison: rows differ from the cs copy')
-    } else {
-      const next = { ...block, ...shape(block) }
-      if (!same(withoutIds(block), withoutIds(next))) {
-        step.layout[index] = next as Block
-        step.changes.push('variant comparison texts')
-      }
+  // Round 1 removed the variant comparison from the page. Blocks are the same in all locales.
+  if (pass.canInsert) {
+    const kept = step.layout.filter(
+      (block) => !(block.blockType === 'planComparison' && block.isVariantComparison === true),
+    )
+    if (kept.length !== step.layout.length) {
+      step.layout = kept
+      step.changes.push('variant comparison removed')
     }
   }
 
   const formIndex = step.layout.findIndex((block) => block.blockType === 'catalogueForm')
   if (formIndex === -1) {
-    if (pass.canInsert && index !== -1) {
-      step.layout.splice(index + 1, 0, {
+    if (pass.canInsert) {
+      step.layout.splice(afterHero(step.layout), 0, {
         blockType: 'catalogueForm',
         ...copy.catalogueForm,
       } as Block)
-      step.changes.push('catalogue form added under the comparison')
-    } else if (!pass.canInsert) notYet(pass, 'catalogue form', step)
+      step.changes.push('catalogue form added under the hero')
+    } else notYet(pass, 'catalogue form', step)
   } else {
     const block = step.layout[formIndex] as Extract<Block, { blockType: 'catalogueForm' }>
     if (block.heading !== copy.catalogueForm.heading || block.text !== copy.catalogueForm.text) {
@@ -197,23 +218,146 @@ export const applyPricing = (layout: Layout, copy: TwoVariantsCopy, pass: Pass):
     }
   }
 
-  step.layout = step.layout.map((block) => {
-    if (block.blockType !== 'pricingTable' || block.source === 'pricingPage') return block
-    const tiers = (block.tiers ?? []).map((tier) => {
-      const photoPrice = copy.photoPrices[tier.name]
-      if (photoPrice === undefined || tier.photoPrice === photoPrice) return tier
-      step.changes.push(`photo price of "${tier.name}"`)
-      return { ...tier, photoPrice }
-    })
-    return { ...block, tiers }
-  })
-  for (const name of Object.keys(copy.photoPrices)) {
+  // Tiers: no photo price, one "Robopipe Vision" item at the end of the features.
+  const editTier = (tier: PricingTier): PricingTier => {
+    let next = tier
+    if (tier.photoPrice) {
+      next = { ...next, photoPrice: null }
+      step.changes.push(`photo price of "${tier.name}" removed`)
+    }
+    const text = pricing.features[tier.name]
+    if (text === undefined) return next
+    const id = PRICING_ROW_IDS.feature(tier.name)
+    const features = [...(next.features ?? [])]
+    const index = features.findIndex((feature) => feature.id === id)
+    const wanted = { id, text, link: visionLink }
+    if (index === -1) {
+      if (!pass.canInsert) {
+        notYet(pass, `Robopipe Vision item of "${tier.name}"`, step)
+        return next
+      }
+      features.push(wanted)
+      step.changes.push(`Robopipe Vision item of "${tier.name}" added`)
+    } else {
+      const old = features[index]
+      if (old.text === text && same(linkShape(old.link), visionLink)) return next
+      features[index] = { ...old, ...wanted }
+      step.changes.push(`Robopipe Vision item of "${tier.name}"`)
+    }
+    return { ...next, features }
+  }
+  step.layout = step.layout.map((block) =>
+    block.blockType !== 'pricingTable' || block.source === 'pricingPage'
+      ? block
+      : { ...block, tiers: (block.tiers ?? []).map(editTier) },
+  )
+  for (const name of Object.keys(pricing.features)) {
     const hasTier = step.layout.some(
       (block) =>
         block.blockType === 'pricingTable' &&
+        block.source !== 'pricingPage' &&
         (block.tiers ?? []).some((tier) => tier.name === name),
     )
     if (!hasTier) step.missing.push(`pricing tier "${name}"`)
+  }
+
+  // Tier comparison: a "Robopipe Vision" row at the end of the inspection group.
+  const { comparisonRow } = pricing
+  const comparisonIndex = step.layout.findIndex(
+    (block) =>
+      block.blockType === 'planComparison' &&
+      block.isVariantComparison !== true &&
+      (block.groups ?? []).some((group) => group.label === comparisonRow.group),
+  )
+  if (comparisonIndex === -1) {
+    step.missing.push(`tier comparison with the group "${comparisonRow.group}"`)
+  } else {
+    const block = step.layout[comparisonIndex] as PlanComparisonBlock
+    const columns = block.columns?.length ?? 0
+    if (columns !== comparisonRow.values.length) {
+      step.missing.push(
+        `tier comparison: ${columns} columns, the copy has ${comparisonRow.values.length} values`,
+      )
+    } else {
+      const groups = (block.groups ?? []).map((group) => {
+        if (group.label !== comparisonRow.group) return group
+        const rows = [...(group.rows ?? [])]
+        const index = rows.findIndex((row) => row.id === PRICING_ROW_IDS.comparisonRow)
+        const old: ComparisonRow | undefined = rows[index]
+        const wanted: ComparisonRow = {
+          id: PRICING_ROW_IDS.comparisonRow,
+          label: pricing.vision.label,
+          link: visionLink,
+          values: comparisonRow.values.map((value, i) => ({ id: old?.values?.[i]?.id, value })),
+        }
+        if (!old) {
+          if (!pass.canInsert) {
+            notYet(pass, 'Robopipe Vision row of the tier comparison', step)
+            return group
+          }
+          rows.push(wanted)
+          step.changes.push('Robopipe Vision row of the tier comparison added')
+        } else {
+          const unchanged =
+            old.label === wanted.label &&
+            same(linkShape(old.link), visionLink) &&
+            same(
+              (old.values ?? []).map((cell) => cell.value),
+              comparisonRow.values,
+            )
+          if (unchanged) return group
+          rows[index] = wanted
+          step.changes.push('Robopipe Vision row of the tier comparison')
+        }
+        return { ...group, rows }
+      })
+      step.layout[comparisonIndex] = { ...block, groups }
+    }
+  }
+
+  // CTA banner at the end: "book a demo" (main) and "download the catalogue".
+  let ctaIndex = step.layout.length - 1
+  while (ctaIndex >= 0 && step.layout[ctaIndex].blockType !== 'ctaBanner') ctaIndex -= 1
+  if (ctaIndex === -1) step.missing.push('CTA banner')
+  else if (contactPageId === null) step.missing.push(`page "${pricing.cta.demoPage}"`)
+  else {
+    const block = step.layout[ctaIndex] as CTABannerBlock
+    const wanted = [
+      {
+        id: PRICING_ROW_IDS.ctaDemo,
+        link: {
+          label: pricing.cta.demoLabel,
+          type: 'internal' as const,
+          page: contactPageId,
+          url: null,
+          newTab: false,
+        },
+      },
+      {
+        id: PRICING_ROW_IDS.ctaCatalogue,
+        link: {
+          label: pricing.cta.catalogueLabel,
+          type: 'external' as const,
+          page: null,
+          url: CATALOGUE_ANCHOR,
+          newTab: false,
+        },
+      },
+    ]
+    const links = block.links ?? []
+    const sameRows = same(
+      links.map((row) => row.id),
+      wanted.map((row) => row.id),
+    )
+    const sameLinks = same(
+      links.map((row) => linkShape(row.link)),
+      wanted.map((row) => row.link),
+    )
+    if (!sameRows && !pass.canInsert) notYet(pass, 'CTA banner buttons', step)
+    else if (!sameRows || !sameLinks) {
+      step.layout[ctaIndex] = { ...block, links: wanted }
+      step.changes.push('CTA banner buttons')
+    }
   }
   return step
 }
@@ -456,8 +600,11 @@ const runTwoVariants = async (
     }
   }
 
-  // 1. Pricing page: comparison, catalogue form, photo prices.
-  await editPage(PRICING_SLUGS, (layout, pass) => applyPricing(layout, copy[pass.locale], pass))
+  // 1. Pricing page: catalogue form, Robopipe Vision item and row, CTA buttons.
+  const contact = await findPage(client, copy.cs.pricing.cta.demoPage, 'cs')
+  await editPage(PRICING_SLUGS, (layout, pass) =>
+    applyPricing(layout, copy[pass.locale], pass, contact?.id ?? null),
+  )
 
   // 2. Home page: the "Two paths" cards, linked by page id.
   await editPage({ cs: 'home', en: 'home' }, async (layout, pass) => {

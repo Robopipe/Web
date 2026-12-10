@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { LinkedText } from '@/components/LinkedText'
 import type { PlanComparisonBlock } from '@/payload-types'
 
 const Cell: React.FC<{ value: string | null | undefined }> = ({ value }) => {
@@ -76,7 +77,11 @@ export const PlanComparisonComponent: React.FC<PlanComparisonBlock> = ({
               {(group.rows ?? []).map((row, ri) => (
                 <tr key={ri} className="border-b border-border-5">
                   <th scope="row" className="py-3.5 pr-4 text-left font-normal text-text-60">
-                    {row.label}
+                    <LinkedText
+                      text={row.label}
+                      link={row.link}
+                      className="underline underline-offset-2 hover:text-text-90"
+                    />
                   </th>
                   {cols.map((_, ci) => (
                     <td key={ci} className="px-4 py-3.5 text-center">
