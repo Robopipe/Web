@@ -4,32 +4,46 @@ import { expect, type Page, test } from '@playwright/test'
  * Robopipe Vision page, round 1 (issue #69): `textMedia` sections at the container width,
  * app screenshots per language, a diagram above the steps, a pricing link, and the page
  * ending with the inquiry form. The footer has no catalogue form (point 18).
+ * Points 10 and 11: six steps from howitworks.md, the NOK section, the "Full pricing" link in
+ * the text, and the camera screens at steps 3 and 5.
  * Needs the page from upsertVisionPage.ts in the database under test.
  */
 
 const PAGES = {
   cs: {
     path: '/cs/robopipe-vision',
-    headings: ['Jak to funguje', 'Kdy se hodí', 'Kdy zvolit kontrolu v jednotce u linky', 'Cena'],
+    headings: [
+      'Jak to funguje',
+      'Co obsluha vidí při NOK',
+      'Kdy se hodí',
+      'Kdy zvolit kontrolu v jednotce u linky',
+      'Cena',
+    ],
     pricing: { label: 'Zobrazit ceník', href: '/cs/cenik' },
+    fullPricing: 'Celý ceník',
     ending: 'Domluvte si demo',
   },
   en: {
     path: '/en/robopipe-vision',
     headings: [
       'How it works',
+      'What the operator sees on NOK',
       'When it fits',
       'When to choose inspection in the unit at the line',
       'Pricing',
     ],
     pricing: { label: 'View pricing', href: '/en/pricing' },
+    fullPricing: 'Full pricing',
     ending: 'Book a demo',
   },
 } as const
 
 const SHOTS = [
+  '02-new-project-details',
+  '05-camera-settings-zone',
+  '01-capture-live',
   '04-product-reference-checklist',
-  '07-run-overview-ok-nok',
+  '05-run-nok-missing-part',
   '09-check-detail-wrong-place',
 ]
 
@@ -50,14 +64,14 @@ for (const [locale, spec] of Object.entries(PAGES)) {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(spec.path)
     const sections = page.locator('section[data-block="text-media"]')
-    await expect(sections).toHaveCount(4)
+    await expect(sections).toHaveCount(5)
     await expect(sections.locator('h2')).toHaveText([...spec.headings])
 
     const heroWidth = await page
       .locator('main .container-site')
       .first()
       .evaluate((el) => el.clientWidth)
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       const container = sections.nth(i).locator('.container-site').first()
       expect(await container.evaluate((el) => el.clientWidth)).toBe(heroWidth)
     }
@@ -78,7 +92,7 @@ for (const [locale, spec] of Object.entries(PAGES)) {
     // The row version for wide screens, the column version (data-media-version) for phones.
     await expect(figure.locator('img')).toHaveCount(2)
     await expect(figure.locator('img:visible')).toHaveCount(1)
-    await expect(steps).toHaveCount(3)
+    await expect(steps).toHaveCount(6)
     const figureBottom = (await figure.boundingBox())!.y + (await figure.boundingBox())!.height
     expect((await steps.first().boundingBox())!.y).toBeGreaterThan(figureBottom)
     // Payload stores a replaced file under a numbered name, for example "...-cs-1.svg".
@@ -87,7 +101,7 @@ for (const [locale, spec] of Object.entries(PAGES)) {
     )
 
     const stepSources = await imageSources(page, 'ol[data-items="steps"] img')
-    expect(stepSources).toHaveLength(3)
+    expect(stepSources).toHaveLength(6)
     SHOTS.forEach((shot, i) => {
       expect(stepSources[i]).toContain(`${locale}-${shot}`)
       expect(stepSources[i]).not.toContain(`${other}-`)
@@ -118,11 +132,14 @@ for (const [locale, spec] of Object.entries(PAGES)) {
 
   test(`${locale}: pricing link and the page ending with the inquiry form`, async ({ page }) => {
     await page.goto(spec.path)
-    const pricing = page.locator('section[data-block="text-media"]').nth(3)
+    const pricing = page.locator('section[data-block="text-media"]').nth(4)
     await expect(pricing.getByRole('link', { name: spec.pricing.label })).toHaveAttribute(
       'href',
       spec.pricing.href,
     )
+    await expect(
+      pricing.locator('.prose').getByRole('link', { name: spec.fullPricing }),
+    ).toHaveAttribute('href', spec.pricing.href)
 
     const contact = page.locator('section#contact')
     await expect(contact.getByRole('heading', { level: 2, name: spec.ending })).toBeVisible()
