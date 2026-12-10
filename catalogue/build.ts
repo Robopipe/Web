@@ -4,7 +4,12 @@ import path from 'node:path'
 import { chromium } from '@playwright/test'
 
 import { PRICING_SLUGS } from '../src/lib/paths'
-import { pricingTiersFrom, variantComparisonFrom } from '../src/lib/variantComparison'
+import {
+  comparisonFromCopy,
+  pricingTiersFrom,
+  visionPricesFrom,
+  type ComparisonCopy,
+} from '../src/lib/variantComparison'
 import type { CaseStudy, Page, SiteSetting } from '../src/payload-types'
 
 import { priceDifferences, themeColors } from './prices'
@@ -17,9 +22,10 @@ import {
 } from './template'
 
 /**
- * Builds the catalogue PDF (issue #69) from catalogue/content/{cs,en}.json and the admin data
- * of a running site: the variant comparison and the tiers of the pricing page, case studies and
- * contact details. Google Chrome renders it, nothing is downloaded.
+ * Builds the catalogue PDF (issue #69) from catalogue/content/{cs,en}.json, the variant facts
+ * of seed-assets/copy/two-variants/{cs,en}.json and the admin data of a running site: the tiers
+ * and the "Robopipe Vision" row of the pricing page, case studies and contact details. Google
+ * Chrome renders it, nothing is downloaded.
  *
  *   pnpm catalogue:build --base=https://robopipe.io --locale=all
  *   pnpm catalogue:build --base=http://localhost:3000 --locale=cs
@@ -69,6 +75,15 @@ const pricingLayout = async (base: string, locale: Locale): Promise<Page['layout
 const readContent = (locale: Locale): CatalogueContent =>
   JSON.parse(fs.readFileSync(path.join(ROOT, 'catalogue/content', `${locale}.json`), 'utf8'))
 
+/** Variant facts. The pricing page has no variant comparison since pricing round 1 (10. 12.). */
+const readFacts = (locale: Locale) => {
+  const file = path.join(ROOT, 'seed-assets/copy/two-variants', `${locale}.json`)
+  const { comparison } = JSON.parse(fs.readFileSync(file, 'utf8')) as {
+    comparison: ComparisonCopy
+  }
+  return comparisonFromCopy(comparison)
+}
+
 const run = async () => {
   const { base, locales, preview } = parseArgs(process.argv.slice(2))
   const css = fs.readFileSync(path.join(ROOT, 'catalogue/print.css'), 'utf8')
@@ -85,16 +100,23 @@ const run = async () => {
     for (const locale of locales) {
       const content = readContent(locale)
       const layout = await pricingLayout(base, locale)
-      const facts = variantComparisonFrom(layout)
-      if (!facts) throw new Error(`${locale}: the pricing page has no variant comparison block.`)
+      const facts = readFacts(locale)
       const tiers = pricingTiersFrom(layout)
+      const visionPrices = visionPricesFrom(layout)
+      if (!Object.keys(visionPrices).length) {
+        throw new Error(`${locale}: the tier comparison has no "Robopipe Vision" row.`)
+      }
 
       // The examples carry numbers. They must match the admin prices they were written with.
-      const priceTiers =
+      const priceLayout =
         content.pricesAtWriting.locale === locale
-          ? tiers
-          : pricingTiersFrom(await pricingLayout(base, content.pricesAtWriting.locale))
-      const differences = priceDifferences(content.pricesAtWriting.tiers, priceTiers)
+          ? layout
+          : await pricingLayout(base, content.pricesAtWriting.locale)
+      const differences = priceDifferences(
+        content.pricesAtWriting.tiers,
+        pricingTiersFrom(priceLayout),
+        visionPricesFrom(priceLayout),
+      )
       if (differences.length) {
         throw new Error(
           `${locale}: the admin prices changed. Rewrite "examples" and "pricesAtWriting" in ` +
@@ -121,6 +143,7 @@ const run = async () => {
         content,
         facts,
         tiers,
+        visionPrices,
         references,
         contact: { email: settings.contactEmail, phone: settings.contact?.phone },
         tokens,
@@ -158,7 +181,9 @@ const run = async () => {
         // PNG per page, for a review without a PDF viewer (machines without poppler).
         const nodes = await page.$$('section.page')
         for (const [i, node] of nodes.entries()) {
-          await node.screenshot({ path: path.join(outDir, `robopipe-catalogue-${locale}-${i + 1}.png`) })
+          await node.screenshot({
+            path: path.join(outDir, `robopipe-catalogue-${locale}-${i + 1}.png`),
+          })
         }
       }
       await page.close()

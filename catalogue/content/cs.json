@@ -6,7 +6,7 @@
     "heading": "Kamerová kontrola kvality, kterou si nastavíte sami",
     "lead": "Robopipe kontroluje výrobky průmyslovou kamerou s AI. Nabízí dvě varianty kontroly, které se liší rychlostí vyhodnocení, nároky na přípravu a místem zpracování snímků.",
     "paragraphs": [
-      "Kontrola z jedné fotky se hodí pro ruční pracoviště a kusovou výrobu. Kontrola v taktu linky hlídá každý kus na běžícím pásu.",
+      "Robopipe Vision se hodí pro ruční pracoviště a kusovou výrobu. Kontrola v taktu linky hlídá každý kus na běžícím pásu.",
       "Kamera a měsíční tarif jsou u obou variant stejné. Tento katalog vám pomůže vybrat variantu a spočítat cenu."
     ],
     "contentsHeading": "Obsah",
@@ -23,7 +23,7 @@
     "lead": "Obě varianty používají stejnou kameru a stejný měsíční tarif.",
     "cards": [
       {
-        "title": "Kontrola z jedné fotky",
+        "title": "Robopipe Vision",
         "sentence": "Ukážete jednu fotku správného kusu a kontrolujete ještě ten den.",
         "points": [
           "Vyhodnocení do 5 sekund",
@@ -80,41 +80,40 @@
     "heading": "Parametry",
     "lead": "Co každý parametr znamená v praxi.",
     "explanations": [
-      "U kontroly z jedné fotky spustíte nový díl hned z jednoho snímku. Pro kontrolu v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model.",
-      "U kontroly z jedné fotky snímky zpracuje cloud Google. U kontroly v taktu linky běží model přímo v jednotce u linky.",
+      "U Robopipe Vision spustíte nový díl hned z jednoho snímku. Pro kontrolu v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model.",
+      "U Robopipe Vision snímky zpracuje cloud Google. U kontroly v taktu linky běží model přímo v jednotce u linky.",
       "Do 5 sekund stačí tam, kde obsluha pokládá kusy ručně. Na pásu kontrola v taktu linky zkontroluje každý kus do 50 ms.",
-      "Kontrola z jedné fotky potřebuje připojení k internetu. Kontrola v taktu linky funguje i offline.",
-      "U kontroly z jedné fotky odchází každý snímek do cloudu Google. U kontroly v taktu linky snímky bez vašeho souhlasu neopouštějí závod.",
+      "Robopipe Vision potřebuje připojení k internetu. Kontrola v taktu linky funguje i offline.",
+      "U Robopipe Vision odchází každý snímek do cloudu Google. U kontroly v taktu linky snímky bez vašeho souhlasu neopouštějí závod.",
       "Obě varianty běží na stejné kameře IP67 se stejným měsíčním tarifem."
     ]
   },
   "pricing": {
     "heading": "Ceník",
-    "lead": "Měsíční cena platí za jednu kameru. U kontroly z jedné fotky se účtuje vyhodnocení snímků podle tarifu. Kontrola v taktu linky poplatek za fotku nemá.",
+    "lead": "Měsíční cena platí za jednu kameru. U Robopipe Vision se účtuje vyhodnocení snímků podle tarifu. Kontrola v taktu linky poplatek za kontrolu nemá.",
     "tierLabel": "Tarif",
     "priceLabel": "Cena za kameru a měsíc",
-    "photoLabel": "Kontrola z jedné fotky",
+    "photoLabel": "Robopipe Vision",
     "examplesHeading": "Příklady výpočtu",
     "footnote": "Ceny jsou uvedené bez DPH. Aktuální ceník je na robopipe.io/cs/cenik."
   },
   "examples": [
     {
-      "title": "Standard, 1 kamera, 10 000 fotek měsíčně",
+      "title": "Standard, 1 kamera, 10 000 kontrol měsíčně",
       "lines": [
         "Tarif Standard: 9 900 Kč",
-        "10 000 fotek × 0,15 Kč: 1 500 Kč"
+        "10 000 kontrol × 0,15 Kč: 1 500 Kč"
       ],
       "total": "Celkem 11 400 Kč měsíčně"
     },
     {
-      "title": "Pro, 1 kamera, 50 000 fotek měsíčně",
+      "title": "Pro, 1 kamera, 50 000 kontrol měsíčně",
       "lines": [
         "Tarif Pro: 14 900 Kč",
-        "50 000 fotek × 0,15 Kč: 7 500 Kč",
-        "V ceně tarifu: vyhodnocení za 5 000 Kč",
-        "Doplatek: 7 500 Kč − 5 000 Kč = 2 500 Kč"
+        "V ceně tarifu: 25 000 kontrol",
+        "Další kontroly: 25 000 × 0,15 Kč = 3 750 Kč"
       ],
-      "total": "Celkem 17 400 Kč měsíčně"
+      "total": "Celkem 18 650 Kč měsíčně"
     }
   ],
   "pricesAtWriting": {
@@ -122,11 +121,11 @@
     "tiers": {
       "Standard": {
         "price": "9 900 Kč",
-        "photoPrice": "Kontrola z jedné fotky: 0,15 Kč za každou fotku od první"
+        "visionPrice": "0,15 Kč za kontrolu"
       },
       "Pro": {
         "price": "14 900 Kč",
-        "photoPrice": "Kontrola z jedné fotky: vyhodnocení za 5 000 Kč měsíčně v ceně (asi 33 000 fotek). Další fotka 0,15 Kč"
+        "visionPrice": "25 000 kontrol měsíčně v ceně, další 0,15 Kč"
       }
     }
   },

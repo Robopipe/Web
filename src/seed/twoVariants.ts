@@ -4,6 +4,7 @@ import path from 'node:path'
 import { markdownToLexical } from '@/jobs/markdown'
 import type { Locale } from '@/i18n/routing'
 import { PRICING_SLUGS, PRIVACY_SLUGS } from '@/lib/paths'
+import { VISION_ROW_ID } from '@/lib/variantComparison'
 import type { Faq, Header, Page } from '@/payload-types'
 
 import type { SeoGeoClient } from './remoteClient'
@@ -18,7 +19,7 @@ import type { SeoGeoClient } from './remoteClient'
 export type TwoVariantsCopy = {
   /**
    * Comparison of the two variants. Not on the website since pricing round 1 (10. 12.): the seed
-   * removes the block. The catalogue PDF test still uses it as the facts of the two variants.
+   * removes the block. The catalogue PDF reads it as the facts of the variants (round 2).
    */
   comparison: {
     heading: string
@@ -45,16 +46,29 @@ export type TwoVariantsCopy = {
   }
   catalogueForm: { heading: string; text: string }
   catalogueSettings: { emailSubject: string; emailBody: string; newsletterConsentText: string }
-  /** `old` is a whole string field or the whole text of one Lexical text node. */
-  replacements: { slug: string; old: string; new: string }[]
-  /** A Markdown paragraph at the end of the first content block of the page. */
-  appends: { slug: string; markdown: string }[]
-  privacy: { markdown: string }
+  /**
+   * `old` is a whole string field or the whole text of one Lexical text node. `previous` lists
+   * earlier `new` texts (pricing round 2): a database that already has one of them gets `new`.
+   */
+  replacements: { slug: string; old: string; new: string; previous?: string[] }[]
+  /**
+   * A Markdown paragraph at the end of the first content block of the page. A paragraph with the
+   * text of a `previous` version is replaced in place.
+   */
+  appends: { slug: string; markdown: string; previous?: string[] }[]
+  privacy: { markdown: string; previous?: string[] }
   /**
    * `key` pairs the cs and en entries. An entry with `pages` (cs only) creates the FAQ when no
-   * FAQ has the question and adds it to the first FAQ block of each page.
+   * FAQ has the question and adds it to the first FAQ block of each page. `previousQuestions`
+   * (cs) finds a FAQ that still has an earlier question.
    */
-  faqUpdates: { key: string; question: string; answer: string; pages?: string[] }[]
+  faqUpdates: {
+    key: string
+    question: string
+    previousQuestions?: string[]
+    answer: string
+    pages?: string[]
+  }[]
   /** Header items before "Ceník", in this order. `page` is the slug in this locale. */
   navItems: { label: string; page: string }[]
 }
@@ -123,6 +137,12 @@ const afterHero = (layout: Layout): number => {
   return hero === -1 ? 0 : hero + 1
 }
 
+/** Index of the tier comparison (a `planComparison` that is not the variant comparison). */
+const tierComparisonIndex = (layout: Layout): number =>
+  layout.findIndex(
+    (block) => block.blockType === 'planComparison' && block.isVariantComparison !== true,
+  )
+
 type Step = { layout: Layout; changes: string[]; missing: string[] }
 
 /** Pass of one locale. Only the first (cs) pass may add blocks or rows. */
@@ -153,7 +173,7 @@ type LinkValue = {
  */
 export const PRICING_ROW_IDS = {
   feature: (tier: string) => `cenik_vision_${tier.toLowerCase()}`,
-  comparisonRow: 'cenik_vision_row',
+  comparisonRow: VISION_ROW_ID,
   ctaDemo: 'cenik_cta_demo',
   ctaCatalogue: 'cenik_cta_catalogue',
 } as const
@@ -171,8 +191,8 @@ const linkShape = (link: LinkValue | null | undefined) => ({
 })
 
 /**
- * Pricing page (issue #69, pricing round 1 of 10. 12.): no variant comparison, the catalogue form
- * under the hero, no photo price under the tier prices, a "Robopipe Vision" item in the Standard
+ * Pricing page (issue #69, pricing rounds 1 and 2 of 10. 12.): no variant comparison, the
+ * catalogue form right after the tier comparison (under the hero without one), no photo price under the tier prices, a "Robopipe Vision" item in the Standard
  * and Pro features and a row in the tier comparison, and the CTA banner with "book a demo" and
  * "download the catalogue". `contactPageId` is the target of "book a demo".
  */
@@ -201,16 +221,28 @@ export const applyPricing = (
     }
   }
 
-  const formIndex = step.layout.findIndex((block) => block.blockType === 'catalogueForm')
+  // Round 2: the form goes right after the tier comparison, before the installation section.
+  const formAt = (layout: Layout) => {
+    const comparison = tierComparisonIndex(layout)
+    return comparison === -1 ? afterHero(layout) : comparison + 1
+  }
+  let formIndex = step.layout.findIndex((block) => block.blockType === 'catalogueForm')
   if (formIndex === -1) {
     if (pass.canInsert) {
-      step.layout.splice(afterHero(step.layout), 0, {
+      step.layout.splice(formAt(step.layout), 0, {
         blockType: 'catalogueForm',
         ...copy.catalogueForm,
       } as Block)
-      step.changes.push('catalogue form added under the hero')
+      step.changes.push('catalogue form added after the tier comparison')
     } else notYet(pass, 'catalogue form', step)
   } else {
+    if (pass.canInsert) {
+      const [form] = step.layout.splice(formIndex, 1)
+      const at = formAt(step.layout)
+      step.layout.splice(at, 0, form)
+      if (at !== formIndex) step.changes.push('catalogue form moved after the tier comparison')
+      formIndex = at
+    }
     const block = step.layout[formIndex] as Extract<Block, { blockType: 'catalogueForm' }>
     if (block.heading !== copy.catalogueForm.heading || block.text !== copy.catalogueForm.text) {
       step.layout[formIndex] = { ...block, ...copy.catalogueForm }
@@ -440,18 +472,26 @@ export const applyTwoPaths = (
 /** Text fixes and appended paragraphs of one page in one locale. */
 export const applyTextFixes = async (
   layout: Layout,
-  fixes: { replacements: TwoVariantsCopy['replacements']; appends: { markdown: string }[] },
+  fixes: {
+    replacements: TwoVariantsCopy['replacements']
+    appends: { markdown: string; previous?: string[] }[]
+  },
   toLexical: (markdown: string) => Promise<{ root: { children: unknown[] } }>,
 ): Promise<Step> => {
   const step: Step = { layout, changes: [], missing: [] }
-  for (const { old, new: next } of fixes.replacements) {
-    const result = replaceText(step.layout, old, next)
-    if (result.found) {
+  for (const { old, new: next, previous = [] } of fixes.replacements) {
+    let found = 0
+    let done = false
+    for (const text of [old, ...previous]) {
+      const result = replaceText(step.layout, text, next)
       step.layout = result.value
-      step.changes.push(`replaced "${old.slice(0, 40)}…"`)
-    } else if (!result.done) step.missing.push(`text "${old.slice(0, 60)}…"`)
+      found += result.found
+      done ||= result.done
+    }
+    if (found) step.changes.push(`replaced "${old.slice(0, 40)}…"`)
+    else if (!done) step.missing.push(`text "${old.slice(0, 60)}…"`)
   }
-  for (const { markdown } of fixes.appends) {
+  for (const { markdown, previous = [] } of fixes.appends) {
     const nodes = (await toLexical(markdown)).root.children as Node[]
     const texts = nodes.map(plainText)
     const index = step.layout.findIndex((block) => block.blockType === 'content')
@@ -460,10 +500,25 @@ export const applyTextFixes = async (
       continue
     }
     const block = step.layout[index] as Extract<Block, { blockType: 'content' }>
-    const children = (block.content?.root.children ?? []) as Node[]
+    // A paragraph of an earlier version gets the node at the same place of the new version.
+    const older = new Map<string, Node>()
+    for (const version of previous) {
+      const oldNodes = (await toLexical(version)).root.children as Node[]
+      oldNodes.forEach((node, i) => {
+        const text = plainText(node)
+        if (nodes[i] && texts[i] !== text) older.set(text, nodes[i])
+      })
+    }
+    let replaced = false
+    const children = ((block.content?.root.children ?? []) as Node[]).map((child) => {
+      const next = older.get(plainText(child))
+      if (!next) return child
+      replaced = true
+      return next
+    })
     const present = new Set(children.map(plainText))
     const fresh = nodes.filter((_, i) => !present.has(texts[i]))
-    if (!fresh.length) continue
+    if (!fresh.length && !replaced) continue
     step.layout = step.layout.map((item, i) =>
       i === index
         ? ({
@@ -475,7 +530,7 @@ export const applyTextFixes = async (
           } as Block)
         : item,
     )
-    step.changes.push(`appended "${texts[0]?.slice(0, 40)}…"`)
+    step.changes.push(`${replaced ? 'updated' : 'appended'} "${texts[0]?.slice(0, 40)}…"`)
   }
   return step
 }
@@ -749,15 +804,18 @@ const applyFaqs = async (
           depth: 0,
         })) as Faq
       } else {
-        const { docs } = await client.find({
-          collection: 'faqs',
-          where: { question: { equals: item.question } },
-          locale,
-          fallbackLocale: false,
-          depth: 0,
-          limit: 1,
-        })
-        faq = (docs[0] as Faq | undefined) ?? null
+        for (const question of [item.question, ...(item.previousQuestions ?? [])]) {
+          const { docs } = await client.find({
+            collection: 'faqs',
+            where: { question: { equals: question } },
+            locale,
+            fallbackLocale: false,
+            depth: 0,
+            limit: 1,
+          })
+          faq = (docs[0] as Faq | undefined) ?? null
+          if (faq) break
+        }
       }
 
       const answer = await toLexical(item.answer)

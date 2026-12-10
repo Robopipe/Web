@@ -11,7 +11,8 @@ import { cleanupTestUser, seedTestUser, testUser } from '../helpers/seedUser'
 /**
  * Issue #69: two inspection variants on the home page, the catalogue form on the pricing page
  * and in the footer. Pricing round 1 (10. 12.) removed the variant comparison from the pricing
- * page. Needs a local database after `pnpm seed:two-variants` and
+ * page. Round 2 moved the catalogue form after the tier comparison and replaced three pricing
+ * FAQs. Needs a local database after `pnpm seed:two-variants` and
  * `pnpm catalogue:upload` (a PDF per language), and a server at E2E_BASE_URL. Test leads use a
  * koala42.com email (testLead) and are deleted after the run.
  */
@@ -22,33 +23,75 @@ const PAGES = {
   cs: {
     pricing: '/cs/cenik',
     home: '/cs',
-    variants: ['Kontrola z jedné fotky', 'Kontrola v taktu linky'],
+    variants: ['Robopipe Vision', 'Kontrola v taktu linky'],
+    oldName: 'Kontrola z jedné fotky',
+    comparison: 'Porovnání tarifů',
+    installation: 'V tarifu Pro kameru namontujeme a převezmeme servis',
+    faqs: [
+      'Kam jdou snímky z kontroly?',
+      'Kolik stojí Robopipe Vision?',
+      'Kdy Robopipe Vision nestačí?',
+    ],
+    oldFaqs: ['Kolik stojí vyhodnocení fotky?', 'Jak přejít na druhou variantu kontroly?'],
     twoPaths: 'Dvě cesty ke kontrole kvality',
     links: ['/cs/kamerova-kontrola-kusova-vyroba', '/cs/kamerova-kontrola-kvality'],
     vision: {
       href: '/cs/robopipe-vision',
-      features: ['Robopipe Vision (0,15 Kč / kontrolu)', 'Robopipe Vision: 25 000 kontrol měsíčně v ceně'],
-      row: ['–', '0,15 Kč / kontrolu', '25 000 kontrol měsíčně v ceně', 'Individuálně'],
+      features: [
+        'Robopipe Vision: 0,15 Kč za kontrolu',
+        'Robopipe Vision: 25 000 kontrol měsíčně v ceně, další 0,15 Kč',
+      ],
+      // PlanComparison shows any dash value as "–", like the other empty cells.
+      row: [
+        '–',
+        '0,15 Kč za kontrolu',
+        '25 000 kontrol měsíčně v ceně, další 0,15 Kč',
+        'Individuálně',
+      ],
     },
-    cta: { heading: 'Pomůžeme vám vybrat vhodný tarif', demo: 'Domluvit demo', demoHref: '/cs/kontakt' },
+    cta: {
+      heading: 'Pomůžeme vám vybrat vhodný tarif',
+      demo: 'Domluvit demo',
+      demoHref: '/cs/kontakt',
+    },
     catalogue: { button: 'Stáhnout katalog', text: 'Parametry a ceník v jednom PDF.' },
   },
   en: {
     pricing: '/en/pricing',
     home: '/en',
-    variants: ['One-Photo Inspection', 'Line-Speed Inspection'],
+    variants: ['Robopipe Vision', 'Line-Speed Inspection'],
+    oldName: 'One-Photo Inspection',
+    comparison: 'Compare plans',
+    installation: 'On-site installation and support included with Pro',
+    faqs: [
+      'Where do inspection images go?',
+      'How much does Robopipe Vision cost?',
+      'When is Robopipe Vision not enough?',
+    ],
+    oldFaqs: [
+      'How much does photo evaluation cost?',
+      'How do we switch to the other inspection variant?',
+    ],
     twoPaths: 'Two ways to inspect quality',
     links: ['/en/camera-quality-control-small-batch-production', '/en/camera-quality-inspection'],
     vision: {
       href: '/en/robopipe-vision',
       features: [
-        'Robopipe Vision (€0.006 / inspection)',
-        'Robopipe Vision: 25,000 inspections per month included',
+        'Robopipe Vision: €0.006 per inspection',
+        'Robopipe Vision: 25,000 inspections per month included, then €0.006 each',
       ],
-      row: ['–', '€0.006 / inspection', '25,000 inspections per month included', 'Custom'],
+      row: [
+        '–',
+        '€0.006 per inspection',
+        '25,000 inspections per month included, then €0.006 each',
+        'Custom',
+      ],
     },
     cta: { heading: 'Help choosing the right plan', demo: 'Book a demo', demoHref: '/en/contact' },
-    catalogue: { button: 'Download the catalogue', text: 'Parameters and the price list in one PDF.' },
+    catalogue: {
+      button: 'Download the catalogue',
+      text: 'Parameters and the price list in one PDF.',
+    },
   },
 } as const
 
@@ -132,7 +175,7 @@ for (const locale of ['cs', 'en'] as const) {
     await page.goto(p.pricing)
     await expect(page.locator('#variants')).toHaveCount(0)
     await expect(page.getByTestId('tier-photo-price')).toHaveCount(0)
-    await expect(page.getByText(p.variants[0], { exact: true })).toHaveCount(0)
+    await expect(page.getByText(p.oldName)).toHaveCount(0)
 
     // One item per Standard and Pro card. "Robopipe Vision" is the link, the rest is text.
     for (const text of p.vision.features) {
@@ -142,13 +185,38 @@ for (const locale of ['cs', 'en'] as const) {
       await expect(link).toHaveAttribute('href', p.vision.href)
     }
 
-    const row = page.locator('tr', { has: page.getByRole('rowheader', { name: 'Robopipe Vision' }) })
+    const row = page.locator('tr', {
+      has: page.getByRole('rowheader', { name: 'Robopipe Vision' }),
+    })
     await expect(row).toHaveCount(1)
     await expect(row.getByRole('link', { name: 'Robopipe Vision' })).toHaveAttribute(
       'href',
       p.vision.href,
     )
     await expect(row.locator('td')).toHaveText(p.vision.row.map((value) => value))
+  })
+
+  test(`pricing round 2 (${locale}): catalogue form after the tier comparison, new FAQs`, async ({
+    page,
+  }) => {
+    await page.goto(p.pricing)
+    // Document order of the section headings: comparison, catalogue form, installation.
+    // Locators, not page.evaluate: the transpiler adds helpers that do not exist in the page.
+    const headings = (await page.locator('main h2').allTextContents()).map((text) => text.trim())
+    const form = (await page.locator('#catalogue h2').textContent())?.trim() ?? ''
+    const order = [p.comparison, form, p.installation].map((text) => headings.indexOf(text))
+    expect(order.every((index) => index >= 0)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(order[1]).toBe(order[0] + 1)
+    expect(order[2]).toBe(order[1] + 1)
+
+    for (const question of p.faqs) {
+      await expect(page.getByText(question, { exact: true })).toHaveCount(1)
+    }
+    for (const question of p.oldFaqs) {
+      await expect(page.getByText(question, { exact: true })).toHaveCount(0)
+    }
+    await expect(page.getByText(/33 000|33,000|5 000 Kč|€200/)).toHaveCount(0)
   })
 
   test(`pricing round 1 (${locale}): the dark section books a demo and opens the catalogue`, async ({
@@ -191,7 +259,9 @@ for (const locale of ['cs', 'en'] as const) {
     }
   })
 
-  test(`change 30. 11. (${locale}): the footer links both pages, as the cards`, async ({ page }) => {
+  test(`change 30. 11. (${locale}): the footer links both pages, as the cards`, async ({
+    page,
+  }) => {
     // Issue #70 (round 2) took the production types out of the menu. The footer "Řešení"
     // column keeps them. headerMenu.e2e.spec.ts tests the header.
     await page.goto(p.home)

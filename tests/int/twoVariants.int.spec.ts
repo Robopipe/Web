@@ -140,14 +140,41 @@ describe('seed:two-variants', () => {
     }
   })
 
-  it('photo price: cs texts in Kč, en texts in € like the en plan prices', () => {
+  it('Robopipe Vision price: cs texts in Kč, en texts in € like the en plan prices', () => {
     const texts = (c: TwoVariantsCopy) =>
       JSON.stringify([c.pricing, c.replacements.map((r) => r.new), c.faqUpdates])
     expect(texts(copy.cs)).toContain('0,15 Kč')
+    expect(texts(copy.cs)).toContain('25 000 kontrol')
     expect(texts(copy.cs)).not.toContain('€')
     expect(texts(copy.en)).toContain('€0.006')
-    expect(texts(copy.en)).toContain('€200')
-    expect(texts(copy.en)).not.toMatch(/CZK|Kč/)
+    expect(texts(copy.en)).toContain('25,000 inspections')
+    expect(texts(copy.en)).not.toMatch(/CZK|Kč|€200/)
+  })
+
+  it('pricing round 2: no old Vision name, no old Vision price, no variant wording', () => {
+    for (const c of [copy.cs, copy.en]) {
+      // `previous` and `previousQuestions` keep the old texts on purpose; `comparison` feeds the
+      // catalogue PDF only.
+      const { comparison, ...rest } = c
+      // `old` is the production text before #69, `key` only pairs cs and en.
+      const skip = ['previous', 'previousQuestions', 'old', 'key']
+      const texts = JSON.stringify(rest, (key, value) => (skip.includes(key) ? undefined : value))
+      // "z jedné fotky správného kusu" is about the photo, not the old name.
+      expect(texts).not.toMatch(/kontrol\w* z jedné fotky|One-Photo/i)
+      expect(texts).not.toMatch(/33 000|33,000|5 000 Kč|€200/)
+      expect(texts).not.toMatch(/variant/i)
+      expect(comparison.columns[0]).toBe('Robopipe Vision')
+    }
+    expect(copy.cs.faqUpdates.map((faq) => faq.question).slice(-3)).toEqual([
+      'Kam jdou snímky z kontroly?',
+      'Kolik stojí Robopipe Vision?',
+      'Kdy Robopipe Vision nestačí?',
+    ])
+    expect(copy.en.faqUpdates.map((faq) => faq.question).slice(-3)).toEqual([
+      'Where do inspection images go?',
+      'How much does Robopipe Vision cost?',
+      'When is Robopipe Vision not enough?',
+    ])
   })
 
   it('criteria 3 and 4: the new texts use the variant names and "within 5 seconds"', () => {
@@ -158,8 +185,8 @@ describe('seed:two-variants', () => {
       expect(texts).not.toMatch(/až 5 sekund|up to 5 seconds|10 sekund|10 seconds/i)
       expect(texts).not.toMatch(/CAD/)
     }
-    expect(JSON.stringify(copy.cs)).toContain('Kontrola z jedné fotky')
-    expect(JSON.stringify(copy.en)).toContain('One-Photo Inspection')
+    expect(JSON.stringify(copy.cs)).toContain('Robopipe Vision')
+    expect(JSON.stringify(copy.en)).toContain('Robopipe Vision')
   })
 
   it('replaceText swaps whole strings only and sees a repeated run', () => {
@@ -231,16 +258,17 @@ describe('seed:two-variants', () => {
       (block) => block.blockType === 'planComparison' && !block.isVariantComparison,
     ) as Of<'planComparison'>
 
-  it('cs pass: removes the variants, keeps the form under the hero, adds the Vision items', () => {
+  it('cs pass: removes the variants, moves the form after the tiers table, adds Vision', () => {
     const first = applyPricing(pricingLayout(), copy.cs, cs, CONTACT_ID)
     expect(first.missing).toEqual([])
     expect(first.layout.map((block) => block.blockType)).toEqual([
       'hero',
-      'catalogueForm',
       'pricingTable',
       'planComparison',
+      'catalogueForm',
       'ctaBanner',
     ])
+    expect(first.changes).toContain('catalogue form moved after the tier comparison')
     expect(blockOf(first.layout, 'catalogueForm').text).toBe(
       'Parametry a ceník v jednom PDF. Pošleme vám ho e-mailem.',
     )
@@ -250,13 +278,13 @@ describe('seed:two-variants', () => {
     expect(tiers.map((tier) => tier.photoPrice ?? null)).toEqual([null, null, null])
     expect(tiers[0].features?.map((feature) => feature.text)).toEqual([
       'Podpora e-mailem',
-      'Robopipe Vision (0,15 Kč / kontrolu)',
+      'Robopipe Vision: 0,15 Kč za kontrolu',
     ])
     expect(tiers[0].features?.[1]).toMatchObject({ id: 'cenik_vision_standard', link: vision })
     expect(tiers[1].features).toEqual([
       expect.objectContaining({
         id: 'cenik_vision_pro',
-        text: 'Robopipe Vision: 25 000 kontrol měsíčně v ceně',
+        text: 'Robopipe Vision: 25 000 kontrol měsíčně v ceně, další 0,15 Kč',
       }),
     ])
     expect(tiers[2].features ?? []).toEqual([])
@@ -265,9 +293,9 @@ describe('seed:two-variants', () => {
     expect(rows.map((row) => row.label)).toEqual(['Kamery', 'Robopipe Vision'])
     expect(rows[1]).toMatchObject({ id: 'cenik_vision_row', link: vision })
     expect(rows[1].values?.map((cell) => cell.value)).toEqual([
-      '–',
-      '0,15 Kč / kontrolu',
-      '25 000 kontrol měsíčně v ceně',
+      '—',
+      '0,15 Kč za kontrolu',
+      '25 000 kontrol měsíčně v ceně, další 0,15 Kč',
       'Individuálně',
     ])
 
@@ -299,13 +327,30 @@ describe('seed:two-variants', () => {
     expect(second.layout).toEqual(first.layout)
   })
 
-  it('adds the catalogue form under the hero when the page has none', () => {
+  it('adds the catalogue form after the tier comparison when the page has none', () => {
     const layout = pricingLayout().filter((block) => block.blockType !== 'catalogueForm')
     const step = applyPricing(layout, copy.cs, cs, CONTACT_ID)
-    expect(step.layout.map((block) => block.blockType).slice(0, 2)).toEqual([
+    expect(step.layout.map((block) => block.blockType)).toEqual([
       'hero',
+      'pricingTable',
+      'planComparison',
       'catalogueForm',
+      'ctaBanner',
     ])
+    // Without a tier comparison the form goes under the hero.
+    const bare = applyPricing(pricingLayout().slice(0, 1), copy.cs, cs, CONTACT_ID)
+    expect(bare.layout.map((block) => block.blockType)).toEqual(['hero', 'catalogueForm'])
+  })
+
+  it('round 1 layout (form under the hero): the form moves once, the en pass never moves it', () => {
+    const round1 = applyPricing(pricingLayout(), copy.cs, cs, CONTACT_ID).layout
+    const form = round1.find((block) => block.blockType === 'catalogueForm')!
+    const underHero = [round1[0], form, ...round1.slice(1).filter((block) => block !== form)]
+    const enStep = applyPricing(underHero, copy.en, en, CONTACT_ID)
+    expect(enStep.layout.map((block) => block.blockType)[1]).toBe('catalogueForm')
+    const step = applyPricing(underHero, copy.cs, cs, CONTACT_ID)
+    expect(step.changes).toEqual(['catalogue form moved after the tier comparison'])
+    expect(step.layout).toEqual(round1)
   })
 
   it('the en pass fills the rows from cs and never adds or removes a block or row', () => {
@@ -326,11 +371,11 @@ describe('seed:two-variants', () => {
     expect(step.layout).toHaveLength(csLayout.length)
     const tiers = blockOf(step.layout, 'pricingTable').tiers ?? []
     expect(tiers[0].features?.[1]).toMatchObject({
-      text: 'Robopipe Vision (€0.006 / inspection)',
+      text: 'Robopipe Vision: €0.006 per inspection',
       link: { label: 'Robopipe Vision', url: '/en/robopipe-vision' },
     })
     expect(tiers[1].features?.[0].text).toBe(
-      'Robopipe Vision: 25,000 inspections per month included',
+      'Robopipe Vision: 25,000 inspections per month included, then €0.006 each',
     )
     expect(blockOf(step.layout, 'ctaBanner').links?.map((row) => row.link.label)).toEqual([
       'Book a demo',
@@ -339,9 +384,9 @@ describe('seed:two-variants', () => {
     const rows = tableOf(step.layout).groups?.[0].rows ?? []
     expect(rows.map((row) => row.id)).toEqual(['r1', 'cenik_vision_row'])
     expect(rows[1].values?.map((cell) => cell.value)).toEqual([
-      '–',
-      '€0.006 / inspection',
-      '25,000 inspections per month included',
+      '—',
+      '€0.006 per inspection',
+      '25,000 inspections per month included, then €0.006 each',
       'Custom',
     ])
 
@@ -380,7 +425,7 @@ describe('seed:two-variants', () => {
       blockType: 'featureGrid',
       blockName: TWO_PATHS_BLOCK_NAME,
       features: [
-        { title: 'Kontrola z jedné fotky', link: { type: 'internal', page: 27 } },
+        { title: 'Robopipe Vision', link: { type: 'internal', page: 27 } },
         { title: 'Kontrola v taktu linky', link: { type: 'internal', page: 20 } },
       ],
     })
@@ -491,5 +536,36 @@ describe('seed:two-variants', () => {
       toLexical,
     )
     expect(broken.missing).toEqual(['text "Z…"'])
+  })
+
+  it('round 2: a previous text or paragraph is replaced in place, once', async () => {
+    const toLexical = async (markdown: string) => ({
+      root: {
+        children: markdown
+          .split('\n\n')
+          .map((text) => ({ type: 'paragraph', children: [{ type: 'text', text }] })),
+      },
+    })
+    const paragraph = (text: string) => ({ type: 'paragraph', children: [{ type: 'text', text }] })
+    const layout = [
+      {
+        blockType: 'content',
+        content: { root: { children: [paragraph('B1'), paragraph('X'), paragraph('P2')] } },
+      },
+    ] as unknown as Layout
+    const fixes = {
+      replacements: [{ slug: 'x', old: 'A', new: 'B2', previous: ['B1'] }],
+      appends: [{ markdown: 'X\n\nQ2', previous: ['X\n\nP2'] }],
+    }
+    const first = await applyTextFixes(layout, fixes, toLexical)
+    expect(first.missing).toEqual([])
+    const texts = (l: Layout) =>
+      JSON.stringify(l)
+        .match(/"text":"[^"]*"/g)
+        ?.map((t) => t.slice(8, -1))
+    expect(texts(first.layout)).toEqual(['B2', 'X', 'Q2'])
+    const second = await applyTextFixes(first.layout, fixes, toLexical)
+    expect(second.changes).toEqual([])
+    expect(second.missing).toEqual([])
   })
 })

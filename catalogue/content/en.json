@@ -6,7 +6,7 @@
     "heading": "Camera quality inspection you set up yourself",
     "lead": "Robopipe inspects products with an industrial AI camera. It offers two inspection variants that differ in evaluation speed, setup input and where images are processed.",
     "paragraphs": [
-      "One-Photo Inspection suits manual workstations and small-batch production. Line-Speed Inspection checks every part on a running belt.",
+      "Robopipe Vision suits manual workstations and small-batch production. Line-Speed Inspection checks every part on a running belt.",
       "Both variants use the same camera and monthly plan. This catalogue helps you choose the right variant and calculate the price."
     ],
     "contentsHeading": "Contents",
@@ -23,7 +23,7 @@
     "lead": "Both variants use the same camera and the same monthly plan.",
     "cards": [
       {
-        "title": "One-Photo Inspection",
+        "title": "Robopipe Vision",
         "sentence": "Show one photo of a good part and start inspecting the same day.",
         "points": [
           "Evaluation within 5 seconds",
@@ -80,41 +80,40 @@
     "heading": "Parameters",
     "lead": "What each parameter means in practice.",
     "explanations": [
-      "With One-Photo Inspection, you check a new part from one photo. For Line-Speed Inspection, you capture a set of parts, label them and train the model.",
-      "With One-Photo Inspection, Google Cloud processes the images. With Line-Speed Inspection, the model runs on the unit at the line.",
+      "With Robopipe Vision, you check a new part from one photo. For Line-Speed Inspection, you capture a set of parts, label them and train the model.",
+      "With Robopipe Vision, Google Cloud processes the images. With Line-Speed Inspection, the model runs on the unit at the line.",
       "Within 5 seconds is enough where an operator places parts by hand. On a belt, Line-Speed Inspection checks every part within 50 ms.",
-      "One-Photo Inspection needs an internet connection. Line-Speed Inspection also works offline.",
-      "With One-Photo Inspection, every image goes to Google Cloud. With Line-Speed Inspection, images never leave the plant without your consent.",
+      "Robopipe Vision needs an internet connection. Line-Speed Inspection also works offline.",
+      "With Robopipe Vision, every image goes to Google Cloud. With Line-Speed Inspection, images never leave the plant without your consent.",
       "Both variants run on the same IP67 camera with the same monthly plan."
     ]
   },
   "pricing": {
     "heading": "Price list",
-    "lead": "Monthly price per camera. With One-Photo Inspection, photo evaluation is billed according to your plan. Line-Speed Inspection has no fee per photo.",
+    "lead": "Monthly price per camera. With Robopipe Vision, photo evaluation is billed according to your plan. Line-Speed Inspection has no fee per inspection.",
     "tierLabel": "Plan",
     "priceLabel": "Monthly price per camera",
-    "photoLabel": "One-Photo Inspection",
+    "photoLabel": "Robopipe Vision",
     "examplesHeading": "Calculation examples",
     "footnote": "Prices exclude VAT. See current pricing at robopipe.io/en/pricing."
   },
   "examples": [
     {
-      "title": "Standard, 1 camera, 10,000 photos per month",
+      "title": "Standard, 1 camera, 10,000 inspections per month",
       "lines": [
         "Standard plan: €390",
-        "10,000 photos × €0.006: €60"
+        "10,000 inspections × €0.006: €60"
       ],
       "total": "Total €450 per month"
     },
     {
-      "title": "Pro, 1 camera, 50,000 photos per month",
+      "title": "Pro, 1 camera, 50,000 inspections per month",
       "lines": [
         "Pro plan: €590",
-        "50,000 photos × €0.006: €300",
-        "Included in the plan: evaluation worth €200",
-        "Extra: €300 − €200 = €100"
+        "Included in the plan: 25,000 inspections",
+        "Additional inspections: 25,000 × €0.006 = €150"
       ],
-      "total": "Total €690 per month"
+      "total": "Total €740 per month"
     }
   ],
   "pricesAtWriting": {
@@ -122,11 +121,11 @@
     "tiers": {
       "Standard": {
         "price": "€390",
-        "photoPrice": "One-Photo Inspection: €0.006 per photo from the first one"
+        "visionPrice": "€0.006 per inspection"
       },
       "Pro": {
         "price": "€590",
-        "photoPrice": "One-Photo Inspection: evaluation worth €200 per month included (about 33,000 photos). Each additional photo €0.006"
+        "visionPrice": "25,000 inspections per month included, then €0.006 each"
       }
     }
   },

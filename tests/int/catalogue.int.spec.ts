@@ -5,10 +5,16 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import { priceDifferences, themeColors } from '../../catalogue/prices'
-import { MAX_PAGES, linkSite, renderCatalogue, type CatalogueContent } from '../../catalogue/template'
+import {
+  MAX_PAGES,
+  escapeHtml,
+  linkSite,
+  renderCatalogue,
+  type CatalogueContent,
+} from '../../catalogue/template'
 import { EMAIL_PATTERN, isValidEmail } from '@/lib/emailAddress'
 import { readTwoVariantsCopy } from '@/seed/twoVariants'
-import { variantComparisonFrom } from '@/lib/variantComparison'
+import { comparisonFromCopy } from '@/lib/variantComparison'
 
 /** Issue #69: the catalogue PDF source (criteria 4 and 9). */
 
@@ -17,76 +23,73 @@ const content = (locale: 'cs' | 'en'): CatalogueContent =>
 
 const copy = readTwoVariantsCopy()
 
-/** The comparison as the seed puts it on the pricing page. */
-const facts = (locale: 'cs' | 'en') => {
-  const { comparison } = copy[locale]
-  return variantComparisonFrom([
-    {
-      blockType: 'planComparison',
-      isVariantComparison: true,
-      heading: comparison.heading,
-      text: comparison.text,
-      columns: comparison.columns.map((name) => ({ name })),
-      groups: comparison.groups.map((group) => ({
-        label: group.label,
-        rows: group.rows.map((row) => ({
-          label: row.label,
-          values: row.values.map((value) => ({ value })),
-        })),
-      })),
-    },
-  ])!
-}
+/** The variant facts as the build reads them (seed copy, pricing round 2). */
+const facts = (locale: 'cs' | 'en') => comparisonFromCopy(copy[locale].comparison)
 
-/**
- * The tiers of the pricing page per locale: Czech prices in Kč, English prices in €. The photo
- * prices come from the PDF text (the pricing page has none since pricing round 1 of 10. 12.).
- */
-const atWriting = (locale: 'cs' | 'en', tier: string) =>
-  content(locale).pricesAtWriting.tiers[tier].photoPrice
+/** The tiers of the pricing page per locale: Czech prices in Kč, English prices in €. */
 const tiersOf = {
   cs: [
-    { name: 'Standard', price: '9 900 Kč', photoPrice: atWriting('cs', 'Standard'), cta: { label: 'x' } },
-    { name: 'Pro', price: '14 900 Kč', photoPrice: atWriting('cs', 'Pro'), cta: { label: 'x' } },
+    { name: 'Standard', price: '9 900 Kč', cta: { label: 'x' } },
+    { name: 'Pro', price: '14 900 Kč', cta: { label: 'x' } },
   ],
   en: [
-    { name: 'Standard', price: '€390', photoPrice: atWriting('en', 'Standard'), cta: { label: 'x' } },
-    { name: 'Pro', price: '€590', photoPrice: atWriting('en', 'Pro'), cta: { label: 'x' } },
+    { name: 'Standard', price: '€390', cta: { label: 'x' } },
+    { name: 'Pro', price: '€590', cta: { label: 'x' } },
   ],
 }
 const tiers = tiersOf.cs
+
+/** The "Robopipe Vision" row of the tier comparison as the seed writes it. */
+const visionOf = (locale: 'cs' | 'en'): Record<string, string> => {
+  const names = ['Open source', 'Standard', 'Pro', 'Enterprise']
+  const { values } = copy[locale].pricing.comparisonRow
+  return Object.fromEntries(names.map((name, i) => [name, values[i]]))
+}
 
 describe('catalogue', () => {
   it('criterion 9: the examples were written with the prices of the product brief', () => {
     for (const locale of ['cs', 'en'] as const) {
       expect(content(locale).pricesAtWriting.locale).toBe(locale)
-      expect(priceDifferences(content(locale).pricesAtWriting.tiers, tiersOf[locale])).toEqual([])
+      expect(
+        priceDifferences(content(locale).pricesAtWriting.tiers, tiersOf[locale], visionOf(locale)),
+      ).toEqual([])
     }
   })
 
   it('criterion 9: the example totals follow from the brief (cs in Kč, en in €)', () => {
     const standard = 9900 + 10_000 * 0.15
-    const pro = 14_900 + Math.max(0, 50_000 * 0.15 - 5000)
+    // Pro: 25 000 inspections per month included (pricing round 2).
+    const pro = 14_900 + Math.max(0, 50_000 - 25_000) * 0.15
     expect(standard).toBe(11_400)
-    expect(pro).toBe(17_400)
+    expect(pro).toBe(18_650)
     const [cs1, cs2] = content('cs').examples
     expect(cs1.total).toContain('11 400 Kč')
-    expect(cs2.total).toContain('17 400 Kč')
+    expect(cs2.total).toContain('18 650 Kč')
     const [en1, en2] = content('en').examples
     expect(390 + 10_000 * 0.006).toBeCloseTo(450)
-    expect(590 + Math.max(0, 50_000 * 0.006 - 200)).toBeCloseTo(690)
+    expect(590 + Math.max(0, 50_000 - 25_000) * 0.006).toBeCloseTo(740)
     expect(en1.total).toContain('€450')
-    expect(en2.total).toContain('€690')
+    expect(en2.total).toContain('€740')
+    for (const locale of ['cs', 'en'] as const) {
+      expect(JSON.stringify(content(locale))).not.toMatch(
+        /jedné fotky|One-Photo|33 000|33,000|5 000 Kč|€200/,
+      )
+    }
     expect(JSON.stringify(content('en'))).not.toMatch(/CZK|Kč/)
   })
 
   it('reports a changed admin price, so nobody ships old examples', () => {
     const changed = [{ ...tiers[0], price: '10 900 Kč' }, tiers[1]]
-    expect(priceDifferences(content('cs').pricesAtWriting.tiers, changed)).toEqual([
+    expect(priceDifferences(content('cs').pricesAtWriting.tiers, changed, visionOf('cs'))).toEqual([
       '"Standard" price: examples use "9 900 Kč", admin has "10 900 Kč"',
     ])
-    expect(priceDifferences(content('cs').pricesAtWriting.tiers, [tiers[0]])).toEqual([
-      'tier "Pro" is missing in the admin',
+    expect(
+      priceDifferences(content('cs').pricesAtWriting.tiers, [tiers[0]], visionOf('cs')),
+    ).toEqual(['tier "Pro" is missing in the admin'])
+    expect(
+      priceDifferences(content('cs').pricesAtWriting.tiers, tiers, { ...visionOf('cs'), Pro: 'x' }),
+    ).toEqual([
+      '"Pro" Robopipe Vision price: examples use "25 000 kontrol měsíčně v ceně, další 0,15 Kč", admin has "x"',
     ])
   })
 
@@ -98,26 +101,32 @@ describe('catalogue', () => {
     expect(colors).not.toHaveProperty('*')
   })
 
-  it.each(['cs', 'en'] as const)('%s: renders 6 pages with the admin facts and no old names', (locale) => {
-    const html = renderCatalogue({
-      locale,
-      content: content(locale),
-      facts: facts(locale),
-      tiers: tiersOf[locale],
-      references: [{ customer: 'A <b>', title: 'T', excerpt: null }],
-      contact: { email: 'info@example.com', phone: null },
-      tokens: { brand: '#cef94c' },
-      logoSvg: '<svg></svg>',
-      css: '',
-    })
-    expect(html.match(/<section class="page/g)).toHaveLength(MAX_PAGES)
-    expect(html).toContain('--color-brand: #cef94c;')
-    expect(html).toContain('A &lt;b&gt;')
-    for (const row of facts(locale).rows) expect(html).toContain(row.values[0])
-    expect(html).toContain(tiersOf[locale][1].photoPrice)
-    expect(html).toContain('Jan Jelínek')
-    expect(html).not.toMatch(/online model|offline model|až 5 sekund|up to 5 seconds|10 sekund|10 seconds/i)
-  })
+  it.each(['cs', 'en'] as const)(
+    '%s: renders 6 pages with the admin facts and no old names',
+    (locale) => {
+      const html = renderCatalogue({
+        locale,
+        content: content(locale),
+        facts: facts(locale),
+        tiers: tiersOf[locale],
+        visionPrices: visionOf(locale),
+        references: [{ customer: 'A <b>', title: 'T', excerpt: null }],
+        contact: { email: 'info@example.com', phone: null },
+        tokens: { brand: '#cef94c' },
+        logoSvg: '<svg></svg>',
+        css: '',
+      })
+      expect(html.match(/<section class="page/g)).toHaveLength(MAX_PAGES)
+      expect(html).toContain('--color-brand: #cef94c;')
+      expect(html).toContain('A &lt;b&gt;')
+      for (const row of facts(locale).rows) expect(html).toContain(row.values[0])
+      expect(html).toContain(escapeHtml(visionOf(locale).Pro))
+      expect(html).toContain('Jan Jelínek')
+      expect(html).not.toMatch(
+        /online model|offline model|až 5 sekund|up to 5 seconds|10 sekund|10 seconds/i,
+      )
+    },
+  )
 
   it('the cards repeat the facts of the website cards', () => {
     for (const locale of ['cs', 'en'] as const) {

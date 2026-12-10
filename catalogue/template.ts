@@ -42,7 +42,7 @@ export type CatalogueContent = {
   /** Prices the examples were written with. The build stops when the admin prices differ. */
   pricesAtWriting: {
     locale: 'cs' | 'en'
-    tiers: Record<string, { price: string; photoPrice: string }>
+    tiers: Record<string, { price: string; visionPrice: string }>
   }
   contact: {
     heading: string
@@ -60,10 +60,12 @@ export type CatalogueReference = { customer: string; title: string; excerpt?: st
 export type CatalogueData = {
   locale: 'cs' | 'en'
   content: CatalogueContent
-  /** The variant comparison of the pricing page (admin). */
+  /** The variant facts (seed copy `comparison`, the pricing page has no such block). */
   facts: VariantComparison
   /** Tiers of the pricing page (admin). */
   tiers: PricingTier[]
+  /** Robopipe Vision price per tier name: the row of the tier comparison (admin). */
+  visionPrices: Record<string, string>
   references: CatalogueReference[]
   contact: { email?: string | null; phone?: string | null }
   /** `--color-*` values of the website theme, without the prefix. */
@@ -95,7 +97,8 @@ export const linkSite = (text: string): string =>
 
 const mailLink = (email: string) => `<a href="mailto:${e(email)}">${e(email)}</a>`
 
-const phoneLink = (phone: string) => `<a href="tel:${e(phone.replace(/[^+\d]/g, ''))}">${e(phone)}</a>`
+const phoneLink = (phone: string) =>
+  `<a href="tel:${e(phone.replace(/[^+\d]/g, ''))}">${e(phone)}</a>`
 
 const list = (items: string[], className = 'points') =>
   `<ul class="${className}">${items.map((item) => `<li>${e(item)}</li>`).join('')}</ul>`
@@ -208,7 +211,7 @@ export const renderCatalogue = (data: CatalogueData): string => {
       .map(
         (tier) => `<tr><th scope="row">${e(tier.name)}</th>
         <td class="price">${e(tier.price)}${tier.period ? ` <span>${e(tier.period)}</span>` : ''}</td>
-        <td>${e(tier.photoPrice ?? '')}</td></tr>`,
+        <td>${e(data.visionPrices[tier.name] ?? '')}</td></tr>`,
       )
       .join('')}</tbody>
   </table>
