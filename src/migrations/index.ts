@@ -27,6 +27,7 @@ import * as migration_20261210_142059_vision_diagram_mobile from './20261210_142
 import * as migration_20261210_181738_industry_section_link from './20261210_181738_industry_section_link'
 import * as migration_20261211_132422_hero_locale_image from './20261211_132422_hero_locale_image'
 import * as migration_20261211_152051_case_study_sections from './20261211_152051_case_study_sections'
+import * as migration_20261211_190000_header_submenu_data from './20261211_190000_header_submenu_data'
 
 export const migrations = [
   {
@@ -173,5 +174,10 @@ export const migrations = [
     up: migration_20261211_152051_case_study_sections.up,
     down: migration_20261211_152051_case_study_sections.down,
     name: '20261211_152051_case_study_sections',
+  },
+  {
+    up: migration_20261211_190000_header_submenu_data.up,
+    down: migration_20261211_190000_header_submenu_data.down,
+    name: '20261211_190000_header_submenu_data',
   },
 ]

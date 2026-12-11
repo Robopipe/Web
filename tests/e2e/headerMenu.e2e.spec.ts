@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 /**
  * Issue #70: main menu. Five items between the logo and the right block ("Kontakt" last, Filip 10. 12.), a "Řešení" submenu on click and on
  * mouse hover (W3C Disclosure Navigation Menu) with industry cards and tasks, a full-screen
- * mobile menu and a quiet language switch in the header. Needs the data of migration 20261209_151204_header_submenu_industries (or the seed).
+ * mobile menu and a quiet language switch in the header. Needs the data of migration 20261211_190000_header_submenu_data (or the seed).
  */
 
 /** Each industry card leads to the page of its industry (seed:industry-pages, Filip 10. 12.). */
