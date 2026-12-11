@@ -2057,7 +2057,7 @@ Under the GDPR you have the right to access, correct, delete and port your data,
         {
           id: 'soc_li',
           platform: 'linkedin' as const,
-          url: 'https://www.linkedin.com/company/robopipe',
+          url: 'https://www.linkedin.com/company/robopipe-io',
         },
       ],
       defaultSeo: {
