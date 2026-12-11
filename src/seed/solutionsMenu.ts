@@ -219,6 +219,41 @@ const relinkIndustries = (
   }
 }
 
+/**
+ * The task group with a page for every task link (cs pass). Deleting a page sets the link
+ * page to null (foreign key ON DELETE SET NULL), and the header hides a link without a page.
+ * This happened on 11. 12. 2026: the page "Kontrola etiket" was created again with a new ID
+ * and the task disappeared from the menu. A link that leads to a page stays as it is.
+ * Null: nothing to change.
+ */
+const relinkTasks = (
+  item: NavItem,
+  wanted: NavItem,
+): { item: NavItem; changes: string[] } | null => {
+  const group = item.groups?.find((g) => g.id === TASK_GROUP_ID)
+  const wantedGroup = wanted.groups?.find((g) => g.id === TASK_GROUP_ID)
+  if (!group || !wantedGroup) return null
+  const wantedLinks = new Map((wantedGroup.links ?? []).map((entry) => [entry.id, entry]))
+  const changes: string[] = []
+  const links = (group.links ?? []).map((entry) => {
+    const want = wantedLinks.get(entry.id)
+    if (!want || entry.link?.type !== 'internal' || pageIdOf(entry.link.page) !== null) {
+      return entry
+    }
+    const page = pageIdOf(want.link.page)
+    changes.push(`task "${entry.link.label || want.link.label}" links to page ${page}`)
+    return { ...entry, link: { ...entry.link, page } }
+  })
+  if (!changes.length) return null
+  return {
+    item: {
+      ...item,
+      groups: (item.groups ?? []).map((g) => (g.id === TASK_GROUP_ID ? { ...g, links } : g)),
+    },
+    changes,
+  }
+}
+
 const internalLink = (label: string, page: number) => ({
   label,
   type: 'internal' as const,
@@ -336,7 +371,9 @@ export const applySolutionsMenu = (
   // The cs pass sets the targets of the industry cards. They are the same in every locale.
   const relinked = canInsert ? relinkIndustries(current, wanted) : null
   if (relinked) changes.push(...relinked.changes)
-  const base = relinked?.item ?? current
+  const relinkedTasks = canInsert ? relinkTasks(relinked?.item ?? current, wanted) : null
+  if (relinkedTasks) changes.push(...relinkedTasks.changes)
+  const base = relinkedTasks?.item ?? relinked?.item ?? current
   const fill = (value: string | null | undefined, label: string): string => {
     if (value) return value
     changes.push(`label "${label}"`)

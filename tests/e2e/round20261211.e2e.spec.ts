@@ -222,3 +222,97 @@ test.describe('5. section headings centred and narrower, content at the containe
     expect(await heading.evaluate((el) => getComputedStyle(el).textAlign)).not.toBe('center')
   })
 })
+
+/**
+ * 6. 15:37: the title block of a case study (logo, industry, h1, excerpt, results) is centred in
+ *    the narrower column of the section headings, as on the case study list and the home page.
+ */
+test.describe('6. case study title centred and narrower', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  const STUDIES = [
+    '/cs/case-studies/crocodille-kvalita-na-lince',
+    '/cs/case-studies/wolfberry-pocitani-kapsli',
+    '/cs/case-studies/ai-tagovani-produktu',
+    '/cs/case-studies/mg-servis-kontrola-baleni',
+    '/en/case-studies/crocodille-line-quality',
+    '/en/case-studies/mg-servis-packaging-checks',
+  ]
+
+  for (const path of STUDIES) {
+    test(path, async ({ page }) => {
+      expect((await page.goto(path))?.status()).toBe(200)
+      const headerBox = await page.locator('header .container-site').first().boundingBox()
+      const centre = headerBox!.x + headerBox!.width / 2
+      const title = page.locator('main [data-case-study-header]')
+      const box = (await title.boundingBox())!
+      expect(box.width).toBeLessThanOrEqual(672.5)
+      expect(Math.abs(box.x + box.width / 2 - centre)).toBeLessThanOrEqual(1)
+      const h1 = title.locator('h1')
+      await expect(h1).toBeVisible()
+      expect(await h1.evaluate((el) => getComputedStyle(el).textAlign)).toBe('center')
+    })
+  }
+
+  test('the case study list has the same title column', async ({ page }) => {
+    await page.goto('/cs/case-studies')
+    const box = (await page.locator('main h1').boundingBox())!
+    const headerBox = (await page.locator('header .container-site').first().boundingBox())!
+    expect(box.width).toBeLessThanOrEqual(672.5)
+    expect(
+      Math.abs(box.x + box.width / 2 - (headerBox.x + headerBox.width / 2)),
+    ).toBeLessThanOrEqual(1)
+  })
+})
+
+/**
+ * 7. 15:37: "Podle úlohy" lost "Kontrola etiket". A test deleted and created the page again,
+ *    the header link kept no page and the header hid it. All five tasks, cs and en, desktop
+ *    and phone.
+ */
+test.describe('7. all five tasks in the Solutions menu', () => {
+  const TASKS = {
+    cs: [
+      'Detekce vad',
+      'Počítání kusů',
+      'Kontrola etiket',
+      'Kompletnost balení',
+      'Automatické označování snímků',
+    ],
+    en: [
+      'Defect detection',
+      'Part counting',
+      'Label inspection',
+      'Packaging completeness',
+      'Auto annotation',
+    ],
+  }
+  const TITLE = { cs: 'Podle úlohy', en: 'By task' }
+  const BUTTON = { cs: 'Řešení', en: 'Solutions' }
+
+  for (const locale of ['cs', 'en'] as const) {
+    test(`${locale}: desktop`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(`/${locale}`)
+      const nav = page.locator('header nav').first()
+      await nav.getByRole('button', { name: BUTTON[locale] }).click()
+      const group = nav
+        .locator('div, section')
+        .filter({ hasText: TITLE[locale] })
+        .locator('ul')
+        .last()
+      await expect(group.getByRole('link')).toHaveText(TASKS[locale])
+    })
+
+    test(`${locale}: phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto(`/${locale}`)
+      await page.getByRole('button', { name: 'Menu', exact: true }).click()
+      const panel = page.locator('#mobile-menu')
+      await panel.getByRole('button', { name: BUTTON[locale] }).click()
+      for (const task of TASKS[locale]) {
+        await expect(panel.getByRole('link', { name: task, exact: true })).toBeVisible()
+      }
+    })
+  }
+})

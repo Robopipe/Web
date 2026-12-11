@@ -108,8 +108,10 @@ export default async function CaseStudyPage({ params }: Props) {
             ← {t('backToList')}
           </Link>
 
-          <header className="mt-6">
-            <div className="mb-5 flex flex-wrap items-center gap-3">
+          {/* Centred in the narrower column of SectionHeading, as the listing and the home page
+              (Filip 11. 12. 2026, issue #69). */}
+          <header className="mx-auto mt-6 max-w-2xl text-center" data-case-study-header="">
+            <div className="mb-5 flex flex-wrap items-center justify-center gap-3">
               {hasLogo && (
                 <Media
                   media={caseStudy.customerLogo}
@@ -123,7 +125,11 @@ export default async function CaseStudyPage({ params }: Props) {
             {caseStudy.excerpt && (
               <p className="mt-5 text-[19px] leading-[30px] text-text-60">{caseStudy.excerpt}</p>
             )}
-            <CaseStudyMetrics metrics={caseStudy.metrics} size="large" className="mt-8" />
+            <CaseStudyMetrics
+              metrics={caseStudy.metrics}
+              size="large"
+              className="mt-8 justify-center"
+            />
           </header>
         </div>
 

@@ -203,6 +203,41 @@ describe('applySolutionsMenu', () => {
     expect(applySolutionsMenu(enStep.items, en).changes).toEqual([])
   })
 
+  it('cs: a task link without a page (the page was created again) leads to the page again', () => {
+    const csItems = applySolutionsMenu(before, cs).items
+    // A deleted page: the foreign key sets the link page to null, the header hides the link.
+    const broken = csItems.map((item, i) =>
+      i === 0
+        ? {
+            ...item,
+            groups: item.groups?.map((group) => ({
+              ...group,
+              links: group.links?.map((entry) =>
+                entry.link.page === pageIds.labels
+                  ? { ...entry, link: { ...entry.link, page: null } }
+                  : entry,
+              ),
+            })),
+          }
+        : item,
+    )
+    const newPage = { ...cs, pageIds: { ...pageIds, labels: 999 } }
+    const step = applySolutionsMenu(broken, newPage)
+    expect(step.changes).toEqual(['task "Kontrola etiket" links to page 999'])
+    const tasks = step.items[0].groups?.find((group) => group.title === 'Podle úlohy')
+    expect(tasks?.links?.map((entry) => entry.link.page)).toEqual([
+      pageIds.defects,
+      pageIds.counting,
+      999,
+      pageIds.packaging,
+      pageIds.annotation,
+    ])
+    expect(applySolutionsMenu(step.items, newPage).changes).toEqual([])
+    // A task link that leads to a page stays, and the en pass does not relink.
+    expect(applySolutionsMenu(csItems, newPage).changes).toEqual([])
+    expect(applySolutionsMenu(broken, { ...en, pageIds: newPage.pageIds }).changes).toEqual([])
+  })
+
   it('keeps a label that someone edited, and en never builds the submenu', () => {
     const csItems = applySolutionsMenu(before, cs).items
     const edited = csItems.map((item, i) =>

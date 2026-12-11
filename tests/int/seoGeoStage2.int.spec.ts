@@ -7,7 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { markdownToLexical } from '@/jobs/markdown'
 import config from '@/payload.config'
 import type { Footer, Page, Post } from '@/payload-types'
+import { applyLandingLeadForm } from '@/seed/landingLeadForm'
+import { applyPageImages } from '@/seed/pageImages'
 import { applySeoGeo, hasCopyMarkers } from '@/seed/seoGeo'
+import { applyServiceVideo } from '@/seed/serviceVideo'
+import { applySolutionTextMedia } from '@/seed/solutionTextMedia'
+import { writeSolutionsMenu } from '@/seed/solutionsMenu'
 
 /**
  * Rules 1 to 9 of the stage 2 content script (docs/specs/6-seo-geo-stage2/
@@ -456,6 +461,13 @@ describe('applySeoGeo, stage 2', () => {
           solutions: (solutions ?? []).map((id) => (idOf(id) === old.id ? page.id : idOf(id)!)),
         },
       })
+      // The tests share the local database with the test web. The new page gets the later
+      // sections again, and the header task link (null after the delete) leads to it.
+      await applyServiceVideo(payload)
+      await applyLandingLeadForm(payload)
+      await applySolutionTextMedia(payload)
+      await applyPageImages(payload)
+      await writeSolutionsMenu(payload)
     }
   }
 
