@@ -90,7 +90,7 @@ export const BlogListing = async ({ locale, page, posts }: Props) => {
       {/* Light newsletter strip: the dark footer comes only after the page ending. */}
       <section className="border-t border-border-12 bg-surface-3" data-testid="blog-newsletter">
         <div className="container-site flex flex-col items-center gap-5 py-14 text-center lg:py-16">
-          <h2>{tNewsletter('heading')}</h2>
+          <h2 className="max-w-2xl">{tNewsletter('heading')}</h2>
           <p className="max-w-md text-base text-text-60">{tNewsletter('text')}</p>
           <NewsletterForm />
         </div>

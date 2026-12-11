@@ -9,6 +9,9 @@ import { expect, test, type Page } from '@playwright/test'
  *    (no UI text), the first section of the sheet metal page shows the app screen Run with the
  *    part instead of the drawing.
  * 4. The dark section of the home page has the "book a demo" button again, no catalogue button.
+ * 5. 14:46: section headings everywhere as on the home page: centred in a narrower column. The
+ *    content under them keeps the container width. A heading beside a picture or a form stays
+ *    in its column.
  */
 
 /** Content width of the header container: its client width without the side padding. */
@@ -53,7 +56,9 @@ test.describe('1. sections at the container width', () => {
       for (const value of blocks) expect(Math.abs(value - full)).toBeLessThanOrEqual(1)
       // Text-only content sections: no narrower column inside.
       await expect(
-        page.locator('section[data-block="text-media"] [class*="max-w-"]:not(.prose)'),
+        page.locator(
+          'section[data-block="text-media"] [class*="max-w-"]:not(.prose):not([data-section-heading])',
+        ),
       ).toHaveCount(0)
     })
   }
@@ -132,4 +137,88 @@ test.describe('4. home: dark section with the demo button', () => {
       await expect(banner.getByRole('link', { name: label })).toHaveAttribute('href', href)
     })
   }
+})
+
+test.describe('5. section headings centred and narrower, content at the container width', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  // Page, and the least number of section headings on it.
+  const HEADING_PAGES: [string, number][] = [
+    ['/cs', 4],
+    ['/cs/kamerova-kontrola-plechovych-dilu', 3],
+    ['/cs/detekce-vad-na-vyrobni-lince', 4],
+    ['/cs/robopipe-vision', 4],
+    ['/cs/cenik', 3],
+    ['/cs/case-studies/crocodille-kvalita-na-lince', 4],
+    ['/cs/ochrana-osobnich-udaju', 3],
+    ['/en/defect-detection', 4],
+    ['/en/pricing', 3],
+  ]
+
+  for (const [path, least] of HEADING_PAGES) {
+    test(path, async ({ page }) => {
+      expect((await page.goto(path))?.status()).toBe(200)
+      const full = await containerWidth(page)
+      const headerBox = await page.locator('header .container-site').first().boundingBox()
+      const centre = headerBox!.x + headerBox!.width / 2
+
+      const headings = await page
+        .locator('main [data-section-heading] > h2, main .section-headings > h2')
+        .evaluateAll((els) =>
+          els.map((el) => {
+            const box = el.getBoundingClientRect()
+            return {
+              text: el.textContent ?? '',
+              align: getComputedStyle(el).textAlign,
+              width: box.width,
+              centre: box.left + box.width / 2,
+            }
+          }),
+        )
+      expect(headings.length).toBeGreaterThanOrEqual(least)
+      for (const heading of headings) {
+        expect(heading.align, heading.text).toBe('center')
+        // max-w-2xl: 42rem, narrower than the container.
+        expect(heading.width, heading.text).toBeLessThanOrEqual(672.5)
+        expect(heading.width, heading.text).toBeLessThan(full - 100)
+        expect(Math.abs(heading.centre - centre), heading.text).toBeLessThanOrEqual(1)
+      }
+
+      // The content under the headings keeps the container width: rich text, FAQ list,
+      // card grids and the case study sections.
+      const content = [
+        ...(await width(page, 'main section.container-site > .prose')),
+        ...(await width(page, 'main section.container-site > div:has(> details)')),
+        ...(await width(page, 'main [data-section-heading] + .grid')),
+        ...(await width(page, 'main [data-section-heading] ~ div > .prose')),
+        ...(await width(page, 'main section[data-block="text-media"] .container-site > .grid')),
+        ...(await width(page, 'main article .container-site > section')),
+      ]
+      expect(content.length).toBeGreaterThan(0)
+      for (const value of content) expect(Math.abs(value - full)).toBeLessThanOrEqual(1)
+
+      // Every other h2 of the main content is a card title or a heading beside a picture or a
+      // form (text-media, industry section, catalogue form, page ending): the agreed exceptions.
+      const loose = await page
+        .locator('main h2:not([data-section-heading] > h2):not(.section-headings > h2)')
+        .evaluateAll((els) =>
+          els
+            .filter(
+              (el) =>
+                !el.closest(
+                  '.grid, li, #contact, #catalogue, [data-block="cta-banner"], [data-testid="blog-newsletter"]',
+                ),
+            )
+            .map((el) => el.textContent),
+        )
+      expect(loose).toEqual([])
+    })
+  }
+
+  test('a heading beside a picture stays in its column (exception)', async ({ page }) => {
+    await page.goto('/cs/detekce-vad-na-vyrobni-lince')
+    const heading = page.locator('section[data-block="text-media"] .grid h2').first()
+    await expect(heading).toHaveText('Jaké vady kamera najde')
+    expect(await heading.evaluate((el) => getComputedStyle(el).textAlign)).not.toBe('center')
+  })
 })

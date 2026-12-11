@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { LinkedText } from '@/components/LinkedText'
+import { SectionHeading } from '@/components/ui'
 import type { PlanComparisonBlock } from '@/payload-types'
 
 const Cell: React.FC<{ value: string | null | undefined }> = ({ value }) => {
@@ -17,7 +18,12 @@ const Cell: React.FC<{ value: string | null | undefined }> = ({ value }) => {
         aria-label="✓"
         role="img"
       >
-        <path d="M3 8.5l3.5 3.5L13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path
+          d="M3 8.5l3.5 3.5L13 4.5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
       </svg>
     )
   }
@@ -38,12 +44,11 @@ export const PlanComparisonComponent: React.FC<PlanComparisonBlock> = ({
       className="container-site py-16 lg:py-24"
       id={isVariantComparison ? 'variants' : undefined}
     >
-      {heading && <h2 className={`text-center ${text ? 'mb-4' : 'mb-10'}`}>{heading}</h2>}
-      {text && (
-        <p className="mx-auto mb-10 max-w-2xl text-center text-base whitespace-pre-line text-text-60">
-          {text}
-        </p>
-      )}
+      <SectionHeading
+        heading={heading}
+        text={text && <span className="whitespace-pre-line">{text}</span>}
+        className="mb-10"
+      />
       <div className="overflow-x-auto">
         {/* Two columns fit a phone screen. More columns scroll sideways. */}
         <table

@@ -4,7 +4,7 @@ import { AppWindow } from '@/components/AppWindow'
 import { CMSLink } from '@/components/CMSLink'
 import { Media } from '@/components/Media'
 import { RichText } from '@/components/RichText'
-import { buttonClasses } from '@/components/ui'
+import { buttonClasses, SectionHeading } from '@/components/ui'
 import { DEFAULT_SIZES, gridSizes, HALF_SIZES } from '@/lib/imageSizes'
 import type { Media as MediaType, TextMediaBlock } from '@/payload-types'
 
@@ -36,9 +36,16 @@ const Picture: React.FC<{
 const hasMedia = (media: MediaValue): media is MediaType =>
   Boolean(media) && typeof media !== 'number'
 
+/** Content of one paragraph: an intro sentence, not body text. */
+const isSingleParagraph = (content: TextMediaBlock['content']): boolean => {
+  const children = content?.root?.children ?? []
+  return children.length === 1 && children[0]?.type === 'paragraph'
+}
+
 /**
  * Content section at the standard container width (issue #69). See the block config for
  * the layouts. The text uses the full container width, like every other section (Filip 11. 12.).
+ * The section heading stands centred above the content, except beside a picture.
  */
 export const TextMediaComponent: React.FC<TextMediaBlock> = ({
   heading,
@@ -62,30 +69,22 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
   // Card titles sit one level below the section heading.
   const ItemHeading = heading ? 'h3' : 'h2'
 
-  // Text only: the heading stands left of the text, so the section uses the container width.
-  const aside = !picture && Boolean(content)
-
-  const title = heading && (
-    <h2 className="text-[28px] leading-9 tracking-[-0.01em] lg:text-[32px] lg:leading-10">
-      {heading}
-    </h2>
-  )
-  const body = (
-    <>
-      {content && (
-        // The first paragraph or list starts at the top of its column.
-        <div className={`[&>div>:first-child]:mt-0 ${heading && !aside ? 'mt-6' : ''}`}>
-          <RichText data={content} />
-        </div>
-      )}
-      {!!links?.length && (
-        <div className="mt-8 flex flex-wrap gap-3">
-          {links.map((row, i) => (
-            <CMSLink key={row.id ?? i} link={row.link} className={linkStyles[i] ?? linkStyles[1]} />
-          ))}
-        </div>
-      )}
-    </>
+  // Section heading (Filip 11. 12.): centred in a narrower column, as on the home page. Only a
+  // heading beside a picture stays in its column. One paragraph above cards or a wide picture is
+  // the intro sentence of the heading. Other text keeps the full container width.
+  const intro =
+    !beside &&
+    Boolean(content) &&
+    isSingleParagraph(content) &&
+    (cards.length > 0 || position === 'wide')
+  // Buttons follow the text: centred under a centred heading, else at the start of the column.
+  const centredLinks = !beside && (!content || intro)
+  const linkRow = !!links?.length && (
+    <div className={`mt-8 flex flex-wrap gap-3 ${centredLinks ? 'justify-center' : ''}`}>
+      {links.map((row, i) => (
+        <CMSLink key={row.id ?? i} link={row.link} className={linkStyles[i] ?? linkStyles[1]} />
+      ))}
+    </div>
   )
 
   let top: React.ReactNode
@@ -93,27 +92,43 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
     top = (
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div className={position === 'right' ? 'lg:order-1' : 'lg:order-2'}>
-          {title}
-          {body}
+          {heading && (
+            <h2 className="text-[28px] leading-9 tracking-[-0.01em] lg:text-[32px] lg:leading-10">
+              {heading}
+            </h2>
+          )}
+          {content && (
+            // The first paragraph or list starts at the top of its column.
+            <div className={`[&>div>:first-child]:mt-0 ${heading ? 'mt-6' : ''}`}>
+              <RichText data={content} />
+            </div>
+          )}
+          {linkRow}
         </div>
         <div className={position === 'right' ? 'lg:order-2' : 'lg:order-1'}>
           <Picture media={media} frame={mediaStyle} sizes={HALF_SIZES} />
         </div>
       </div>
     )
-  } else if (aside) {
-    top = (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
-        <div>{title}</div>
-        <div>{body}</div>
+  } else {
+    const body = content && !intro && (
+      <div className="[&>div>:first-child]:mt-0">
+        <RichText data={content} />
       </div>
     )
-  } else {
     top = (
-      <div>
-        {title}
+      <>
+        <SectionHeading heading={heading} className={body ? 'mb-10' : 'mb-0'}>
+          {intro && (
+            <RichText
+              data={content}
+              className="[&_a]:text-brand-fg [&_a]:underline [&_a]:underline-offset-2 [&_p]:m-0"
+            />
+          )}
+        </SectionHeading>
         {body}
-      </div>
+        {linkRow}
+      </>
     )
   }
 

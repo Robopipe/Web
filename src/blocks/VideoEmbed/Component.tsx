@@ -5,6 +5,7 @@ import { Media } from '@/components/Media'
 import { DEFAULT_SIZES } from '@/lib/imageSizes'
 import type { Locale } from '@/i18n/routing'
 import type { VideoEmbedBlock } from '@/payload-types'
+import { SectionHeading } from '@/components/ui'
 import { youTubeEmbedUrl, youTubeId } from '@/lib/youtube'
 
 import { YouTubePlayer } from './YouTubePlayer'
@@ -20,8 +21,7 @@ export const VideoEmbedComponent = async ({ video }: VideoEmbedBlock) => {
   return (
     <section className="container-site pt-12 lg:pt-16">
       <div>
-        <h2 className="mb-4 text-center">{video.title}</h2>
-        <p className="mb-8 text-center text-text-60">{video.description}</p>
+        <SectionHeading heading={video.title} text={video.description} className="mb-8" />
         <YouTubePlayer
           embedUrl={youTubeEmbedUrl(id, locale, video.language)}
           title={video.title}

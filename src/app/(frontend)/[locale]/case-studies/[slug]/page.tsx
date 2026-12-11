@@ -11,7 +11,7 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Media } from '@/components/Media'
 import { PageEnding } from '@/components/PageEnding'
 import { RichText } from '@/components/RichText'
-import { Chip } from '@/components/ui'
+import { Chip, SectionHeading } from '@/components/ui'
 import { locales, type Locale } from '@/i18n/routing'
 import { checkedParams } from '@/lib/checkedParams'
 import { breadcrumbLd, caseStudyArticleLd, faqPageLd } from '@/lib/jsonLd'
@@ -138,17 +138,17 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
         )}
 
-        <div className="container-site mt-10 flex flex-col gap-10 pb-16">
+        <div className="container-site mt-16 flex flex-col gap-16 pb-16">
           {sections.map((key) => (
             <section key={key}>
-              <h2 className="mb-4">{t(key)}</h2>
+              <SectionHeading heading={t(key)} className="mb-8" />
               <RichText data={caseStudy[key]} />
             </section>
           ))}
 
           {faqs.length > 0 && (
             <section>
-              <h2 className="mb-6">{t('faq')}</h2>
+              <SectionHeading heading={t('faq')} className="mb-10" />
               <FAQList items={faqs} />
             </section>
           )}

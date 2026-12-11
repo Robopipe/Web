@@ -7,6 +7,7 @@ import { Media } from '@/components/Media'
 import type { Locale } from '@/i18n/routing'
 import { gridSizes } from '@/lib/imageSizes'
 import { getSolutionPages } from '@/lib/queries'
+import { SectionHeading } from '@/components/ui'
 import type { IndustryCardsBlock, Media as MediaType } from '@/payload-types'
 
 type Card = {
@@ -51,12 +52,7 @@ export const IndustryCardsComponent: React.FC<IndustryCardsBlock> = async (block
 
   return (
     <section className="container-site py-16 lg:py-24">
-      {(heading || text) && (
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          {heading && <h2>{heading}</h2>}
-          {text && <p className="mt-4 text-lg text-text-60">{text}</p>}
-        </div>
-      )}
+      <SectionHeading heading={heading} text={text} />
       <div
         className={`grid sm:grid-cols-2 ${lgColumns === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} ${cards.every(isIllustration) ? 'mx-auto max-w-80 gap-x-7 gap-y-14 sm:max-w-none' : 'gap-5'}`}
       >

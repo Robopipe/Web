@@ -2,7 +2,7 @@ import React from 'react'
 
 import { CMSLink } from '@/components/CMSLink'
 import { Media } from '@/components/Media'
-import { buttonClasses } from '@/components/ui'
+import { buttonClasses, SectionHeading } from '@/components/ui'
 import { HALF_SIZES } from '@/lib/imageSizes'
 import type { ProcessStepsBlock } from '@/payload-types'
 
@@ -16,10 +16,7 @@ export const ProcessStepsComponent: React.FC<ProcessStepsBlock> = ({
 }) => (
   <section className="bg-surface-dark">
     <div className="container-site py-16 lg:py-24">
-      <div className="mx-auto mb-14 max-w-2xl text-center">
-        <h2 className="text-text-invert">{heading}</h2>
-        {text && <p className="mt-4 text-lg text-text-invert-60">{text}</p>}
-      </div>
+      <SectionHeading heading={heading} text={text} dark className="mb-14" />
 
       <div className="grid items-center gap-10 lg:grid-cols-2">
         {image && typeof image !== 'number' && (

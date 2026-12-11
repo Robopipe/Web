@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { RichText } from '@/components/RichText'
+import { SectionHeading } from '@/components/ui'
 import type { FAQAccordionBlock } from '@/payload-types'
 
 /** Native <details> accordion — accessible, zero JS, and crawlable for FAQPage schema. */
@@ -10,7 +11,7 @@ export const FAQAccordionComponent: React.FC<FAQAccordionBlock> = ({ heading, fa
 
   return (
     <section className="container-site py-16 lg:py-24">
-      {heading && <h2 className="mb-10 text-center">{heading}</h2>}
+      <SectionHeading heading={heading} className="mb-10" />
       <FAQList items={items} />
     </section>
   )

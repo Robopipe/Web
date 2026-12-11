@@ -4,6 +4,7 @@ import { CMSLink } from '@/components/CMSLink'
 import { Icon, iconData, type IconName } from '@/components/icons'
 import { Media } from '@/components/Media'
 import { gridSizes } from '@/lib/imageSizes'
+import { SectionHeading } from '@/components/ui'
 import type { FeatureGridBlock } from '@/payload-types'
 
 const columnClasses: Record<string, string> = {
@@ -33,16 +34,7 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
   return (
     <section className={dark ? 'bg-surface-dark' : 'bg-surface-page'}>
       <div className="container-site py-16 lg:py-24">
-        {(heading || text) && (
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            {heading && <h2 className={dark ? 'text-text-invert' : undefined}>{heading}</h2>}
-            {text && (
-              <p className={`mt-4 text-lg ${dark ? 'text-text-invert-60' : 'text-text-60'}`}>
-                {text}
-              </p>
-            )}
-          </div>
-        )}
+        <SectionHeading heading={heading} text={text} dark={dark} />
         <div className={`grid gap-6 ${columnClasses[columns ?? '3']}`}>
           {(features ?? []).map((feature, i) => {
             const icon =

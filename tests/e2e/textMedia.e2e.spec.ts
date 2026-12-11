@@ -76,7 +76,10 @@ for (const [locale, spec] of Object.entries(PAGES)) {
       expect(await container.evaluate((el) => el.clientWidth)).toBe(heroWidth)
     }
     // No narrower text column inside the sections (Filip 11. 12.): nothing but max-w-none.
-    await expect(sections.locator('[class*="max-w-"]:not(.prose)')).toHaveCount(0)
+    // Only the centred section heading has a narrower column (Filip 11. 12. 14:46).
+    await expect(
+      sections.locator('[class*="max-w-"]:not(.prose):not([data-section-heading])'),
+    ).toHaveCount(0)
   })
 
   test(`${locale}: diagram above the steps, screenshots of the ${locale} app`, async ({ page }) => {
