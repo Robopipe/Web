@@ -18,9 +18,9 @@ const HOME = {
     labelCard: 'Kontrola etiket',
     // Section headings in the round 2 order (6.1), the story by its eyebrow.
     order: [
-      'AI kontrola kvality, kterou zvládne váš vlastní tým.',
-      'AI kontrola v provozu za jediný den.',
-      'Postaveno pro váš obor.',
+      'AI kontrola kvality, kterou si nastaví vaše obsluha',
+      'Spuštění AI kontroly na lince do jednoho dne',
+      'Nasazení podle oboru',
       'Příběh zákazníka',
       'Kontrola kvality ve výrobě podle úlohy',
       'Jsme součástí',
@@ -37,9 +37,9 @@ const HOME = {
     linkPath: '/en/auto-annotation',
     labelCard: 'Label inspection',
     order: [
-      'Deep-learning inspection your own team runs.',
-      'AI inspection, live in a day.',
-      'Made to redefine your industry.',
+      'AI quality inspection your operators set up',
+      'AI inspection running on the line in a day',
+      'Set up for your operation',
       'Customer story',
       'Quality control in production, by task',
       'Part of',
@@ -75,17 +75,25 @@ for (const [locale, copy] of Object.entries(HOME)) {
       for (const text of copy.order) tops.push(await topOf(page, text))
       expect(tops).toEqual([...tops].sort((a, b) => a - b))
       // No two card grids are neighbour sections.
-      const at = await page.locator('main').evaluate((main, grids) => {
-        const sections = [...main.querySelectorAll('section')].filter(
-          (section) => !section.parentElement?.closest('section'),
-        )
-        return grids.map((text) =>
-          sections.findIndex((section) =>
-            [...section.querySelectorAll('h1, h2, h3')].some((h) => h.textContent?.trim() === text),
-          ),
-        )
-      }, [copy.order[0], copy.order[2], copy.order[4]])
-      expect(at.every((i) => i >= 0), at.join()).toBe(true)
+      const at = await page.locator('main').evaluate(
+        (main, grids) => {
+          const sections = [...main.querySelectorAll('section')].filter(
+            (section) => !section.parentElement?.closest('section'),
+          )
+          return grids.map((text) =>
+            sections.findIndex((section) =>
+              [...section.querySelectorAll('h1, h2, h3')].some(
+                (h) => h.textContent?.trim() === text,
+              ),
+            ),
+          )
+        },
+        [copy.order[0], copy.order[2], copy.order[4]],
+      )
+      expect(
+        at.every((i) => i >= 0),
+        at.join(),
+      ).toBe(true)
       expect(at[1]! - at[0]!).toBeGreaterThan(1)
       expect(at[2]! - at[1]!).toBeGreaterThan(1)
     })

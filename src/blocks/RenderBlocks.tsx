@@ -4,6 +4,7 @@ import type { Page } from '@/payload-types'
 
 import { BlogTeaserComponent } from './BlogTeaser/Component'
 import { CaseStudyGridComponent } from './CaseStudyGrid/Component'
+import { CatalogueFormComponent } from './CatalogueForm/Component'
 import { ContactFormComponent } from './ContactForm/Component'
 import { ContentComponent } from './Content/Component'
 import { CTABannerComponent } from './CTABanner/Component'
@@ -20,6 +21,7 @@ import { ProcessStepsComponent } from './ProcessSteps/Component'
 import { SplitSectionComponent } from './SplitSection/Component'
 import { StatsComponent } from './Stats/Component'
 import { TestimonialBarComponent } from './TestimonialBar/Component'
+import { TextMediaComponent } from './TextMedia/Component'
 import { VideoEmbedComponent } from './VideoEmbed/Component'
 
 type LayoutBlock = NonNullable<Page['layout']>[number]
@@ -29,6 +31,7 @@ const components: Record<LayoutBlock['blockType'], React.FC<any>> = {
   hero: HeroComponent,
   featureGrid: FeatureGridComponent,
   content: ContentComponent,
+  textMedia: TextMediaComponent,
   mediaBlock: MediaBlockComponent,
   videoEmbed: VideoEmbedComponent,
   stats: StatsComponent,
@@ -45,6 +48,7 @@ const components: Record<LayoutBlock['blockType'], React.FC<any>> = {
   blogTeaser: BlogTeaserComponent,
   ctaBanner: CTABannerComponent,
   contactForm: ContactFormComponent,
+  catalogueForm: CatalogueFormComponent,
 }
 
 export const RenderBlocks: React.FC<{ blocks: Page['layout'] | null | undefined }> = ({

@@ -11,7 +11,7 @@ const PAGE = {
     path: '/cs/case-studies',
     alt: 'Kamera Robopipe nad linkou s plněnými bagetami',
     precision: 'přesnost detekce',
-    listed: 'na zalistovanou položku',
+    listed: 'cílový čas na položku',
     byTask: 'Řešení podle úlohy',
     cta: 'Vyzkoušejte kameru na své lince',
     quote: /^„[^„“”]+“$/,
@@ -21,7 +21,7 @@ const PAGE = {
     path: '/en/case-studies',
     alt: 'Robopipe camera above a line of filled baguettes',
     precision: 'detection precision',
-    listed: 'per item listed',
+    listed: 'target time per item',
     byTask: 'Solutions by task',
     cta: 'Put a camera over your line',
     quote: /^“[^„“”]+”$/,
@@ -59,9 +59,10 @@ for (const [locale, p] of Object.entries(PAGE)) {
       await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto(p.path)
       const values = page.locator('main dl', { hasText: p.listed }).locator('dd')
-      await expect(values).toHaveCount(2)
-      const [first, second] = [await values.nth(0).boundingBox(), await values.nth(1).boundingBox()]
-      expect(first!.y).toBe(second!.y)
+      // The case studies v2 (9. 12.) give the AI tagging card three results.
+      await expect(values).toHaveCount(3)
+      const boxes = await Promise.all([0, 1, 2].map((i) => values.nth(i).boundingBox()))
+      for (const box of boxes) expect(box!.y).toBe(boxes[0]!.y)
     })
 
     // Cleanup: Filip removed the 95% detection precision claim (11. 11.).

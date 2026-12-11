@@ -15,7 +15,8 @@
     "blog": "Blog",
     "caseStudies": "Case studies",
     "menu": "Menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "main": "Main menu"
   },
   "industries": {
     "food": "Food processing",
@@ -33,9 +34,7 @@
     "relatedPosts": "Keep reading",
     "noPosts": "No posts here yet.",
     "backToBlog": "All posts",
-    "ctaHeadline": "See it on your own product.",
-    "ctaButton": "Book a demo",
-    "ctaHref": "/en/contact"
+    "ctaHeadline": "See it on your own product."
   },
   "newsletter": {
     "heading": "Get new posts by email",
@@ -51,15 +50,12 @@
     "title": "Case studies",
     "headline": "Camera inspection case studies from production",
     "description": "How production and e-commerce teams run AI quality inspection on their lines.",
-    "ctaHeading": "Put a camera over your line",
-    "ctaText": "Book a 30-minute demo and we'll walk through a deployment on a line like yours.",
-    "ctaButton": "Book a demo",
-    "ctaHref": "/en/contact",
     "metaTitle": "AI quality inspection use cases | Robopipe",
-    "problem": "The problem",
-    "solution": "The solution",
-    "result": "The result",
-    "technique": "Techniques used",
+    "problem": "Baseline",
+    "solution": "Solution",
+    "process": "Process",
+    "result": "Result",
+    "technique": "Technology",
     "faq": "Frequently asked questions",
     "backToList": "All case studies",
     "byTask": "Solutions by task"
@@ -127,6 +123,24 @@
     "marketingText": "Google Ads measures ad results and shows you our ads on other sites.",
     "save": "Save choice",
     "close": "Close"
+  },
+  "forms": {
+    "privacyNotice": "Our <link>privacy policy</link> explains how we handle your data."
+  },
+  "catalogue": {
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@company.com",
+    "emailInvalid": "Please enter a valid email",
+    "submit": "Send the catalogue",
+    "submitting": "Sending…",
+    "successTitle": "The catalogue is on its way",
+    "successText": "We have sent the PDF link to your email.",
+    "error": "Sending failed. Please try again.",
+    "rateLimit": "Too many attempts. Please try again later."
+  },
+  "pageEnding": {
+    "heading": "Put a camera over your line",
+    "text": "Book a 30-minute demo and we'll walk through a deployment on a line like yours."
   },
   "markdown": {
     "plan": "Plan",

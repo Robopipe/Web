@@ -63,6 +63,29 @@ Integration tests stop when `DATABASE_URL` is not localhost (`vitest.setup.ts`).
 SEED_REMOTE_EMAIL=… SEED_REMOTE_PASSWORD=… pnpm seed:cookie-policy --remote=https://robopipe.io --dry-run
 ```
 
+## Two inspection variants and the catalogue (issue #69)
+
+`pnpm seed:two-variants` puts the content of issue #69 into an existing database: the variant comparison and the catalogue form on the pricing page, the photo price of the Standard and Pro tiers, the "Two paths" cards on the home page, the text fixes, the FAQs, the privacy paragraph, the catalogue email settings, the header items "Kusová výroba" and "Pásová výroba" before "Ceník" (never twice for the same page), and the name of the catalogue conversion action (only into an empty field). The copy is in `seed-assets/copy/two-variants/{cs,en}.json`. `pnpm seed` applies the same files to a fresh database. The script first plans the run. When a page or a text to replace is missing, it writes nothing and exits with code 2. A repeated run changes nothing. It takes `--dry-run`, `--production` and `--remote=<URL>` like `seed:seo-geo`.
+
+The catalogue PDF comes from `catalogue/` (texts in `catalogue/content/{cs,en}.json`). The build reads the comparison and the tiers of the pricing page from a running site, so the prices have one source. It stops when a page overflows, when there are more than 6 pages, or when the admin prices differ from the prices the examples were written with (`pricesAtWriting`).
+
+```bash
+pnpm catalogue:build --base=http://localhost:3000 --locale=all   # catalogue/dist/robopipe-catalogue-{cs,en}.pdf
+pnpm catalogue:build --base=http://localhost:3000 --preview      # also one PNG per page
+pnpm catalogue:upload                                            # Media + site-settings.catalogue.file (local)
+SEED_REMOTE_EMAIL=… SEED_REMOTE_PASSWORD=… pnpm catalogue:upload --remote=https://robopipe.io
+```
+
+Emails link to `/api/catalogue/{locale}`, which redirects to the current file. A new upload replaces the PDF for old emails too. Without a PDF for a language, the catalogue form is hidden in that language. The catalogue form is on the pricing page only, after the tier comparison. The footer has no catalogue form (#69 point 18). Every page except home and contact ends with the inquiry form (`withPageEnding()` in `src/lib/pageEnding.ts`).
+
+### Content sections and the page ending (Robopipe Vision, round 1)
+
+The `textMedia` block ("Text with media") is a content section at the container width. The text column stays at most `max-w-3xl`. The picture stands right or left of the text, or under it over the container width (`wide`, for a diagram). Without a picture, the heading stands left of the text. The `media` and the card images are localised, so each language shows the screenshots of its own app. `items` holds up to 6 cards or numbered steps with an optional image each. Alternate `mediaPosition` and `background` between sections.
+
+A page ends with the inquiry form like this: a `contactForm` block with `showSidebar` off and the new `text` field filled. The heading and the text then stand beside the form card, and no dark call-to-action banner is needed before the footer. Industry pages can use the same ending: fill `text` and remove their `ctaBanner`.
+
+A catalogue request is a Google Ads conversion with a smaller value. Set `catalogueConversionName` and `catalogueConversionValue` in *Site settings → Measurement*. `company-leads.csv` then gives one row per catalogue request that passes the same rule as an inquiry (marketing consent, company email, not a test lead). Without the name or the value, catalogue requests stay out of the export and the inquiry rows do not change. The form sends the hashed email for enhanced conversions like the inquiry form, but never `generate_lead`.
+
 ## Google Ads offline conversions
 
 `GET /api/google-ads/company-leads.csv` is the source of the scheduled upload in Google Ads Data Manager (issue #26). It lists leads from the last 90 days with marketing consent and a company email, without test leads. One function decides this: `isGoogleAdsLead` in `src/lib/googleAds.ts`. The list of public mail domains is in `src/lib/leadEmail.ts`. The email goes out only as a SHA-256 hash. The conversion name comes from **Site settings → Measurement → Lead conversion name**.

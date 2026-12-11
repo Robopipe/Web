@@ -2,7 +2,8 @@ import { getLocale } from 'next-intl/server'
 import React from 'react'
 
 import { CMSLink } from '@/components/CMSLink'
-import { buttonClasses } from '@/components/ui'
+import { LinkedText } from '@/components/LinkedText'
+import { buttonClasses, SectionHeading } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
 import { getPricing } from '@/lib/queries'
 import type { PricingTableBlock } from '@/payload-types'
@@ -33,12 +34,7 @@ const PricingTiers: React.FC<
   const TierHeading = heading ? 'h3' : 'h2'
   return (
     <section className="container-site py-16 lg:py-24">
-      {(heading || text) && (
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          {heading && <h2>{heading}</h2>}
-          {text && <p className="mt-4 text-lg text-text-60">{text}</p>}
-        </div>
-      )}
+      <SectionHeading heading={heading} text={text} />
       <div
         className={`grid items-start gap-6 ${
           (tiers ?? []).length >= 4 ? 'lg:grid-cols-2 xl:grid-cols-4' : 'lg:grid-cols-3'
@@ -93,6 +89,14 @@ const PricingTiers: React.FC<
                   {tier.subNote}
                 </p>
               )}
+              {tier.photoPrice && (
+                <p
+                  className={`mt-2 text-[13px] leading-5 font-medium ${dark ? 'text-brand' : 'text-brand-fg'}`}
+                  data-testid="tier-photo-price"
+                >
+                  {tier.photoPrice}
+                </p>
+              )}
               {tier.cta?.label && (
                 <CMSLink
                   link={tier.cta}
@@ -124,7 +128,15 @@ const PricingTiers: React.FC<
                       <CheckIcon
                         className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? 'text-brand' : 'text-brand-fg'}`}
                       />
-                      {feature.text}
+                      <span>
+                        <LinkedText
+                          text={feature.text}
+                          link={feature.link}
+                          className={`underline underline-offset-2 ${
+                            dark ? 'hover:text-text-invert' : 'hover:text-brand-fg-hover'
+                          }`}
+                        />
+                      </span>
                     </li>
                   ))}
                 </ul>

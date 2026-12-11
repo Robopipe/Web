@@ -12,7 +12,11 @@ import { COOKIE_POLICY, HOSTING_SENTENCE, LEAD_SOURCE_SENTENCE } from './cookieP
 import { MEDIA_ALT_CS } from './csCopyFixes'
 import { mdToLexical } from './lexical'
 import { applySeoGeo } from './seoGeo'
+import { applyTwoVariants, readTwoVariantsCopy } from './twoVariants'
 import { applyServiceVideo } from './serviceVideo'
+import { applySolutionTextMedia } from './solutionTextMedia'
+import { applyPageImages } from './pageImages'
+import { writeFooterSolutions, writeSolutionsMenu } from './solutionsMenu'
 
 /**
  * Development/staging seed: the full site content from the approved design
@@ -1899,21 +1903,10 @@ Under the GDPR you have the right to access, correct, delete and port your data,
   const headerData = (loc: 'cs' | 'en') =>
     withRowIds(
       {
+        // No "Úvod" item, as in production (removeHomeNavItem.ts). Issue #70: "Obory" is in
+        // the submenu, "Kontakt" is the last item. writeSolutionsMenu adds the "Řešení"
+        // submenu after the pages exist.
         navItems: [
-          {
-            link: {
-              label: loc === 'cs' ? 'Úvod' : 'Home',
-              type: 'internal' as const,
-              page: homePage.id,
-            },
-          },
-          {
-            link: {
-              label: loc === 'cs' ? 'Obory' : 'Industries',
-              type: 'internal' as const,
-              page: industriesPage.id,
-            },
-          },
           {
             link: {
               label: loc === 'cs' ? 'Případové studie' : 'Case studies',
@@ -2064,7 +2057,7 @@ Under the GDPR you have the right to access, correct, delete and port your data,
         {
           id: 'soc_li',
           platform: 'linkedin' as const,
-          url: 'https://www.linkedin.com/company/robopipe',
+          url: 'https://www.linkedin.com/company/robopipe-io',
         },
       ],
       defaultSeo: {
@@ -2111,6 +2104,36 @@ Under the GDPR you have the right to access, correct, delete and port your data,
         `${report.skipped.length} skipped.`,
     )
   }
+
+  // Two inspection variants and the catalogue form (issue #69), the same files the production
+  // script reads. A fresh database has fewer pages than production: it applies what it can.
+  if (process.env.SKIP_SEO_GEO !== '1') {
+    const report = await applyTwoVariants(payload, readTwoVariantsCopy(), {
+      dryRun: false,
+      allowMissing: true,
+    })
+    payload.logger.info(
+      `Two variants: ${report.changed.length} changed, ${report.missing.length} missing` +
+        (report.missing.length ? ` (${report.missing.join('; ')})` : '.'),
+    )
+  }
+
+  // Round 2 of issue #69: the first section of the solution pages with an app screenshot,
+  // the card image in the hero of the label page and the focal point of the camera photo.
+  if (process.env.SKIP_SEO_GEO !== '1') {
+    const sections = await applySolutionTextMedia(payload)
+    payload.logger.info(
+      `Solution sections: ${sections.updated.length} updated, ${sections.skipped.length} skipped.`,
+    )
+    const images = await applyPageImages(payload)
+    payload.logger.info(
+      `Page images: ${images.updated.length} updated, ${images.skipped.length} skipped.`,
+    )
+  }
+
+  // "Řešení" submenu (issue #70), the same step the migration runs. It needs the pages above.
+  for (const line of await writeSolutionsMenu(payload)) payload.logger.info(`Header: ${line}`)
+  payload.logger.info(await writeFooterSolutions(payload))
 
   payload.logger.info('Seed complete. Admin login: admin@robopipe.io')
   process.exit(0)

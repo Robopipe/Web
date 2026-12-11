@@ -75,6 +75,15 @@ export const PricingTable: Block = {
           },
         },
         {
+          name: 'photoPrice',
+          type: 'text',
+          localized: true,
+          admin: {
+            description:
+              'Price of One-Photo Inspection in this tier, e.g. "0,15 Kč per photo". Shown under the billing note (issue #69).',
+          },
+        },
+        {
           name: 'featuresLeadIn',
           type: 'text',
           localized: true,
@@ -90,6 +99,11 @@ export const PricingTable: Block = {
               required: true,
               localized: true,
             },
+            linkField({
+              required: false,
+              description:
+                'Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it. E.g. label "Robopipe Vision" in "Robopipe Vision (0,15 Kč / kontrolu)".',
+            }),
           ],
         },
         linkField({ name: 'cta' }),

@@ -57,8 +57,8 @@ const EXPECTED_TYPES: [string[], string[]][] = [
 const OTHER_PAGES = ['/cs/blog', '/en/blog', '/cs/cenik', '/en/pricing']
 
 const CLAIM = {
-  cs: 'AI kontrola kvality, která se váš produkt naučí sama.',
-  en: 'AI quality control that learns your product on its own.',
+  cs: 'AI kontrola kvality, která se naučí váš produkt',
+  en: 'AI quality control that learns your product',
 }
 
 const abs = (path: string) => `${SERVER_URL}${path}`

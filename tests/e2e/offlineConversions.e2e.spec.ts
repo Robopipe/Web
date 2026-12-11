@@ -154,7 +154,7 @@ const submitForm = async (page: Page, email: string, name = 'E2E Offline Convers
   await page.locator('#lead-email').fill(email)
   await page.locator('#lead-phone').fill('+420 777 000 026')
   await page.locator('#lead-message').fill('Test of offline conversions (issue #26).')
-  await page.locator('form button[type="submit"]').click()
+  await page.locator('section#contact form button[type="submit"]').click()
   await expect(page.getByRole('status')).toBeVisible()
 }
 
@@ -522,7 +522,7 @@ test('11 (round 2): a double click on submit stores one lead and sends the hash 
   await page.locator('#lead-email').fill(email)
   await page.locator('#lead-phone').fill('+420 777 000 026')
   await page.locator('#lead-message').fill('Test of offline conversions (issue #26).')
-  await page.locator('form button[type="submit"]').dblclick()
+  await page.locator('section#contact form button[type="submit"]').dblclick()
   await expect(page.getByRole('status')).toBeVisible()
   const response = await session.get(
     `/api/leads?depth=0&where[email][equals]=${encodeURIComponent(email)}`,

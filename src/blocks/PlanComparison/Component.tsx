@@ -1,5 +1,7 @@
 import React from 'react'
 
+import { LinkedText } from '@/components/LinkedText'
+import { SectionHeading } from '@/components/ui'
 import type { PlanComparisonBlock } from '@/payload-types'
 
 const Cell: React.FC<{ value: string | null | undefined }> = ({ value }) => {
@@ -16,7 +18,12 @@ const Cell: React.FC<{ value: string | null | undefined }> = ({ value }) => {
         aria-label="✓"
         role="img"
       >
-        <path d="M3 8.5l3.5 3.5L13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path
+          d="M3 8.5l3.5 3.5L13 4.5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
       </svg>
     )
   }
@@ -25,16 +32,28 @@ const Cell: React.FC<{ value: string | null | undefined }> = ({ value }) => {
 
 export const PlanComparisonComponent: React.FC<PlanComparisonBlock> = ({
   heading,
+  text,
   columns,
   groups,
+  isVariantComparison,
 }) => {
   const cols = columns ?? []
 
   return (
-    <section className="container-site py-16 lg:py-24">
-      {heading && <h2 className="mb-10 text-center">{heading}</h2>}
+    <section
+      className="container-site py-16 lg:py-24"
+      id={isVariantComparison ? 'variants' : undefined}
+    >
+      <SectionHeading
+        heading={heading}
+        text={text && <span className="whitespace-pre-line">{text}</span>}
+        className="mb-10"
+      />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+        {/* Two columns fit a phone screen. More columns scroll sideways. */}
+        <table
+          className={`w-full border-collapse text-sm ${cols.length > 2 ? 'min-w-[640px]' : ''}`}
+        >
           <thead>
             <tr className="border-b border-border-12">
               <th className="py-4 pr-4 text-left font-medium text-text-60" scope="col" />
@@ -63,7 +82,11 @@ export const PlanComparisonComponent: React.FC<PlanComparisonBlock> = ({
               {(group.rows ?? []).map((row, ri) => (
                 <tr key={ri} className="border-b border-border-5">
                   <th scope="row" className="py-3.5 pr-4 text-left font-normal text-text-60">
-                    {row.label}
+                    <LinkedText
+                      text={row.label}
+                      link={row.link}
+                      className="underline underline-offset-2 hover:text-text-90"
+                    />
                   </th>
                   {cols.map((_, ci) => (
                     <td key={ci} className="px-4 py-3.5 text-center">

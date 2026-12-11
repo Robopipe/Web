@@ -12,6 +12,7 @@ import type { ContactFormBlock } from '@/payload-types'
 
 export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
   heading,
+  text,
   microcopy,
   showSidebar,
 }) => {
@@ -21,17 +22,44 @@ export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
   const contact = settings.contact
   const company = settings.company
   const sidebar = showSidebar !== false
+  // Page ending (issue #69): heading and text beside the form card instead of a dark banner.
+  const intro = !sidebar && Boolean(text)
+
+  const card = (
+    <div className="rounded-lg border border-border-12 bg-white p-6 sm:p-8">
+      {heading && !intro && (
+        <h2 className="mb-6 text-2xl leading-8 tracking-[-0.01em]">{heading}</h2>
+      )}
+      {text && !intro && <p className="-mt-3 mb-6 text-base text-text-60">{text}</p>}
+      <Suspense>
+        <LeadForm microcopy={microcopy} />
+      </Suspense>
+    </div>
+  )
+
+  if (intro) {
+    return (
+      <section className="border-t border-border-12 bg-surface-page" id="contact">
+        <div className="container-site grid gap-8 py-16 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:py-20">
+          <div className="lg:pt-8">
+            {heading && (
+              <h2 className="text-[28px] leading-9 tracking-[-0.01em] lg:text-[32px] lg:leading-10">
+                {heading}
+              </h2>
+            )}
+            <p className="mt-4 text-lg leading-relaxed text-text-60">{text}</p>
+          </div>
+          {card}
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="container-site py-12 lg:py-16" id="contact">
       <div className={sidebar ? 'grid gap-8 lg:grid-cols-[1.2fr_1fr]' : 'mx-auto max-w-2xl'}>
         <div className="flex flex-col gap-8">
-          <div className="rounded-lg border border-border-12 bg-white p-6 sm:p-8">
-            {heading && <h2 className="mb-6 text-2xl leading-8 tracking-[-0.01em]">{heading}</h2>}
-            <Suspense>
-              <LeadForm microcopy={microcopy} />
-            </Suspense>
-          </div>
+          {card}
           {sidebar && contact?.mapImage && typeof contact.mapImage !== 'number' && (
             <div className="relative h-[260px] overflow-hidden rounded-lg border border-border-12 lg:h-auto lg:min-h-[260px] lg:flex-1">
               <Media

@@ -18,6 +18,8 @@ import type { Media } from '@/payload-types'
 type Props = {
   data: SerializedEditorState | null | undefined
   className?: string
+  /** Centre h2 headings as section headings (content blocks, case studies). */
+  sectionHeadings?: boolean
 }
 
 /**
@@ -174,7 +176,7 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...uploadConverter(defaultConverters.upload),
 })
 
-export const RichText: React.FC<Props> = ({ data, className }) => {
+export const RichText: React.FC<Props> = ({ data, className, sectionHeadings = false }) => {
   if (!data) return null
   return (
     <LexicalRichText
@@ -182,7 +184,7 @@ export const RichText: React.FC<Props> = ({ data, className }) => {
       converters={converters}
       className={
         className ??
-        `prose max-w-none text-[17px] leading-[29px] text-text-90 prose-headings:font-heading prose-headings:text-text-heading prose-h2:text-[28px] prose-h2:leading-9 prose-a:text-brand-fg hover:prose-a:text-brand-fg-hover ${calloutClasses}`
+        `prose max-w-none text-[17px] leading-[29px] text-text-90 prose-headings:font-heading prose-headings:text-text-heading prose-h2:text-[28px] prose-h2:leading-9 prose-a:text-brand-fg hover:prose-a:text-brand-fg-hover ${calloutClasses}${sectionHeadings ? ' section-headings' : ''}`
       }
     />
   )

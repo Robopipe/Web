@@ -9,6 +9,7 @@ import type { Locale } from '@/i18n/routing'
 
 const initialState: NewsletterFormState = { status: 'idle' }
 
+/** Newsletter sign-up on the blog listing, on a light section (issue #69, point 12). */
 export const NewsletterForm: React.FC = () => {
   const t = useTranslations('newsletter')
   const locale = useLocale() as Locale
@@ -17,14 +18,18 @@ export const NewsletterForm: React.FC = () => {
 
   if (state.status === 'success') {
     return (
-      <p role="status" className="text-base font-medium text-brand">
+      <p role="status" className="text-base font-medium text-brand-fg">
         {t('success')}
       </p>
     )
   }
 
   return (
-    <form action={formAction} className="flex w-full max-w-md flex-col gap-3 sm:flex-row" noValidate>
+    <form
+      action={formAction}
+      className="flex w-full max-w-md flex-col gap-3 sm:flex-row"
+      noValidate
+    >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="sourcePage" value={pathname} />
       {/* Honeypot — visually hidden, real users never fill it */}
@@ -44,7 +49,7 @@ export const NewsletterForm: React.FC = () => {
         required
         maxLength={320}
         placeholder={t('emailPlaceholder')}
-        className="h-12 flex-1 rounded-sm border border-border-invert-12 bg-white/5 px-3.5 text-sm text-text-invert placeholder:text-text-invert-60 focus:border-brand focus:outline-none"
+        className="h-12 rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 sm:flex-1 focus:border-border-focus focus:ring-2 focus:ring-brand-tint focus:outline-none"
       />
       <button
         type="submit"

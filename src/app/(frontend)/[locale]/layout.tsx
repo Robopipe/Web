@@ -8,13 +8,14 @@ import React from 'react'
 import { ConsentProvider } from '@/components/consent/ConsentProvider'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { headerNav } from '@/lib/nav'
 import { JsonLd } from '@/components/JsonLd'
 import { LocaleSuggestion } from '@/components/LocaleSuggestion'
 import { routing, type Locale } from '@/i18n/routing'
 import { organizationLd, websiteLd } from '@/lib/jsonLd'
 import { verificationMeta } from '@/lib/meta'
 import { SERVER_URL } from '@/lib/paths'
-import { getGlobals, getLocaleSwitchPaths, getSolutionPages } from '@/lib/queries'
+import { getGlobals, getLocaleSwitchPaths, getFooterSolutionPages } from '@/lib/queries'
 import { LocaleSwitchProvider } from '@/lib/useLocaleHref'
 
 import '../styles.css'
@@ -75,24 +76,21 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   const [{ header, footer, settings }, solutions, switchPaths] = await Promise.all([
     getGlobals(locale as Locale),
-    getSolutionPages(locale as Locale),
+    getFooterSolutionPages(locale as Locale),
     getLocaleSwitchPaths(locale as Locale),
   ])
   const { googleAnalyticsId, googleAdsId } = settings.measurement ?? {}
 
   return (
-    <html
-      lang={locale}
-      className={`${spaceGrotesk.variable} ${barlow.variable} ${inter.variable}`}
-    >
+    <html lang={locale} className={`${spaceGrotesk.variable} ${barlow.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col">
         <JsonLd data={[organizationLd(settings), websiteLd(settings, locale as Locale)]} />
         <NextIntlClientProvider>
           <ConsentProvider analyticsId={googleAnalyticsId} adsId={googleAdsId}>
             <LocaleSwitchProvider paths={switchPaths}>
-              <Header header={header} />
+              <Header nav={headerNav(header, locale as Locale)} />
               {/* tabIndex: the consent banner moves focus here when it closes. */}
-              <main tabIndex={-1} className="flex-1 outline-none">
+              <main id="main" tabIndex={-1} className="flex-1 outline-none">
                 {children}
               </main>
               <Footer footer={footer} settings={settings} solutions={solutions} />

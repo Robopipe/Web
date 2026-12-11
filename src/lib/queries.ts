@@ -317,7 +317,8 @@ export const solutionPagesFrom = (
     const doc = docs.find((d) => d.id === id)
     if (!doc?.slug) return []
     const hero = doc.layout?.find((block) => block.blockType === 'hero')
-    const image = [doc.seo?.image, hero?.blockType === 'hero' ? hero.image : null].find(
+    const heroImages = hero?.blockType === 'hero' ? [hero.localeImage, hero.image] : []
+    const image = [doc.seo?.image, ...heroImages].find(
       (value): value is Media => typeof value === 'object' && value !== null,
     )
     return [
@@ -330,12 +331,11 @@ export const solutionPagesFrom = (
     ]
   })
 
-/** The solution and task pages from site-settings.solutions: footer, card blocks, use cases listing. */
-export const getSolutionPages = cache(async (locale: Locale): Promise<SolutionPage[]> => {
-  const { settings } = await getGlobals(locale)
-  const ids = (settings.solutions ?? []).map((value) =>
-    typeof value === 'number' ? value : value.id,
-  )
+const relationIds = (values: (number | { id: number })[] | null | undefined): number[] =>
+  (values ?? []).map((value) => (typeof value === 'number' ? value : value.id))
+
+/** Published pages in the order of `ids`, with the fields of a solution card. */
+const solutionPagesById = async (ids: number[], locale: Locale): Promise<SolutionPage[]> => {
   if (!ids.length) return []
   const payload = await getPayloadClient()
   const result = await payload.find({
@@ -349,4 +349,54 @@ export const getSolutionPages = cache(async (locale: Locale): Promise<SolutionPa
     ...PUBLIC_ONLY,
   })
   return solutionPagesFrom(ids, result.docs as SolutionDoc[], locale)
+}
+
+/** The solution and task pages from site-settings.solutions: footer, card blocks, use cases listing. */
+export const getSolutionPages = cache(async (locale: Locale): Promise<SolutionPage[]> => {
+  const { settings } = await getGlobals(locale)
+  return solutionPagesById(relationIds(settings.solutions), locale)
+})
+
+/**
+ * The sections every case study shows after its own story (Filip 11. 12. 2026): short sections
+ * and the related task pages as solution cards. A page without a slug in this locale is left out.
+ */
+export const getCaseStudyCommon = cache(async (locale: Locale) => {
+  const payload = await getPayloadClient()
+  const common = await payload.findGlobal({ slug: 'case-study-common', locale, depth: 0 })
+  return {
+    sections: common.sections ?? [],
+    relatedHeading: common.relatedHeading ?? null,
+    relatedPages: await solutionPagesById(relationIds(common.relatedPages), locale),
+  }
+})
+
+/**
+ * The footer "Solutions" column: site-settings.solutions, then footer.solutionsExtra (issue #70).
+ * A page in both lists shows once.
+ */
+export const getFooterSolutionPages = cache(async (locale: Locale): Promise<SolutionPage[]> => {
+  const { settings, footer } = await getGlobals(locale)
+  const main = relationIds(settings.solutions)
+  const extra = relationIds(footer.solutionsExtra).filter((id) => !main.includes(id))
+  const [mainPages, extraPages] = await Promise.all([
+    getSolutionPages(locale),
+    solutionPagesById(extra, locale),
+  ])
+  return [...mainPages, ...extraPages]
+})
+
+/**
+ * Catalogue settings of one language without locale fallback (issue #69): an English visitor
+ * must never get the Czech PDF. Cached per request: the block and the footer share one read.
+ */
+export const getCatalogueSettings = cache(async (locale: Locale) => {
+  const payload = await getPayloadClient()
+  const settings = await payload.findGlobal({
+    slug: 'site-settings',
+    locale,
+    fallbackLocale: false,
+    depth: 1,
+  })
+  return { catalogue: settings.catalogue, contactEmail: settings.contactEmail }
 })

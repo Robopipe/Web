@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import React from 'react'
 
 import { CMSLink } from '@/components/CMSLink'
-import { Chip } from '@/components/ui'
+import { Chip, SectionHeading } from '@/components/ui'
 import type { TestimonialBarBlock } from '@/payload-types'
 
 export const TestimonialBarComponent: React.FC<TestimonialBarBlock> = ({
@@ -23,7 +23,7 @@ export const TestimonialBarComponent: React.FC<TestimonialBarBlock> = ({
   return (
     <section className="bg-surface-page">
       <div className="container-site py-16 lg:py-20">
-        {heading && <h2 className="mb-12 text-center">{heading}</h2>}
+        <SectionHeading heading={heading} />
         {single ? (
           <figure className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
             {eyebrow && <Chip>{eyebrow}</Chip>}

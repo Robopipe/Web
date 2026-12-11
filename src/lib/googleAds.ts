@@ -14,7 +14,7 @@ export const EXPORT_WINDOW_DAYS = 90
 
 export type LeadAttribution = NonNullable<Lead['attribution']>
 
-export type LeadForAds = Pick<Lead, 'email' | 'name' | 'attribution'>
+export type LeadForAds = Pick<Lead, 'email' | 'name' | 'attribution'> & Partial<Pick<Lead, 'kind'>>
 
 export type ExportLead = Pick<Lead, 'id' | 'email' | 'createdAt' | 'attribution'> &
   Partial<Pick<Lead, 'closedCustomer' | 'closedAt' | 'closedValue'>>
@@ -25,6 +25,8 @@ export type ConversionAction = { name: string; value: number; currency: string }
 type MeasurementSettings = {
   leadConversionName?: string | null
   leadConversionValue?: number | null
+  catalogueConversionName?: string | null
+  catalogueConversionValue?: number | null
   closedCustomerConversionName?: string | null
   closedCustomerConversionValue?: number | null
   conversionCurrency?: string | null
@@ -33,10 +35,20 @@ type MeasurementSettings = {
 const validValue = (value: number | null | undefined): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0
 
-/** Both actions from site-settings.measurement, or null when a name, a value or the currency is missing. */
+/** The actions of the export. `catalogue` is optional (issue #69): null without a name or a value. */
+export type ConversionActions = {
+  lead: ConversionAction
+  closed: ConversionAction
+  catalogue: ConversionAction | null
+}
+
+/**
+ * The actions from site-settings.measurement. Null when a name or a value of `lead` or `closed`
+ * or the currency is missing. A missing `catalogue` action only sets `catalogue` to null.
+ */
 export const conversionActions = (
   measurement: MeasurementSettings | null | undefined,
-): { lead: ConversionAction; closed: ConversionAction } | null => {
+): ConversionActions | null => {
   const leadName = measurement?.leadConversionName?.trim()
   const closedName = measurement?.closedCustomerConversionName?.trim()
   const currency = measurement?.conversionCurrency?.trim().toUpperCase()
@@ -44,9 +56,15 @@ export const conversionActions = (
   const closedValue = measurement?.closedCustomerConversionValue
   if (!leadName || !closedName || !validValue(leadValue) || !validValue(closedValue)) return null
   if (!currency || !/^[A-Z]{3}$/.test(currency)) return null
+  const catalogueName = measurement?.catalogueConversionName?.trim()
+  const catalogueValue = measurement?.catalogueConversionValue
   return {
     lead: { name: leadName, value: leadValue, currency },
     closed: { name: closedName, value: closedValue, currency },
+    catalogue:
+      catalogueName && validValue(catalogueValue)
+        ? { name: catalogueName, value: catalogueValue, currency }
+        : null,
   }
 }
 
@@ -82,11 +100,15 @@ export const attributionFromCookies = (
   return attribution
 }
 
-/** The only rule: marketing consent, company email, not a test lead. A click ID is not required (scenario 4). */
+/**
+ * The only rule: marketing consent, company email, not a test lead. A click ID is not required
+ * (scenario 4). The rule is the same for an inquiry and a catalogue request. A catalogue request
+ * goes to the export only with the `catalogue` conversion action (issue #69, see toExportRows).
+ */
 export const isGoogleAdsLead = (lead: LeadForAds): boolean =>
   lead.attribution?.consentMarketing === true &&
   isBusinessEmail(lead.email) &&
-  !isTestLead({ email: lead.email, name: lead.name })
+  !isTestLead({ email: lead.email, name: lead.name ?? '' })
 
 /** Fixed order. The names are the headers that the Data Manager maps to its fields. */
 export const EXPORT_COLUMNS = [
@@ -137,12 +159,19 @@ export const toClosedExportRow = (lead: ExportLead, action: ConversionAction): E
   }
 }
 
-/** All rows of the export: per lead the lead row, then the closed-customer row when it exists. */
+/**
+ * All rows of the export. An inquiry (also a lead without `kind`, stored before #69) gives the
+ * lead row, then the closed-customer row when it exists. A catalogue request gives only one row
+ * with the `catalogue` action, never a lead or closed row. Without that action it gives no row.
+ */
 export const toExportRows = (
   leads: (ExportLead & LeadForAds)[],
-  actions: { lead: ConversionAction; closed: ConversionAction },
+  actions: ConversionActions,
 ): ExportRow[] =>
   leads.filter(isGoogleAdsLead).flatMap((lead) => {
+    if (lead.kind === 'catalogue') {
+      return actions.catalogue ? [toExportRow(lead, actions.catalogue)] : []
+    }
     const closed = toClosedExportRow(lead, actions.closed)
     return closed ? [toExportRow(lead, actions.lead), closed] : [toExportRow(lead, actions.lead)]
   })

@@ -12,6 +12,7 @@ import { setExportLogin } from '../helpers/exportLogin'
 const ACTIONS = {
   lead: { name: 'Firemni poptavka (import)', value: 5000, currency: 'CZK' },
   closed: { name: 'Uzavreny zakaznik', value: 25000, currency: 'CZK' },
+  catalogue: null,
 }
 
 const column = (name: (typeof EXPORT_COLUMNS)[number]) => EXPORT_COLUMNS.indexOf(name)

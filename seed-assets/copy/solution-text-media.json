@@ -1,0 +1,52 @@
+{
+  "pages": [
+    {
+      "slug": "kamerova-kontrola-kvality",
+      "image": "06-model-training-results",
+      "alt": {
+        "cs": "Aplikace Robopipe Studio: výsledky trénování modelu a přesnost podle štítků",
+        "en": "Robopipe Studio app: model training results and accuracy per label"
+      }
+    },
+    {
+      "slug": "detekce-vad-na-vyrobni-lince",
+      "image": "08-check-history",
+      "alt": {
+        "cs": "Aplikace Robopipe Studio: historie kontrol s výsledkem OK nebo NOK a důvodem každé vady",
+        "en": "Robopipe Studio app: check history with the OK or NOK result and the reason for each defect"
+      }
+    },
+    {
+      "slug": "pocitani-kusu-kamerou",
+      "image": "03-annotate-boxes",
+      "alt": {
+        "cs": "Aplikace Robopipe Studio: každý montážní otvor na desce má vlastní rámeček",
+        "en": "Robopipe Studio app: every mounting hole on the plate has its own box"
+      }
+    },
+    {
+      "slug": "kontrola-etiket",
+      "image": "04-product-reference-checklist",
+      "alt": {
+        "cs": "Aplikace Robopipe Studio: snímek správného dílu a prvky, které kamera hlídá, včetně typového štítku",
+        "en": "Robopipe Studio app: image of a correct part and the features the camera checks, the type label included"
+      }
+    },
+    {
+      "slug": "kontrola-kompletnosti-baleni",
+      "image": "07-run-overview-ok-nok",
+      "alt": {
+        "cs": "Aplikace Robopipe Studio: přehled provozu, u sady chybí kruhová podložka a kontrola je NOK",
+        "en": "Robopipe Studio app: run overview, the kit lacks a round washer and the check is NOK"
+      }
+    },
+    {
+      "slug": "automaticka-anotace",
+      "image": "05-robopipe-vision-result",
+      "alt": {
+        "cs": "Aplikace Robopipe Studio: automatické anotace čekají na schválení",
+        "en": "Robopipe Studio app: automatic annotations wait for approval"
+      }
+    }
+  ]
+}

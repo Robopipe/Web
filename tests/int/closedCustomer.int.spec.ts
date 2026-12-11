@@ -18,7 +18,7 @@ import { setExportLogin } from '../helpers/exportLogin'
 
 const LEAD_ACTION = { name: 'Firemni poptavka (import)', value: 5000, currency: 'CZK' }
 const CLOSED_ACTION = { name: 'Uzavreny zakaznik', value: 25000, currency: 'CZK' }
-const ACTIONS = { lead: LEAD_ACTION, closed: CLOSED_ACTION }
+const ACTIONS = { lead: LEAD_ACTION, closed: CLOSED_ACTION, catalogue: null }
 const DEFAULT_MEASUREMENT = {
   leadConversionName: 'Firemni poptavka (import)',
   leadConversionValue: 5000,

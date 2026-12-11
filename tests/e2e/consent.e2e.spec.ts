@@ -302,11 +302,11 @@ test('10: a successful form submission sends exactly one generate_lead', async (
   try {
     // An invalid submission is no conversion.
     await page.locator('#lead-email').fill('')
-    await page.locator('form button[type="submit"]').click()
+    await page.locator('section#contact form button[type="submit"]').click()
     expect(await events(page, 'generate_lead')).toEqual([])
 
     await page.locator('#lead-email').fill(email)
-    await page.locator('form button[type="submit"]').click()
+    await page.locator('section#contact form button[type="submit"]').click()
     await expect(page.getByRole('status')).toBeVisible()
     // Give a second event the chance to appear before the count.
     await page.waitForTimeout(500)

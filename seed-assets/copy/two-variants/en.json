@@ -1,0 +1,216 @@
+{
+  "comparison": {
+    "heading": "Two inspection variants",
+    "text": "One part every 5 seconds or slower? One photo is enough.\nA faster line or no internet on site? Choose Line-Speed Inspection.\nImages must not leave the plant? Choose Line-Speed Inspection.",
+    "columns": [
+      "Robopipe Vision",
+      "Line-Speed Inspection"
+    ],
+    "groups": [
+      {
+        "label": "Parameters",
+        "rows": [
+          {
+            "label": "What you need to start",
+            "values": [
+              "1 photo of a good part",
+              "Image set, labelling and training"
+            ]
+          },
+          {
+            "label": "Where images are evaluated",
+            "values": [
+              "In the cloud",
+              "On the unit at the line"
+            ]
+          },
+          {
+            "label": "Time per evaluation",
+            "values": [
+              "Within 5 seconds",
+              "Within 50 ms"
+            ]
+          },
+          {
+            "label": "Internet",
+            "values": [
+              "Required",
+              "Not required"
+            ]
+          },
+          {
+            "label": "Images leave the plant",
+            "values": [
+              "Yes, every image",
+              "No, not without your consent"
+            ]
+          },
+          {
+            "label": "Camera and monthly plan",
+            "values": [
+              "Same for both",
+              "Same for both"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pricing": {
+    "vision": {
+      "label": "Robopipe Vision",
+      "url": "/en/robopipe-vision"
+    },
+    "features": {
+      "Standard": "Robopipe Vision: €0.006 per inspection",
+      "Pro": "Robopipe Vision: 25,000 inspections per month included, then €0.006 each"
+    },
+    "comparisonRow": {
+      "group": "Inspection",
+      "values": [
+        "—",
+        "€0.006 per inspection",
+        "25,000 inspections per month included, then €0.006 each",
+        "Custom"
+      ]
+    },
+    "cta": {
+      "demoLabel": "Book a demo",
+      "demoPage": "contact"
+    }
+  },
+  "catalogueForm": {
+    "heading": "Download the catalogue and price list",
+    "text": "Parameters and the price list in one PDF. We will email it to you."
+  },
+  "catalogueSettings": {
+    "emailSubject": "Robopipe catalogue and price list",
+    "emailBody": "Hello,\n\nThank you for your interest in Robopipe. Download the catalogue and price list here:\n{link}\n\nIf you need help choosing a plan, simply reply to this email.\n\nRobopipe team",
+    "newsletterConsentText": "I want to receive news"
+  },
+  "replacements": [
+    {
+      "slug": "home",
+      "old": "works offline",
+      "new": "Line-Speed works offline"
+    },
+    {
+      "slug": "home",
+      "old": "Add a new product to check yourself in minutes. Photograph a few good pieces, confirm the reference and Robopipe starts checking. No waiting for a technician call-out or support.",
+      "new": "You add new products to inspection yourself. Robopipe Vision needs one photo of a good part. For Line-Speed Inspection, you capture a set of parts, label them and train the model. No waiting for a technician call-out or support.",
+      "previous": [
+        "You add new products to inspection yourself. One-Photo Inspection needs one photo of a good part. For Line-Speed Inspection, you capture a set of parts, label them and train the model. No waiting for a technician call-out or support."
+      ]
+    },
+    {
+      "slug": "camera-quality-control-small-batch-production",
+      "old": "The operator places the part under the camera, and the camera detects the new part and starts the check itself. The operator does not press anything, and the workstation does not need a sensor. For small-batch production, Robopipe uses an online model that is smarter than the model on a control unit and requires an internet connection. Checking one part takes up to 5 seconds. At a manual workstation where the operator places the part, this does not matter. The operator sees the result on a tablet or shop-floor screen. The ",
+      "new": "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses Robopipe Vision. The Robopipe Vision cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each inspection costs €0.006 from the first one. The Pro plan includes 25,000 inspections per month, and each additional inspection costs €0.006. The operator sees the result on a tablet or shop-floor screen. The ",
+      "previous": [
+        "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses Robopipe Vision. Google Cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each inspection costs €0.006 from the first one. The Pro plan includes 25,000 inspections per month, and each additional inspection costs €0.006. The operator sees the result on a tablet or shop-floor screen. The ",
+        "The operator places the part under the camera, which detects it and starts the check automatically. The operator presses nothing, and the workstation needs no sensor. For small-batch production, Robopipe uses One-Photo Inspection. Google Cloud processes each image, so the workstation needs an internet connection. Each part is evaluated within 5 seconds, which does not slow down manual loading. On the Standard plan, each photo costs €0.006 from the first one. The Pro plan includes evaluation worth €200 per month, and each additional photo costs €0.006. The operator sees the result on a tablet or shop-floor screen. The "
+      ]
+    },
+    {
+      "slug": "camera-quality-control-small-batch-production",
+      "old": "Nobody programmes the camera with rules such as \"a scratch longer than 2 mm is a defect\". You show the online model one photo of a good part or another reference, such as CAD data. From that reference, the model learns what is acceptable and what is not.",
+      "new": "Nobody programmes the camera with rules such as \"a scratch longer than 2 mm is a defect\". With Robopipe Vision, you upload one photo of a good part. From that photo, the system tells good parts from defects.",
+      "previous": [
+        "Nobody programmes the camera with rules such as \"a scratch longer than 2 mm is a defect\". With One-Photo Inspection, you upload one photo of a good part. From that photo, the system tells good parts from defects."
+      ]
+    },
+    {
+      "slug": "camera-quality-control-small-batch-production",
+      "old": "The camera pays off where identical parts, sub-assemblies, or kitted sets return in small batches, as well as on single-piece orders. When a new product arrives, you prepare the check yourself from one photo or another reference. You do not need an external integrator. You can start with one station on a monthly plan, with details on ",
+      "new": "The camera pays off where identical parts, sub-assemblies, or kitted sets return in small batches, as well as on single-piece orders. When a new product arrives, you prepare the check yourself from one photo of a good part. You do not need an external integrator. You can start with one station on a monthly plan, with details on "
+    },
+    {
+      "slug": "camera-quality-control-small-batch-production",
+      "old": "A small batch or a single-piece order does not mean the camera has nothing to do. It checks the part itself against one photo of a good piece or against CAD data. Products differ between orders, yet labels, batch codes, fasteners, or packaging stay the same. You teach the camera those items once and it checks them on everything that passes under it. On a one-off part, photo documentation also helps. The camera saves an image of every shipped order, so you hold proof of part condition if a customer raises a claim.",
+      "new": "A small batch or a single-piece order does not mean the camera has nothing to do. It checks the part itself against one photo of a good piece. Products differ between orders, yet labels, batch codes, fasteners, or packaging stay the same. You teach the camera those items once and it checks them on everything that passes under it. On a one-off part, photo documentation also helps. The camera saves an image of every shipped order, so you hold proof of part condition if a customer raises a claim."
+    },
+    {
+      "slug": "subscription-ai-camera-quality-inspection",
+      "old": "Raw frames stay on the local controller at the line unless exported. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you.",
+      "new": "With Line-Speed Inspection, raw frames stay on the local controller at the line unless exported. With Robopipe Vision, the cloud processes every image. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you.",
+      "previous": [
+        "With Line-Speed Inspection, raw frames stay on the local controller at the line unless exported. With Robopipe Vision, Google Cloud processes every image. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you.",
+        "With Line-Speed Inspection, raw frames stay on the local controller at the line unless exported. With One-Photo Inspection, Google Cloud processes every image. Because the pipeline is open source under robopipe on GitHub, you can inspect JSON training configs, export datasets, and take trained models with you."
+      ]
+    }
+  ],
+  "appends": [
+    {
+      "slug": "camera-quality-inspection",
+      "markdown": "At a manual workstation where the operator places one part every 5 seconds or slower, [Robopipe Vision](/en/camera-quality-control-small-batch-production) is enough.",
+      "previous": [
+        "At a manual workstation where the operator places one part every 5 seconds or slower, [One-Photo Inspection](/en/camera-quality-control-small-batch-production) is enough."
+      ]
+    },
+    {
+      "slug": "defect-detection",
+      "markdown": "For manual workstations and small-batch production, use [Robopipe Vision](/en/camera-quality-control-small-batch-production), which needs just one photo of a good part.",
+      "previous": [
+        "For manual workstations and small-batch production, use [One-Photo Inspection](/en/camera-quality-control-small-batch-production), which needs just one photo of a good part."
+      ]
+    }
+  ],
+  "privacy": {
+    "markdown": "**Catalogue and price list.** When you request the catalogue, we store your email address, language, the page with the form and the visit source. We deliver the email with the catalogue link via Resend. If you opt in to news, we also store the time and wording of your consent. You can withdraw your consent by email at any time.\n\n**Robopipe Vision.** With Robopipe Vision, Google Cloud processes the images. With Line-Speed Inspection, images are evaluated on the unit at the line.",
+    "previous": [
+      "**Catalogue and price list.** When you request the catalogue, we store your email address, language, the page with the form and the visit source. We deliver the email with the catalogue link via Resend. If you opt in to news, we also store the time and wording of your consent. You can withdraw your consent by email at any time.\n\n**One-Photo Inspection.** With One-Photo Inspection, Google Cloud processes the images. With Line-Speed Inspection, images are evaluated on the unit at the line."
+    ]
+  },
+  "faqUpdates": [
+    {
+      "key": "workshop-internet",
+      "question": "Does workshop inspection work without an internet connection?",
+      "answer": "Robopipe Vision does not, because the Robopipe Vision cloud processes the images and the workstation needs internet. Line-Speed Inspection works without internet because it evaluates images on the unit at the line. Every saved image serves as proof for audits and claims."
+    },
+    {
+      "key": "line-internet",
+      "question": "Does inspection work without internet?",
+      "answer": "Line-Speed Inspection does. The model evaluates images on the unit at the line, so it works offline. Robopipe Vision needs internet because the Robopipe Vision cloud processes the images."
+    },
+    {
+      "key": "new-part",
+      "question": "Do we need a programmer to add a new part?",
+      "answer": "No, an operator or technician adds a new part directly. Robopipe Vision needs only one photo of a good part. Nobody needs to write code or prepare a batch of sample parts."
+    },
+    {
+      "key": "small-batches",
+      "question": "Does an AI camera make sense if we only produce small batches?",
+      "answer": "Yes, inspection makes sense for both small batches and single-piece orders. Robopipe Vision needs only one photo of a good part to learn. The number of stored products in the system is not limited. On one-off orders, the camera also checks labels or packaging and saves an image of the part for potential claims."
+    },
+    {
+      "key": "add-products",
+      "question": "Can we add new products ourselves?",
+      "answer": "Yes, you add new products yourself. Robopipe Vision needs one photo of a good part. For Line-Speed Inspection, you capture a set of parts, label them and train the model. You handle both without engineers or vendor visits."
+    },
+    {
+      "key": "images-where",
+      "question": "Where do inspection images go?",
+      "answer": "With the Robopipe Vision add-on, every image leaves the plant over the internet to the Robopipe Vision cloud. With standard Robopipe inspection, the unit at the line evaluates the images and they do not leave the plant without your consent."
+    },
+    {
+      "key": "evaluation-price",
+      "question": "How much does Robopipe Vision cost?",
+      "answer": "Standard costs €0.006 per inspection from the first. Pro includes 25,000 inspections per month, and each additional inspection costs €0.006. We set Enterprise pricing individually. The Open source version excludes Robopipe Vision. Inspection in the unit at the line has no fee per inspection."
+    },
+    {
+      "key": "switch-variant",
+      "question": "When is Robopipe Vision not enough?",
+      "answer": "Switch when the cycle is under 5 seconds, you have no internet, or images cannot leave the plant. A model trained on your images then inspects in the unit at the line within 50 ms. The camera and monthly plan stay the same."
+    }
+  ],
+  "navItems": [
+    {
+      "label": "Small batches",
+      "page": "camera-quality-control-small-batch-production"
+    },
+    {
+      "label": "Conveyor lines",
+      "page": "camera-quality-inspection"
+    }
+  ]
+}

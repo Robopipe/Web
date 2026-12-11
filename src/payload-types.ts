@@ -117,6 +117,7 @@ export interface Config {
     header: Header;
     footer: Footer;
     'site-settings': SiteSetting;
+    'case-study-common': CaseStudyCommon;
     'google-ads-export': GoogleAdsExport;
     'blog-ai': BlogAi;
   };
@@ -124,6 +125,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'case-study-common': CaseStudyCommonSelect<false> | CaseStudyCommonSelect<true>;
     'google-ads-export': GoogleAdsExportSelect<false> | GoogleAdsExportSelect<true>;
     'blog-ai': BlogAiSelect<false> | BlogAiSelect<true>;
   };
@@ -172,6 +174,7 @@ export interface Page {
     | HeroBlock
     | FeatureGridBlock
     | ContentBlock
+    | TextMediaBlock
     | MediaBlockType
     | VideoEmbedBlock
     | StatsBlock
@@ -188,6 +191,7 @@ export interface Page {
     | BlogTeaserBlock
     | CTABannerBlock
     | ContactFormBlock
+    | CatalogueFormBlock
   )[];
   /**
    * Overrides for search engines and social sharing. Falls back to the document title/excerpt.
@@ -246,6 +250,14 @@ export interface HeroBlock {
    * Shown when there is no video. With a video, it is the poster shown until the video plays.
    */
   image?: (number | null) | Media;
+  /**
+   * Optional image for this language only, for example an app screenshot with Czech or English text. It replaces the image above. Not used with a video.
+   */
+  localeImage?: (number | null) | Media;
+  /**
+   * How the image shows without a video. An SVG always shows whole, without a frame.
+   */
+  imageStyle?: ('cover' | 'window') | null;
   /**
    * Trust strip under the media (e.g. "Trusted in operations running …").
    */
@@ -464,6 +476,15 @@ export interface FeatureGridBlock {
       | null;
     title: string;
     text?: string | null;
+    /**
+     * Up to 3 short facts listed under the text.
+     */
+    points?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
     link?: {
       label?: string | null;
       type?: ('internal' | 'external') | null;
@@ -501,6 +522,72 @@ export interface ContentBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextMediaBlock".
+ */
+export interface TextMediaBlock {
+  heading?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Buttons under the text. The first is filled, the second outlined.
+   */
+  links?:
+    | {
+        link: {
+          label: string;
+          type?: ('internal' | 'external') | null;
+          page?: (number | null) | Page;
+          url?: string | null;
+          newTab?: boolean | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Picture for this language. Leave empty for text only.
+   */
+  media?: (number | null) | Media;
+  /**
+   * Optional phone version of a wide picture (a diagram in a column). Shown below 640 px.
+   */
+  mediaMobile?: (number | null) | Media;
+  mediaPosition?: ('right' | 'left' | 'wide') | null;
+  mediaStyle?: ('window' | 'shadow' | 'plain') | null;
+  itemsStyle?: ('cards' | 'steps') | null;
+  /**
+   * Cards or steps under the text, three per row on a wide screen.
+   */
+  items?:
+    | {
+        /**
+         * Screenshot for this language (optional).
+         */
+        image?: (number | null) | Media;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  background?: ('white' | 'tinted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'textMedia';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -718,6 +805,16 @@ export interface IndustrySectionBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional link under the section, e.g. "Více o oboru" to the page of the industry.
+   */
+  link?: {
+    label?: string | null;
+    type?: ('internal' | 'external') | null;
+    page?: (number | null) | Page;
+    url?: string | null;
+    newTab?: boolean | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'industrySection';
@@ -789,12 +886,26 @@ export interface PricingTableBlock {
          */
         subNote?: string | null;
         /**
+         * Price of One-Photo Inspection in this tier, e.g. "0,15 Kč per photo". Shown under the billing note (issue #69).
+         */
+        photoPrice?: string | null;
+        /**
          * Bold lead-in above features, e.g. "Everything in Standard and".
          */
         featuresLeadIn?: string | null;
         features?:
           | {
               text: string;
+              /**
+               * Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it. E.g. label "Robopipe Vision" in "Robopipe Vision (0,15 Kč / kontrolu)".
+               */
+              link?: {
+                label?: string | null;
+                type?: ('internal' | 'external') | null;
+                page?: (number | null) | Page;
+                url?: string | null;
+                newTab?: boolean | null;
+              };
               id?: string | null;
             }[]
           | null;
@@ -832,6 +943,14 @@ export interface PricingTableBlock {
 export interface PlanComparisonBlock {
   heading?: string | null;
   /**
+   * Short text under the heading. Line breaks stay.
+   */
+  text?: string | null;
+  /**
+   * Comparison of the two inspection variants (issue #69). /llms.txt and the catalogue PDF read the first such block on the pricing page.
+   */
+  isVariantComparison?: boolean | null;
+  /**
    * Tier names, in column order.
    */
   columns: {
@@ -845,6 +964,16 @@ export interface PlanComparisonBlock {
     label: string;
     rows: {
       label: string;
+      /**
+       * Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it.
+       */
+      link?: {
+        label?: string | null;
+        type?: ('internal' | 'external') | null;
+        page?: (number | null) | Page;
+        url?: string | null;
+        newTab?: boolean | null;
+      };
       /**
        * One value per tier column: "✓", "—", or text like "5 / month".
        */
@@ -1000,6 +1129,24 @@ export interface CaseStudy {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * How the project went: installation, setup, integration.
+   */
+  process?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   result?: {
     root: {
       type: string;
@@ -1103,6 +1250,10 @@ export interface ContactFormBlock {
    */
   heading?: string | null;
   /**
+   * Optional. Without the sidebar, the heading and this text stand beside the form as the page ending.
+   */
+  text?: string | null;
+  /**
    * Small line beside the submit button.
    */
   microcopy?: string | null;
@@ -1113,6 +1264,20 @@ export interface ContactFormBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'contactForm';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogueFormBlock".
+ */
+export interface CatalogueFormBlock {
+  heading?: string | null;
+  /**
+   * Short text above the form.
+   */
+  text?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'catalogueForm';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1252,18 +1417,22 @@ export interface BlogTopic {
   createdAt: string;
 }
 /**
- * Inquiries submitted through the contact form.
+ * Inquiries from the contact form and catalogue requests (issue #69).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
  */
 export interface Lead {
   id: number;
-  name: string;
+  /**
+   * Inquiry from the contact form, or a catalogue request (issue #69).
+   */
+  kind?: ('inquiry' | 'catalogue') | null;
+  name?: string | null;
   email: string;
   company?: string | null;
   phone?: string | null;
-  message: string;
+  message?: string | null;
   industry?: ('food' | 'pharma' | 'retail' | 'logistics' | 'other') | null;
   /**
    * Pricing tier the visitor clicked before submitting, if any.
@@ -1300,6 +1469,21 @@ export interface Lead {
     landedAt?: string | null;
   };
   /**
+   * Newsletter consent from the catalogue form. Set by the form, read-only.
+   */
+  newsletterConsent?: {
+    given?: boolean | null;
+    givenAt?: string | null;
+    /**
+     * Exact wording the visitor saw.
+     */
+    text?: string | null;
+  };
+  /**
+   * Empty = the catalogue email was not sent.
+   */
+  catalogueSentAt?: string | null;
+  /**
    * Email domain is not a public mail service.
    */
   businessEmail?: boolean | null;
@@ -1308,7 +1492,7 @@ export interface Lead {
    */
   testLead?: boolean | null;
   /**
-   * Goes to Google Ads as a company lead (last 90 days only).
+   * Goes to Google Ads (last 90 days only). A catalogue request goes only when the catalogue conversion action is set in the site settings.
    */
   googleAdsExport?: boolean | null;
   status?: ('new' | 'contacted' | 'qualified' | 'closed') | null;
@@ -1616,6 +1800,7 @@ export interface PagesSelect<T extends boolean = true> {
         hero?: T | HeroBlockSelect<T>;
         featureGrid?: T | FeatureGridBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        textMedia?: T | TextMediaBlockSelect<T>;
         mediaBlock?: T | MediaBlockTypeSelect<T>;
         videoEmbed?: T | VideoEmbedBlockSelect<T>;
         stats?: T | StatsBlockSelect<T>;
@@ -1632,6 +1817,7 @@ export interface PagesSelect<T extends boolean = true> {
         blogTeaser?: T | BlogTeaserBlockSelect<T>;
         ctaBanner?: T | CTABannerBlockSelect<T>;
         contactForm?: T | ContactFormBlockSelect<T>;
+        catalogueForm?: T | CatalogueFormBlockSelect<T>;
       };
   seo?:
     | T
@@ -1670,6 +1856,8 @@ export interface HeroBlockSelect<T extends boolean = true> {
   video?: T;
   mobileVideo?: T;
   image?: T;
+  localeImage?: T;
+  imageStyle?: T;
   trust?:
     | T
     | {
@@ -1702,6 +1890,12 @@ export interface FeatureGridBlockSelect<T extends boolean = true> {
         icon?: T;
         title?: T;
         text?: T;
+        points?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
         link?:
           | T
           | {
@@ -1723,6 +1917,44 @@ export interface FeatureGridBlockSelect<T extends boolean = true> {
 export interface ContentBlockSelect<T extends boolean = true> {
   content?: T;
   width?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextMediaBlock_select".
+ */
+export interface TextMediaBlockSelect<T extends boolean = true> {
+  heading?: T;
+  content?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              label?: T;
+              type?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        id?: T;
+      };
+  media?: T;
+  mediaMobile?: T;
+  mediaPosition?: T;
+  mediaStyle?: T;
+  itemsStyle?: T;
+  items?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  background?: T;
   id?: T;
   blockName?: T;
 }
@@ -1858,6 +2090,15 @@ export interface IndustrySectionBlockSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  link?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1915,11 +2156,21 @@ export interface PricingTableBlockSelect<T extends boolean = true> {
         price?: T;
         period?: T;
         subNote?: T;
+        photoPrice?: T;
         featuresLeadIn?: T;
         features?:
           | T
           | {
               text?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    type?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
               id?: T;
             };
         cta?:
@@ -1946,6 +2197,8 @@ export interface PricingTableBlockSelect<T extends boolean = true> {
  */
 export interface PlanComparisonBlockSelect<T extends boolean = true> {
   heading?: T;
+  text?: T;
+  isVariantComparison?: T;
   columns?:
     | T
     | {
@@ -1960,6 +2213,15 @@ export interface PlanComparisonBlockSelect<T extends boolean = true> {
           | T
           | {
               label?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    type?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
               values?:
                 | T
                 | {
@@ -2054,8 +2316,19 @@ export interface CTABannerBlockSelect<T extends boolean = true> {
  */
 export interface ContactFormBlockSelect<T extends boolean = true> {
   heading?: T;
+  text?: T;
   microcopy?: T;
   showSidebar?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogueFormBlock_select".
+ */
+export interface CatalogueFormBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
   id?: T;
   blockName?: T;
 }
@@ -2146,6 +2419,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
       };
   problem?: T;
   solution?: T;
+  process?: T;
   result?: T;
   technique?: T;
   faqs?: T;
@@ -2190,6 +2464,7 @@ export interface FaqsSelect<T extends boolean = true> {
  * via the `definition` "leads_select".
  */
 export interface LeadsSelect<T extends boolean = true> {
+  kind?: T;
   name?: T;
   email?: T;
   company?: T;
@@ -2217,6 +2492,14 @@ export interface LeadsSelect<T extends boolean = true> {
         sourceFrom?: T;
         landedAt?: T;
       };
+  newsletterConsent?:
+    | T
+    | {
+        given?: T;
+        givenAt?: T;
+        text?: T;
+      };
+  catalogueSentAt?: T;
   businessEmail?: T;
   testLead?: T;
   googleAdsExport?: T;
@@ -2429,10 +2712,52 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Header {
   id: number;
+  /**
+   * Top-level items. An item with groups opens a submenu on click. Its own link is then not used.
+   */
   navItems?:
     | {
         link: {
           label: string;
+          type?: ('internal' | 'external') | null;
+          page?: (number | null) | Page;
+          url?: string | null;
+          newTab?: boolean | null;
+        };
+        /**
+         * Submenu columns (issue #70). Leave empty for a plain link.
+         */
+        groups?:
+          | {
+              title: string;
+              links?:
+                | {
+                    link: {
+                      label: string;
+                      type?: ('internal' | 'external') | null;
+                      page?: (number | null) | Page;
+                      url?: string | null;
+                      newTab?: boolean | null;
+                    };
+                    /**
+                     * Optional section id on the internal page, without "#" (e.g. "food" → /obory#food).
+                     */
+                    anchor?: string | null;
+                    /**
+                     * Optional. A group whose links have images shows them as cards (e.g. industries).
+                     */
+                    image?: (number | null) | Media;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional link at the bottom of the submenu (e.g. "Všechny obory").
+         */
+        moreLink?: {
+          label?: string | null;
           type?: ('internal' | 'external') | null;
           page?: (number | null) | Page;
           url?: string | null;
@@ -2511,6 +2836,10 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Pages at the end of the "Solutions" column, after site-settings.solutions. Footer only, not in card blocks (issue #70: production types that left the main menu).
+   */
+  solutionsExtra?: (number | Page)[] | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2557,6 +2886,27 @@ export interface SiteSetting {
      * Who the meeting is booked with, e.g. "Jan Jelínek".
      */
     bookingPerson?: string | null;
+  };
+  /**
+   * Catalogue and price list form (issue #69). Without a PDF for a language, the form is hidden in that language.
+   */
+  catalogue?: {
+    /**
+     * Catalogue PDF for this language. Links in emails go to /api/catalogue/{locale}, so a new file replaces the old one everywhere.
+     */
+    file?: (number | null) | Media;
+    /**
+     * Subject of the email with the catalogue link.
+     */
+    emailSubject?: string | null;
+    /**
+     * Text of the email. {link} marks the catalogue link. Without {link}, the link goes at the end.
+     */
+    emailBody?: string | null;
+    /**
+     * Label of the newsletter checkbox. The lead stores this exact text with the consent.
+     */
+    newsletterConsentText?: string | null;
   };
   socials?:
     | {
@@ -2647,7 +2997,15 @@ export interface SiteSetting {
      */
     closedCustomerConversionValue: number;
     /**
-     * ISO 4217 code of both export values, e.g. CZK.
+     * Exact name of the Google Ads conversion action for a catalogue request (issue #69). Empty = catalogue requests stay out of the export.
+     */
+    catalogueConversionName?: string | null;
+    /**
+     * Value of one catalogue request in the export. Empty = catalogue requests stay out of the export.
+     */
+    catalogueConversionValue?: number | null;
+    /**
+     * ISO 4217 code of all export values, e.g. CZK.
      */
     conversionCurrency: string;
   };
@@ -2659,6 +3017,32 @@ export interface SiteSetting {
     description?: string | null;
     image?: (number | null) | Media;
   };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Shown on every case study, between its own sections and the FAQ.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-study-common".
+ */
+export interface CaseStudyCommon {
+  id: number;
+  /**
+   * Short sections, shown as cards side by side.
+   */
+  sections?:
+    | {
+        heading: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  relatedHeading?: string | null;
+  /**
+   * Task pages shown as cards under the related heading.
+   */
+  relatedPages?: (number | Page)[] | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2714,6 +3098,37 @@ export interface HeaderSelect<T extends boolean = true> {
     | T
     | {
         link?:
+          | T
+          | {
+              label?: T;
+              type?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        groups?:
+          | T
+          | {
+              title?: T;
+              links?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          type?: T;
+                          page?: T;
+                          url?: T;
+                          newTab?: T;
+                        };
+                    anchor?: T;
+                    image?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        moreLink?:
           | T
           | {
               label?: T;
@@ -2794,6 +3209,7 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  solutionsExtra?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2815,6 +3231,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         mapImage?: T;
         bookingUrl?: T;
         bookingPerson?: T;
+      };
+  catalogue?:
+    | T
+    | {
+        file?: T;
+        emailSubject?: T;
+        emailBody?: T;
+        newsletterConsentText?: T;
       };
   socials?:
     | T
@@ -2856,6 +3280,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         leadConversionValue?: T;
         closedCustomerConversionName?: T;
         closedCustomerConversionValue?: T;
+        catalogueConversionName?: T;
+        catalogueConversionValue?: T;
         conversionCurrency?: T;
       };
   defaultSeo?:
@@ -2865,6 +3291,24 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-study-common_select".
+ */
+export interface CaseStudyCommonSelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        id?: T;
+      };
+  relatedHeading?: T;
+  relatedPages?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

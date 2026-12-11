@@ -1,0 +1,140 @@
+{
+  "title": "Catalogue and price list",
+  "subtitle": "AI quality inspection in two variants",
+  "footer": "robopipe.io",
+  "intro": {
+    "heading": "Camera quality inspection you set up yourself",
+    "lead": "Robopipe inspects products with an industrial AI camera. It offers two inspection variants that differ in evaluation speed, setup input and where images are processed.",
+    "paragraphs": [
+      "Robopipe Vision suits manual workstations and small-batch production. Line-Speed Inspection checks every part on a running belt.",
+      "Both variants use the same camera and monthly plan. This catalogue helps you choose the right variant and calculate the price."
+    ],
+    "contentsHeading": "Contents",
+    "contents": [
+      "Two variants",
+      "How to choose",
+      "Parameters",
+      "Price list and examples",
+      "References and contact"
+    ]
+  },
+  "variants": {
+    "heading": "Two inspection variants",
+    "lead": "Both variants use the same camera and the same monthly plan.",
+    "cards": [
+      {
+        "title": "Robopipe Vision",
+        "sentence": "Show one photo of a good part and start inspecting the same day.",
+        "points": [
+          "Evaluation within 5 seconds",
+          "The Robopipe Vision cloud processes the images",
+          "Needs internet"
+        ]
+      },
+      {
+        "title": "Line-Speed Inspection",
+        "sentence": "A model trained on your images checks every part within 50 ms, even without internet.",
+        "points": [
+          "Evaluation within 50 ms",
+          "Works without internet",
+          "Images never leave the plant without your consent"
+        ]
+      }
+    ]
+  },
+  "choice": {
+    "heading": "How to choose a variant",
+    "lead": "Your choice depends on production pace, internet access and whether images may leave the plant.",
+    "ruleHeading": "Decision rule",
+    "situationsHeading": "Typical situations",
+    "situationLabel": "Situation",
+    "variantLabel": "Suitable variant",
+    "situations": [
+      {
+        "situation": "Manual workstation where an operator places parts under the camera",
+        "variant": 0
+      },
+      {
+        "situation": "Small-batch and single-piece production",
+        "variant": 0
+      },
+      {
+        "situation": "One part every 5 seconds or slower",
+        "variant": 0
+      },
+      {
+        "situation": "Line faster than one part every 5 seconds",
+        "variant": 1
+      },
+      {
+        "situation": "A site without internet",
+        "variant": 1
+      },
+      {
+        "situation": "Images must not leave the plant",
+        "variant": 1
+      }
+    ]
+  },
+  "parameters": {
+    "heading": "Parameters",
+    "lead": "What each parameter means in practice.",
+    "explanations": [
+      "With Robopipe Vision, you check a new part from one photo. For Line-Speed Inspection, you capture a set of parts, label them and train the model.",
+      "With Robopipe Vision, the cloud processes the images. With Line-Speed Inspection, the model runs on the unit at the line.",
+      "Within 5 seconds is enough where an operator places parts by hand. On a belt, Line-Speed Inspection checks every part within 50 ms.",
+      "Robopipe Vision needs an internet connection. Line-Speed Inspection also works offline.",
+      "With Robopipe Vision, every image goes to the cloud. With Line-Speed Inspection, images never leave the plant without your consent.",
+      "Both variants run on the same IP67 camera with the same monthly plan."
+    ]
+  },
+  "pricing": {
+    "heading": "Price list",
+    "lead": "Monthly price per camera. With Robopipe Vision, photo evaluation is billed according to your plan. Line-Speed Inspection has no fee per inspection.",
+    "tierLabel": "Plan",
+    "priceLabel": "Monthly price per camera",
+    "photoLabel": "Robopipe Vision",
+    "examplesHeading": "Calculation examples",
+    "footnote": "Prices exclude VAT. See current pricing at robopipe.io/en/pricing."
+  },
+  "examples": [
+    {
+      "title": "Standard, 1 camera, 10,000 inspections per month",
+      "lines": [
+        "Standard plan: €390",
+        "10,000 inspections × €0.006: €60"
+      ],
+      "total": "Total €450 per month"
+    },
+    {
+      "title": "Pro, 1 camera, 50,000 inspections per month",
+      "lines": [
+        "Pro plan: €590",
+        "Included in the plan: 25,000 inspections",
+        "Additional inspections: 25,000 × €0.006 = €150"
+      ],
+      "total": "Total €740 per month"
+    }
+  ],
+  "pricesAtWriting": {
+    "locale": "en",
+    "tiers": {
+      "Standard": {
+        "price": "€390",
+        "visionPrice": "€0.006 per inspection"
+      },
+      "Pro": {
+        "price": "€590",
+        "visionPrice": "25,000 inspections per month included, then €0.006 each"
+      }
+    }
+  },
+  "contact": {
+    "heading": "References and contact",
+    "referencesHeading": "Where Robopipe inspects",
+    "contactHeading": "Contact",
+    "lead": "We will gladly help you choose a variant and run a demo on your own products.",
+    "person": "Jan Jelínek",
+    "cta": "Book a demo: robopipe.io/en/contact"
+  }
+}

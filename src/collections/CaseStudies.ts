@@ -109,8 +109,15 @@ export const CaseStudies: CollectionConfig = {
       ],
     },
     // Detail page sections, rendered in this order. Empty sections are skipped.
+    // Filip 11. 12. 2026: Výchozí stav, Řešení, Průběh, Výsledek, Technika.
     { name: 'problem', type: 'richText', localized: true },
     { name: 'solution', type: 'richText', localized: true },
+    {
+      name: 'process',
+      type: 'richText',
+      localized: true,
+      admin: { description: 'How the project went: installation, setup, integration.' },
+    },
     { name: 'result', type: 'richText', localized: true },
     {
       name: 'technique',

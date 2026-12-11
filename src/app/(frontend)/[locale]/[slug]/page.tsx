@@ -7,6 +7,7 @@ import React from 'react'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { JsonLd } from '@/components/JsonLd'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { defaultEndingCopy } from '@/components/PageEnding'
 import { locales, type Locale } from '@/i18n/routing'
 import { checkedParams } from '@/lib/checkedParams'
 import {
@@ -21,6 +22,7 @@ import {
   videosFromLayout,
 } from '@/lib/jsonLd'
 import { buildMeta } from '@/lib/meta'
+import { withPageEnding } from '@/lib/pageEnding'
 import { localizedPaths, pathFor } from '@/lib/paths'
 import { getGlobals, getLocalizedSlugs, getPageBySlug, getPayloadClient } from '@/lib/queries'
 import { redirectOrNotFound, redirectTranslatedSlug } from '@/lib/redirects'
@@ -93,6 +95,8 @@ export default async function CMSPage({ params }: Props) {
   const path = pathFor('pages', slug, locale)
   const fallbackImage = settings.defaultSeo?.image
   const pricingTable = ownPricingTable(page.layout)
+  // Every page ends with the inquiry form, the legal pages too (issue #69, points 12 and 18).
+  const layout = withPageEnding(page.layout ?? [], await defaultEndingCopy())
 
   return (
     <>
@@ -117,7 +121,7 @@ export default async function CMSPage({ params }: Props) {
           ...videosFromLayout(page.layout).map(videoObjectLd),
         ]}
       />
-      <RenderBlocks blocks={page.layout} />
+      <RenderBlocks blocks={layout} />
     </>
   )
 }

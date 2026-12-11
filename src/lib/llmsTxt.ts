@@ -3,7 +3,8 @@ import { locales, type Locale } from '@/i18n/routing'
 import { COMPANY_FACTS } from './companyFacts'
 import type { IndexableDoc } from './indexable'
 import { markdownPath } from './markdown/negotiate'
-import { absoluteUrl, sectionPaths } from './paths'
+import { absoluteUrl, cataloguePath, PRICING_SLUGS, pathFor, sectionPaths } from './paths'
+import type { VariantComparison } from './variantComparison'
 
 export type LlmsTxtSettings = {
   siteName?: string | null
@@ -18,6 +19,10 @@ export type LlmsTxtSettings = {
   address?: string | null
   /** site-settings.socials URLs; the GitHub one is the open-source code. */
   socials?: string[]
+  /** Variant comparison of the pricing page per locale (issue #69). */
+  variants?: Partial<Record<Locale, VariantComparison | null>>
+  /** Locales with a catalogue PDF: they get the stable catalogue link. */
+  catalogueLocales?: Locale[]
 }
 
 const SECTIONS: {
@@ -87,6 +92,32 @@ const aboutLines = (settings: LlmsTxtSettings): string[] => {
   ]
 }
 
+const cell = (value: string) => value.replaceAll('|', '/').replaceAll('\n', ' ')
+
+/** Both inspection variants per locale, from the pricing page (issue #69). */
+const variantLines = (settings: LlmsTxtSettings): string[] => {
+  const lines: string[] = []
+  for (const loc of locales) {
+    const variants = settings.variants?.[loc]
+    if (!variants?.rows.length) continue
+    lines.push(
+      `### ${variants.heading || loc}`,
+      '',
+      `| | ${variants.columns.map(cell).join(' | ')} |`,
+      `|---|${variants.columns.map(() => '---').join('|')}|`,
+      ...variants.rows.map((row) => `| ${cell(row.label)} | ${row.values.map(cell).join(' | ')} |`),
+      '',
+      ...variants.rule.map((line) => `- ${line}`),
+      `- ${absoluteUrl(pathFor('pages', PRICING_SLUGS[loc], loc))}`,
+      ...(settings.catalogueLocales?.includes(loc)
+        ? [`- PDF: ${absoluteUrl(cataloguePath(loc))}`]
+        : []),
+      '',
+    )
+  }
+  return lines.length ? ['## Dvě varianty kontroly / Two inspection variants', ...lines] : []
+}
+
 /**
  * /llms.txt in the llmstxt.org format: a company summary and links to every
  * indexable page, use case and post. Built from the same list as the sitemap.
@@ -104,6 +135,7 @@ export const buildLlmsTxt = (docs: IndexableDoc[], settings: LlmsTxtSettings): s
   )
 
   out.push(...aboutLines(settings))
+  out.push(...variantLines(settings))
 
   for (const { collection, heading, index } of SECTIONS) {
     const inSection = docs.filter((doc) => doc.collection === collection)

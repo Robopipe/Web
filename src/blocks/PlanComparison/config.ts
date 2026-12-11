@@ -1,5 +1,7 @@
 import type { Block } from 'payload'
 
+import { linkField } from '@/fields/link'
+
 /**
  * Plan comparison table: tier columns + grouped feature rows.
  * Cell values: "✓" renders as a check, "—" or empty as a dash, anything else as text.
@@ -12,6 +14,21 @@ export const PlanComparison: Block = {
       name: 'heading',
       type: 'text',
       localized: true,
+    },
+    {
+      name: 'text',
+      type: 'textarea',
+      localized: true,
+      admin: { description: 'Short text under the heading. Line breaks stay.' },
+    },
+    {
+      name: 'isVariantComparison',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Comparison of the two inspection variants (issue #69). /llms.txt and the catalogue PDF read the first such block on the pricing page.',
+      },
     },
     {
       name: 'columns',
@@ -54,6 +71,10 @@ export const PlanComparison: Block = {
               required: true,
               localized: true,
             },
+            linkField({
+              required: false,
+              description: 'Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it.',
+            }),
             {
               name: 'values',
               type: 'array',

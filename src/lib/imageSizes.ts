@@ -19,9 +19,6 @@ export const DEFAULT_SIZES = `(min-width: ${CONTAINER_MAX}px) ${CONTAINER}px, 10
  */
 export const HALF_SIZES = `(min-width: ${CONTAINER_MAX}px) 560px, (min-width: 1024px) 50vw, 100vw`
 
-/** A figure in a `max-w-4xl` (896 px) column inside the container. */
-export const FIGURE_SIZES = '(min-width: 960px) 896px, 100vw'
-
 /**
  * One card of a grid with two columns from `sm` and `lgColumns` columns from `lg`.
  * `gap` is the grid gap in px. Below `sm` a card is the full width.

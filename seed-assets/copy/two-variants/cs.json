@@ -1,0 +1,233 @@
+{
+  "comparison": {
+    "heading": "Dvě varianty kontroly",
+    "text": "Jeden kus za 5 sekund nebo pomaleji? Stačí jedna fotka.\nRychlejší linka nebo provoz bez internetu? Zvolte kontrolu v taktu linky.\nSnímky nesmí opustit závod? Zvolte kontrolu v taktu linky.",
+    "columns": [
+      "Robopipe Vision",
+      "Kontrola v taktu linky"
+    ],
+    "groups": [
+      {
+        "label": "Parametry",
+        "rows": [
+          {
+            "label": "Co je potřeba na začátku",
+            "values": [
+              "1 fotka správného kusu",
+              "Sada snímků, označení a trénink"
+            ]
+          },
+          {
+            "label": "Kde se snímek vyhodnotí",
+            "values": [
+              "V cloudu",
+              "V jednotce u linky"
+            ]
+          },
+          {
+            "label": "Doba jednoho vyhodnocení",
+            "values": [
+              "Do 5 sekund",
+              "Do 50 ms"
+            ]
+          },
+          {
+            "label": "Internet",
+            "values": [
+              "Nutný",
+              "Není nutný"
+            ]
+          },
+          {
+            "label": "Snímky opouštějí závod",
+            "values": [
+              "Ano, každý snímek",
+              "Bez vašeho souhlasu ne"
+            ]
+          },
+          {
+            "label": "Kamera a měsíční tarif",
+            "values": [
+              "Stejné pro obě",
+              "Stejné pro obě"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pricing": {
+    "vision": {
+      "label": "Robopipe Vision",
+      "url": "/cs/robopipe-vision"
+    },
+    "features": {
+      "Standard": "Robopipe Vision: 0,15 Kč za kontrolu",
+      "Pro": "Robopipe Vision: 25 000 kontrol měsíčně v ceně, další 0,15 Kč"
+    },
+    "comparisonRow": {
+      "group": "Kontrola",
+      "values": [
+        "—",
+        "0,15 Kč za kontrolu",
+        "25 000 kontrol měsíčně v ceně, další 0,15 Kč",
+        "Individuálně"
+      ]
+    },
+    "cta": {
+      "demoLabel": "Domluvit demo",
+      "demoPage": "kontakt"
+    }
+  },
+  "catalogueForm": {
+    "heading": "Stáhnout katalog a ceník",
+    "text": "Parametry a ceník v jednom PDF. Pošleme vám ho e-mailem."
+  },
+  "catalogueSettings": {
+    "emailSubject": "Katalog a ceník Robopipe",
+    "emailBody": "Dobrý den,\n\nděkujeme za zájem o Robopipe. Katalog a ceník si stáhnete zde:\n{link}\n\nPokud budete chtít poradit s výběrem tarifu, stačí odpovědět na tento e-mail.\n\nTým Robopipe",
+    "newsletterConsentText": "Chci dostávat novinky"
+  },
+  "replacements": [
+    {
+      "slug": "home",
+      "old": "funguje i offline",
+      "new": "v taktu linky i offline"
+    },
+    {
+      "slug": "home",
+      "old": "Nový produkt přidáte do kontroly za pár minut. Vyfotíte několik dobrých kusů, potvrdíte vzor a Robopipe spustí kontrolu. Nečekáte na výjezd technika ani na podporu.",
+      "new": "Nový produkt přidáte do kontroly sami. U Robopipe Vision stačí jedna fotka správného kusu. U kontroly v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model. Nečekáte na výjezd technika ani na podporu.",
+      "previous": [
+        "Nový produkt přidáte do kontroly sami. U kontroly z jedné fotky stačí jedna fotka správného kusu. U kontroly v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model. Nečekáte na výjezd technika ani na podporu."
+      ]
+    },
+    {
+      "slug": "kamerova-kontrola-kusova-vyroba",
+      "old": "Obsluha položí kus pod kameru, kamera sama pozná, že je pod ní nový kus, a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje žádné čidlo. Pro kusovou výrobu používá Robopipe online model, který je chytřejší než model na řídicí jednotce a vyžaduje připojení k internetu. Kontrola jednoho kusu trvá až 5 sekund. Na ručním pracovišti, kde obsluha kus pokládá, to nevadí. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka ",
+      "new": "Obsluha položí kus pod kameru, kamera ho sama rozpozná a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje čidlo. Pro kusovou výrobu slouží Robopipe Vision. Snímek zpracuje cloud Robopipe Vision, proto pracoviště potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund, což při ručním zakládání provoz nebrzdí. V tarifu Standard stojí každá kontrola 0,15 Kč od první. Tarif Pro má v ceně 25 000 kontrol měsíčně a další kontrola stojí 0,15 Kč. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka ",
+      "previous": [
+        "Obsluha položí kus pod kameru, kamera ho sama rozpozná a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje čidlo. Pro kusovou výrobu slouží Robopipe Vision. Snímek zpracuje cloud Google, proto pracoviště potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund, což při ručním zakládání provoz nebrzdí. V tarifu Standard stojí každá kontrola 0,15 Kč od první. Tarif Pro má v ceně 25 000 kontrol měsíčně a další kontrola stojí 0,15 Kč. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka ",
+        "Obsluha položí kus pod kameru, kamera ho sama rozpozná a spustí kontrolu. Obsluha nic nemačká a pracoviště nepotřebuje čidlo. Pro kusovou výrobu slouží kontrola z jedné fotky. Snímek zpracuje cloud Google, proto pracoviště potřebuje připojení k internetu. Vyhodnocení jednoho kusu trvá do 5 sekund, což při ručním zakládání provoz nebrzdí. V tarifu Standard stojí každá fotka 0,15 Kč od první. Tarif Pro má v ceně vyhodnocení za 5 000 Kč měsíčně a další fotka stojí 0,15 Kč. Výsledek vidí obsluha na tabletu nebo obrazovce na hale. Technické řešení kamery popisuje stránka "
+      ]
+    },
+    {
+      "slug": "kamerova-kontrola-kusova-vyroba",
+      "old": "Kameru nikdo neprogramuje pravidly typu „škrábanec delší než 2 mm je vada“. Online modelu ukážete jednu fotku správného kusu nebo jiný podklad, například podklad z CADu. Podle něj se naučí, co je v pořádku a co ne.",
+      "new": "Kameru nikdo neprogramuje pravidly typu „škrábanec delší než 2 mm je vada“. U Robopipe Vision stačí nahrát jednu fotku správného kusu. Systém z ní sám pozná, co je v pořádku a co vada.",
+      "previous": [
+        "Kameru nikdo neprogramuje pravidly typu „škrábanec delší než 2 mm je vada“. U kontroly z jedné fotky stačí nahrát jednu fotku správného kusu. Systém z ní sám pozná, co je v pořádku a co vada."
+      ]
+    },
+    {
+      "slug": "kamerova-kontrola-kusova-vyroba",
+      "old": "Kamera se vyplatí tam, kde se stejné díly, podsestavy nebo balené sady vracejí v menších sériích, i u zakázek na jednotlivé kusy. Když přijde nový výrobek, připravíte kontrolu sami z jedné fotky nebo jiného podkladu. Nepotřebujete k tomu integrátora. Začít můžete s jednou stanicí na měsíční tarif, více najdete na stránce ",
+      "new": "Kamera se vyplatí tam, kde se stejné díly, podsestavy nebo balené sady vracejí v menších sériích, i u zakázek na jednotlivé kusy. Když přijde nový výrobek, připravíte kontrolu sami z jedné fotky správného kusu. Nepotřebujete k tomu integrátora. Začít můžete s jednou stanicí na měsíční tarif, více najdete na stránce "
+    },
+    {
+      "slug": "kamerova-kontrola-kusova-vyroba",
+      "old": "Malá série nebo zakázka na jeden kus neznamená, že kamera nemá co dělat. Samotný díl zkontroluje podle jedné fotky správného kusu nebo podle podkladů z CADu. Výrobky se mezi zakázkami liší, ale štítky, kódy šarží, spojovací materiál nebo obaly bývají pořád stejné. Kameru na ně naučíte jednou a hlídá je u všeho, co pod ní projde. U jednorázového kusu se navíc hodí fotodokumentace. Kamera uloží snímek každé odeslané zakázky, takže při reklamaci máte v ruce doklad, v jakém stavu díl odcházel.",
+      "new": "Malá série nebo zakázka na jeden kus neznamená, že kamera nemá co dělat. Samotný díl zkontroluje podle jedné fotky správného kusu. Výrobky se mezi zakázkami liší, ale štítky, kódy šarží, spojovací materiál nebo obaly bývají pořád stejné. Kameru na ně naučíte jednou a hlídá je u všeho, co pod ní projde. U jednorázového kusu se navíc hodí fotodokumentace. Kamera uloží snímek každé odeslané zakázky, takže při reklamaci máte v ruce doklad, v jakém stavu díl odcházel."
+    },
+    {
+      "slug": "kamerova-kontrola-kvality-na-pronajem",
+      "old": "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. Snímky se ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. Základ platformy je otevřený v organizaci robopipe na GitHubu.",
+      "new": "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. U kontroly v taktu linky se snímky ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. U Robopipe Vision zpracuje každý snímek cloud. Základ platformy je otevřený v organizaci robopipe na GitHubu.",
+      "previous": [
+        "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. U kontroly v taktu linky se snímky ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. U Robopipe Vision zpracuje každý snímek cloud Google. Základ platformy je otevřený v organizaci robopipe na GitHubu.",
+        "Ano, datové sady si vyexportujete a natrénované modely odnesete s sebou. U kontroly v taktu linky se snímky ukládají přímo v řídicí jednotce u linky a bez vašeho souhlasu neopouštějí závod. U kontroly z jedné fotky zpracuje každý snímek cloud Google. Základ platformy je otevřený v organizaci robopipe na GitHubu."
+      ]
+    }
+  ],
+  "appends": [
+    {
+      "slug": "kamerova-kontrola-kvality",
+      "markdown": "Na ručním pracovišti, kde obsluha pokládá jeden kus za 5 sekund nebo pomaleji, stačí [Robopipe Vision](/cs/kamerova-kontrola-kusova-vyroba).",
+      "previous": [
+        "Na ručním pracovišti, kde obsluha pokládá jeden kus za 5 sekund nebo pomaleji, stačí [kontrola z jedné fotky](/cs/kamerova-kontrola-kusova-vyroba)."
+      ]
+    },
+    {
+      "slug": "detekce-vad-na-vyrobni-lince",
+      "markdown": "Pro ruční pracoviště a kusovou výrobu slouží [Robopipe Vision](/cs/kamerova-kontrola-kusova-vyroba), kterému stačí jedna fotka správného kusu.",
+      "previous": [
+        "Pro ruční pracoviště a kusovou výrobu slouží [kontrola z jedné fotky](/cs/kamerova-kontrola-kusova-vyroba), které stačí jedna fotka správného kusu."
+      ]
+    }
+  ],
+  "privacy": {
+    "markdown": "**Katalog a ceník.** Když si vyžádáte katalog, uložíme váš e-mail, jazyk, stránku s formulářem a zdroj návštěvy. E-mail s odkazem na katalog odešleme přes službu Resend. Pokud zaškrtnete odběr novinek, uložíme také čas a znění souhlasu. Souhlas můžete kdykoli odvolat e-mailem.\n\n**Robopipe Vision.** U Robopipe Vision zpracuje snímky cloud Google. U kontroly v taktu linky se snímky vyhodnocují v jednotce u linky.",
+    "previous": [
+      "**Katalog a ceník.** Když si vyžádáte katalog, uložíme váš e-mail, jazyk, stránku s formulářem a zdroj návštěvy. E-mail s odkazem na katalog odešleme přes službu Resend. Pokud zaškrtnete odběr novinek, uložíme také čas a znění souhlasu. Souhlas můžete kdykoli odvolat e-mailem.\n\n**Kontrola z jedné fotky.** U kontroly z jedné fotky zpracuje snímky cloud Google. U kontroly v taktu linky se snímky vyhodnocují v jednotce u linky."
+    ]
+  },
+  "faqUpdates": [
+    {
+      "key": "workshop-internet",
+      "question": "Funguje kontrola na dílně bez připojení k internetu?",
+      "answer": "Robopipe Vision ne, protože snímky zpracuje cloud Robopipe Vision a pracoviště potřebuje internet. Bez internetu funguje kontrola v taktu linky, která snímky vyhodnocuje přímo v jednotce u linky. Snímek každého zkontrolovaného kusu slouží jako doklad pro audit a reklamace."
+    },
+    {
+      "key": "line-internet",
+      "question": "Funguje kontrola bez internetu?",
+      "answer": "Kontrola v taktu linky ano. Model vyhodnocuje snímky přímo v jednotce u linky, takže funguje i offline. Robopipe Vision internet potřebuje, protože snímky zpracuje cloud Robopipe Vision."
+    },
+    {
+      "key": "new-part",
+      "question": "Musíme kvůli přidání nového dílu volat programátora?",
+      "answer": "Ne, nový díl si obsluha nebo technolog přidá sám. Robopipe Vision stačí jedna fotka správného kusu. Nikdo nemusí psát program ani chystat sérii vzorků."
+    },
+    {
+      "key": "small-batches",
+      "question": "Vyplatí se kamera, když vyrábíme jen malé dávky?",
+      "answer": "Ano, kontrola dává smysl u malých dávek i u kusových zakázek. Robopipe Vision stačí k naučení jedna fotka správného kusu. Počet uložených produktů v systému není omezený. U jednorázových zakázek kamera pohlídá také štítky nebo obaly a uloží snímek kusu pro případnou reklamaci."
+    },
+    {
+      "key": "add-products",
+      "question": "Můžeme nové produkty přidávat sami?",
+      "answer": "Ano, nový produkt si přidáte sami. U Robopipe Vision stačí jedna fotka správného kusu. U kontroly v taktu linky nasnímáte sadu kusů, označíte je a natrénujete model. Obojí zvládnete bez techniků a bez čekání na výjezd dodavatele."
+    },
+    {
+      "key": "images-where",
+      "question": "Kam jdou snímky z kontroly?",
+      "answer": "U doplňku Robopipe Vision odchází každý snímek přes internet do cloudu Robopipe Vision, který ho vyhodnotí. U běžné kontroly Robopipe vyhodnocuje snímky jednotka u linky a bez vašeho souhlasu závod neopouštějí.",
+      "pages": [
+        "cenik",
+        "kamerova-kontrola-kusova-vyroba"
+      ]
+    },
+    {
+      "key": "evaluation-price",
+      "question": "Kolik stojí Robopipe Vision?",
+      "previousQuestions": [
+        "Kolik stojí vyhodnocení fotky?"
+      ],
+      "answer": "V tarifu Standard platíte 0,15 Kč za kontrolu od první. Tarif Pro zahrnuje 25 000 kontrol měsíčně a každá další stojí 0,15 Kč. Tarif Enterprise naceníme individuálně. Open source verze Robopipe Vision nemá. Běžná kontrola v jednotce u linky poplatek za kontrolu nemá.",
+      "pages": [
+        "cenik"
+      ]
+    },
+    {
+      "key": "switch-variant",
+      "question": "Kdy Robopipe Vision nestačí?",
+      "previousQuestions": [
+        "Jak přejít na druhou variantu kontroly?"
+      ],
+      "answer": "Robopipe Vision nestačí při taktu pod 5 sekund, bez internetu nebo když snímky nesmějí opustit závod. Tehdy přejdete na kontrolu v jednotce u linky, kde model naučený na vašich snímcích kontroluje do 50 ms. Kamera i měsíční tarif zůstávají stejné.",
+      "pages": [
+        "cenik",
+        "kamerova-kontrola-kusova-vyroba"
+      ]
+    }
+  ],
+  "navItems": [
+    {
+      "label": "Kusová výroba",
+      "page": "kamerova-kontrola-kusova-vyroba"
+    },
+    {
+      "label": "Pásová výroba",
+      "page": "kamerova-kontrola-kvality"
+    }
+  ]
+}

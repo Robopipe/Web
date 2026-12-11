@@ -11,6 +11,15 @@ export const ContactForm: Block = {
       admin: { description: 'Form card title, e.g. "Book a demo".' },
     },
     {
+      name: 'text',
+      type: 'textarea',
+      localized: true,
+      admin: {
+        description:
+          'Optional. Without the sidebar, the heading and this text stand beside the form as the page ending.',
+      },
+    },
+    {
       name: 'microcopy',
       type: 'text',
       localized: true,

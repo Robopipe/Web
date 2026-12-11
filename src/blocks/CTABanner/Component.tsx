@@ -10,7 +10,7 @@ const linkStyles = [
 ]
 
 export const CTABannerComponent: React.FC<CTABannerBlock> = ({ heading, text, links }) => (
-  <section className="bg-surface-dark">
+  <section className="bg-surface-dark" data-block="cta-banner">
     <div className="container-site flex flex-col items-center gap-6 py-16 text-center lg:py-20">
       <h2 className="max-w-3xl text-text-invert">{heading}</h2>
       {text && <p className="max-w-2xl text-lg text-text-invert-60">{text}</p>}

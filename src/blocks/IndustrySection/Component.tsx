@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { CMSLink } from '@/components/CMSLink'
 import { Media } from '@/components/Media'
 import { Chip } from '@/components/ui'
 import { HALF_SIZES } from '@/lib/imageSizes'
@@ -15,6 +16,7 @@ export const IndustrySectionComponent: React.FC<IndustrySectionBlock> = ({
   background,
   bullets,
   stats,
+  link,
 }) => {
   const imageRight = imageSide === 'right'
 
@@ -75,6 +77,14 @@ export const IndustrySectionComponent: React.FC<IndustrySectionBlock> = ({
                 </div>
               ))}
             </dl>
+          )}
+          {link?.label && (
+            <CMSLink
+              link={link}
+              className="mt-8 inline-block text-[15px] font-medium text-brand-fg hover:underline"
+            >
+              {link.label} →
+            </CMSLink>
           )}
         </div>
       </div>
