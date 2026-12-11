@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { AppWindow } from '@/components/AppWindow'
 import { CMSLink } from '@/components/CMSLink'
 import { Media } from '@/components/Media'
 import { RichText } from '@/components/RichText'
@@ -16,24 +17,6 @@ const linkStyles = [
 const columnsFor = (count: number): 2 | 3 => (count === 2 || count === 4 ? 2 : 3)
 
 const gridClasses = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3' } as const
-
-/** A screenshot in a light app window: a title bar with three dots, a border and a shadow. */
-const AppWindow: React.FC<{ children: React.ReactNode; className?: string }> = ({
-  children,
-  className = '',
-}) => (
-  <div
-    className={`overflow-hidden rounded-lg border border-border-12 bg-white shadow-lift ${className}`}
-    data-frame="window"
-  >
-    <div className="flex h-6 items-center gap-1.5 border-b border-border-12 bg-surface-3 px-3 sm:h-7">
-      {[0, 1, 2].map((dot) => (
-        <span key={dot} className="h-2 w-2 rounded-full bg-surface-12 sm:h-2.5 sm:w-2.5" />
-      ))}
-    </div>
-    {children}
-  </div>
-)
 
 type MediaValue = number | MediaType | null | undefined
 
@@ -55,7 +38,7 @@ const hasMedia = (media: MediaValue): media is MediaType =>
 
 /**
  * Content section at the standard container width (issue #69). See the block config for
- * the layouts. The text column stays at most `max-w-3xl`, so lines keep a readable length.
+ * the layouts. The text uses the full container width, like every other section (Filip 11. 12.).
  */
 export const TextMediaComponent: React.FC<TextMediaBlock> = ({
   heading,
@@ -122,12 +105,12 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
     top = (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
         <div>{title}</div>
-        <div className="max-w-3xl">{body}</div>
+        <div>{body}</div>
       </div>
     )
   } else {
     top = (
-      <div className="max-w-3xl">
+      <div>
         {title}
         {body}
       </div>

@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  DEFAULT_SIZES,
-  FIGURE_SIZES,
-  HALF_SIZES,
-  fixedHeightSizes,
-  gridSizes,
-} from '@/lib/imageSizes'
+import { DEFAULT_SIZES, HALF_SIZES, fixedHeightSizes, gridSizes } from '@/lib/imageSizes'
 
 /**
  * Issue #30: `sizes` for next/image. Each value must cover the widest rendered box
@@ -14,7 +8,7 @@ import {
  */
 describe('image sizes', () => {
   it('ends with the full width on phones', () => {
-    for (const sizes of [DEFAULT_SIZES, HALF_SIZES, FIGURE_SIZES, gridSizes(3, 24)]) {
+    for (const sizes of [DEFAULT_SIZES, HALF_SIZES, gridSizes(3, 24)]) {
       expect(sizes.endsWith(', 100vw')).toBe(true)
     }
   })

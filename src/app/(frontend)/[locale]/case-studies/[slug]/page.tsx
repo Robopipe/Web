@@ -100,7 +100,7 @@ export default async function CaseStudyPage({ params }: Props) {
             faqPageLd(faqs),
           ]}
         />
-        <div className="container-article">
+        <div className="container-site">
           <Link
             href={`/${locale}/case-studies`}
             className="text-sm font-medium text-brand-fg hover:text-brand-fg-hover"
@@ -128,7 +128,7 @@ export default async function CaseStudyPage({ params }: Props) {
         </div>
 
         {hasHero && (
-          <div className="container-article-wide mt-10">
+          <div className="container-site mt-10">
             <Media
               media={caseStudy.heroImage}
               size="hero"
@@ -138,7 +138,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
         )}
 
-        <div className="container-article mt-10 flex flex-col gap-10 pb-16">
+        <div className="container-site mt-10 flex flex-col gap-10 pb-16">
           {sections.map((key) => (
             <section key={key}>
               <h2 className="mb-4">{t(key)}</h2>

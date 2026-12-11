@@ -60,7 +60,7 @@ const imageSources = async (page: Page, selector: string): Promise<string[]> => 
 for (const [locale, spec] of Object.entries(PAGES)) {
   const other = locale === 'cs' ? 'en' : 'cs'
 
-  test(`${locale}: sections at the container width with readable text`, async ({ page }) => {
+  test(`${locale}: sections and their text at the container width`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(spec.path)
     const sections = page.locator('section[data-block="text-media"]')
@@ -75,13 +75,8 @@ for (const [locale, spec] of Object.entries(PAGES)) {
       const container = sections.nth(i).locator('.container-site').first()
       expect(await container.evaluate((el) => el.clientWidth)).toBe(heroWidth)
     }
-    // Text never runs over the whole container: at most max-w-3xl (768 px).
-    const prose = sections.locator('.prose')
-    for (let i = 0; i < (await prose.count()); i++) {
-      expect(
-        await prose.nth(i).evaluate((el) => el.getBoundingClientRect().width),
-      ).toBeLessThanOrEqual(768)
-    }
+    // No narrower text column inside the sections (Filip 11. 12.): nothing but max-w-none.
+    await expect(sections.locator('[class*="max-w-"]:not(.prose)')).toHaveCount(0)
   })
 
   test(`${locale}: diagram above the steps, screenshots of the ${locale} app`, async ({ page }) => {

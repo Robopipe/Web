@@ -10,10 +10,8 @@ export const FAQAccordionComponent: React.FC<FAQAccordionBlock> = ({ heading, fa
 
   return (
     <section className="container-site py-16 lg:py-24">
-      <div className="mx-auto max-w-3xl">
-        {heading && <h2 className="mb-10 text-center">{heading}</h2>}
-        <FAQList items={items} />
-      </div>
+      {heading && <h2 className="mb-10 text-center">{heading}</h2>}
+      <FAQList items={items} />
     </section>
   )
 }
@@ -39,7 +37,12 @@ export const FAQList: React.FC<FAQListProps> = ({ items }) => (
             fill="none"
             aria-hidden="true"
           >
-            <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path
+              d="M10 4v12M4 10h12"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </svg>
         </summary>
         <div className="px-6 pb-5">

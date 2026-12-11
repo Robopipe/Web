@@ -2,6 +2,7 @@ import { getLocale } from 'next-intl/server'
 import React from 'react'
 
 import { Media } from '@/components/Media'
+import { DEFAULT_SIZES } from '@/lib/imageSizes'
 import type { Locale } from '@/i18n/routing'
 import type { VideoEmbedBlock } from '@/payload-types'
 import { youTubeEmbedUrl, youTubeId } from '@/lib/youtube'
@@ -18,20 +19,15 @@ export const VideoEmbedComponent = async ({ video }: VideoEmbedBlock) => {
   // No bottom padding: the next section (the FAQ) brings its own top padding.
   return (
     <section className="container-site pt-12 lg:pt-16">
-      <div className="mx-auto max-w-3xl">
+      <div>
         <h2 className="mb-4 text-center">{video.title}</h2>
-        <p className="mx-auto mb-8 max-w-2xl text-center text-text-60">{video.description}</p>
+        <p className="mb-8 text-center text-text-60">{video.description}</p>
         <YouTubePlayer
           embedUrl={youTubeEmbedUrl(id, locale, video.language)}
           title={video.title}
           playLabel={video.playLabel}
           poster={
-            <Media
-              media={video.thumbnail}
-              fill
-              sizes="(min-width: 768px) 768px, 100vw"
-              className="object-cover"
-            />
+            <Media media={video.thumbnail} fill sizes={DEFAULT_SIZES} className="object-cover" />
           }
         />
       </div>

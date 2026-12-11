@@ -47,7 +47,7 @@ export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
                 {heading}
               </h2>
             )}
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-text-60">{text}</p>
+            <p className="mt-4 text-lg leading-relaxed text-text-60">{text}</p>
           </div>
           {card}
         </div>
