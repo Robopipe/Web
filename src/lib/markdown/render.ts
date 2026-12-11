@@ -366,7 +366,7 @@ export const postMarkdown = (post: Post, locale: Locale): string => {
   )
 }
 
-const CASE_STUDY_SECTIONS = ['problem', 'solution', 'result', 'technique'] as const
+const CASE_STUDY_SECTIONS = ['problem', 'solution', 'process', 'result', 'technique'] as const
 
 export const caseStudyMarkdown = (caseStudy: CaseStudy, locale: Locale): string => {
   const t = MESSAGES[locale].caseStudies

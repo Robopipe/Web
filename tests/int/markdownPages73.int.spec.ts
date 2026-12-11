@@ -278,12 +278,13 @@ describe('post and case study markdown', () => {
         excerpt: 'Perex.',
         metrics: [{ value: '99 %', label: 'přesnost' }],
         problem: body,
+        process: body,
         result: body,
       } as unknown as CaseStudy,
       'en',
     )
     expect(md).toBe(
-      '# Studie\n\nPerex.\n\n- **99 %** přesnost\n\n## The problem\n\nText.\n\n## The result\n\nText.\n',
+      '# Studie\n\nPerex.\n\n- **99 %** přesnost\n\n## Baseline\n\nText.\n\n## Process\n\nText.\n\n## Result\n\nText.\n',
     )
   })
 })
