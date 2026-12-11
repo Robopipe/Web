@@ -141,5 +141,10 @@
   "pageEnding": {
     "heading": "Vyzkoušejte kameru na své lince",
     "text": "Domluvte si půlhodinové demo a probereme, jak kameru nasadit přímo na vaši linku."
+  },
+  "markdown": {
+    "plan": "Tarif",
+    "price": "Cena",
+    "note": "Poznámka"
   }
 }

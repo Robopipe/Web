@@ -1438,7 +1438,7 @@ const seed = async (): Promise<void> => {
   })
 
   // --- Privacy policy page ---
-  const privacyCs = `Provozovatelem webu robopipe.io je společnost robopipe s.r.o., Thámova 13, 186 00 Praha 8 — Karlín („my"). Tyto zásady vysvětlují, jaké osobní údaje zpracováváme a proč.
+  const privacyCs = `Provozovatelem webu robopipe.io je společnost robopipe s.r.o., se sídlem Nádražní 170, Hrádek na Vlárské dráze, 763 21 Slavičín, IČO 24111791 („my"). Tyto zásady vysvětlují, jaké osobní údaje zpracováváme a proč.
 
 ## Jaké údaje zpracováváme
 
@@ -1460,7 +1460,7 @@ ${HOSTING_SENTENCE.cs} E-maily odesíláme přes službu Resend. Údaje neprodá
 
 Podle GDPR máte právo na přístup ke svým údajům, jejich opravu, výmaz, přenositelnost a právo vznést námitku. Napište nám na jan.jelinek@robopipe.io a ozveme se do jednoho pracovního dne. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (uoou.gov.cz).`
 
-  const privacyEn = `robopipe.io is operated by robopipe s.r.o., Thámova 13, 186 00 Praha 8 — Karlín, Czech Republic ("we"). This policy explains what personal data we process and why.
+  const privacyEn = `robopipe.io is operated by robopipe s.r.o., with its registered office at Nádražní 170, Hrádek na Vlárské dráze, 763 21 Slavičín, Czech Republic, company ID 24111791 ("we"). This policy explains what personal data we process and why.
 
 ## What we process
 

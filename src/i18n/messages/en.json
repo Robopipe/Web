@@ -141,5 +141,10 @@
   "pageEnding": {
     "heading": "Put a camera over your line",
     "text": "Book a 30-minute demo and we'll walk through a deployment on a line like yours."
+  },
+  "markdown": {
+    "plan": "Plan",
+    "price": "Price",
+    "note": "Note"
   }
 }

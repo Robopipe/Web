@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import type { Locale } from '@/i18n/routing'
 import type { Media } from '@/payload-types'
 
+import { markdownPath } from './markdown/negotiate'
 import { absoluteUrl, alternatesFor } from './paths'
 
 type MediaRef = (number | null) | Media | undefined
@@ -27,6 +28,8 @@ type DocMetaInput = {
   /** Last fallback, site-settings.defaultSeo.image. */
   fallbackImage?: MediaRef
   siteName?: string
+  /** The page has a markdown version at its path + `.md` (issue #73). Only pages in the sitemap. */
+  markdown?: boolean
 }
 
 const OG_LOCALE: Record<Locale, string> = { cs: 'cs_CZ', en: 'en_US' }
@@ -50,6 +53,7 @@ export const buildMeta = ({
   image,
   fallbackImage,
   siteName = 'Robopipe',
+  markdown = false,
 }: DocMetaInput): Metadata => {
   const metaTitle = seo?.title || (title.includes(siteName) ? title : `${title} | ${siteName}`)
   const description = seo?.description || excerpt || undefined
@@ -65,6 +69,9 @@ export const buildMeta = ({
     alternates: {
       ...(canonical ? { canonical } : {}),
       languages: alternatesFor(urls),
+      ...(markdown && canonical && !seo?.noIndex
+        ? { types: { 'text/markdown': markdownPath(canonical) } }
+        : {}),
     },
     openGraph: {
       title: metaTitle,

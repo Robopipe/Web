@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     getGlobals(locale),
   ])
   return buildMeta({
+    markdown: slugs[locale] === 'home',
     title: page.title,
     seo: page.seo,
     locale,

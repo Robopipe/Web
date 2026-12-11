@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { LOCALE_COOKIE, routing } from './i18n/routing'
 import { localeFromAcceptLanguage } from './lib/acceptLanguage'
 import { blogPageRedirect } from './lib/blogPageRedirect'
+import { htmlPathOfMarkdown, prefersMarkdown } from './lib/markdown/negotiate'
 
 // Locale detection order: an explicit path prefix always wins. On the root `/`,
 // a stored choice (NEXT_LOCALE, written only when the visitor picks a language
@@ -35,7 +36,31 @@ const rootRedirect = (request: NextRequest): NextResponse | undefined => {
   return NextResponse.redirect(url, 307)
 }
 
+/** A locale path: `/cs`, `/en/pricing`. Only these have a markdown version. */
+const LOCALE_PATH = /^\/(?:cs|en)(?:\/[^.]*)?$/
+
+/**
+ * Markdown version of a page (issue #73): `/cs/cenik.md`, or `/cs/cenik` with
+ * `Accept: text/markdown`, goes to the markdown route. It answers 404 for a
+ * page that is not in the sitemap.
+ */
+const markdownRewrite = (request: NextRequest): NextResponse | undefined => {
+  const { pathname } = request.nextUrl
+  const htmlPath =
+    htmlPathOfMarkdown(pathname) ??
+    (LOCALE_PATH.test(pathname) && prefersMarkdown(request.headers.get('accept'))
+      ? pathname.replace(/\/+$/, '')
+      : null)
+  if (!htmlPath) return undefined
+  const url = request.nextUrl.clone()
+  url.pathname = `/markdown${htmlPath}`
+  return NextResponse.rewrite(url)
+}
+
 export default function proxy(request: NextRequest) {
+  const markdown = markdownRewrite(request)
+  if (markdown) return markdown
+
   const response = rootRedirect(request) ?? blogPageRedirect(request) ?? intlMiddleware(request)
 
   const country = request.headers.get(GEO_HEADER)
@@ -50,6 +75,6 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   // Exclude Payload admin/API, Next internals, draft-preview routes (/next/*),
-  // media files and static assets
-  matcher: ['/((?!api|admin|next|_next|media|.*\\..*).*)'],
+  // media files and static assets. The `.md` paths are the markdown versions of pages.
+  matcher: ['/((?!api|admin|next|_next|media|.*\\..*).*)', '/((?:cs|en)(?:/[^.]*)?\\.md)'],
 }

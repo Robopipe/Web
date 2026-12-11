@@ -7,7 +7,8 @@
  * - LinkedIn: the company page of Robopipe.
  * - docs: the product documentation (old /documentation redirects there).
  * - billingAddress: registered office from ARES, for the billing details on
- *   the contact page (issue #57). The office address stays in Site Settings.
+ *   the contact page (issues #57 and #71). The office address stays in Site
+ *   Settings.
  */
 export const COMPANY_FACTS = {
   foundingDate: '2025-12-31',
@@ -15,5 +16,5 @@ export const COMPANY_FACTS = {
   parent: { name: 'KOALA42', sameAs: 'https://www.linkedin.com/company/koala42' },
   linkedIn: 'https://www.linkedin.com/company/robopipe-io',
   docs: 'https://docs.robopipe.io',
-  billingAddress: 'Plynární 1032/29\n170 00 Praha 7 - Holešovice',
+  billingAddress: 'Nádražní 170, Hrádek na Vlárské dráze\n763 21 Slavičín',
 }
