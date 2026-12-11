@@ -358,6 +358,20 @@ export const getSolutionPages = cache(async (locale: Locale): Promise<SolutionPa
 })
 
 /**
+ * The sections every case study shows after its own story (Filip 11. 12. 2026): short sections
+ * and the related task pages as solution cards. A page without a slug in this locale is left out.
+ */
+export const getCaseStudyCommon = cache(async (locale: Locale) => {
+  const payload = await getPayloadClient()
+  const common = await payload.findGlobal({ slug: 'case-study-common', locale, depth: 0 })
+  return {
+    sections: common.sections ?? [],
+    relatedHeading: common.relatedHeading ?? null,
+    relatedPages: await solutionPagesById(relationIds(common.relatedPages), locale),
+  }
+})
+
+/**
  * The footer "Solutions" column: site-settings.solutions, then footer.solutionsExtra (issue #70).
  * A page in both lists shows once.
  */

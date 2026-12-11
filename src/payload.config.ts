@@ -21,6 +21,7 @@ import { Redirects } from './collections/Redirects'
 import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { Videos } from './collections/Videos'
+import { CaseStudyCommon } from './globals/CaseStudyCommon'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { BlogAI } from './globals/BlogAI'
@@ -71,7 +72,7 @@ export default buildConfig({
     Redirects,
     Users,
   ],
-  globals: [Header, Footer, SiteSettings, GoogleAdsExport, BlogAI],
+  globals: [Header, Footer, SiteSettings, CaseStudyCommon, GoogleAdsExport, BlogAI],
   editor: lexicalEditor(),
   jobs: {
     workflows: [generateBlogPost],

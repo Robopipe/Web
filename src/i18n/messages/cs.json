@@ -51,10 +51,11 @@
     "headline": "Nasazení AI kontroly kvality ve výrobě a e-shopech",
     "description": "Konkrétní projekty, kde kamery s AI kontrolují výrobu, plnění a katalog produktů.",
     "metaTitle": "Případové studie AI a kamerové kontroly kvality | Robopipe",
-    "problem": "Problém",
+    "problem": "Výchozí stav",
     "solution": "Řešení",
+    "process": "Průběh",
     "result": "Výsledek",
-    "technique": "Použitá technika",
+    "technique": "Technika",
     "faq": "Časté otázky",
     "backToList": "Všechny případové studie",
     "byTask": "Řešení podle úlohy"

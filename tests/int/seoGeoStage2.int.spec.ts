@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { markdownToLexical } from '@/jobs/markdown'
 import config from '@/payload.config'
 import type { Footer, Page, Post } from '@/payload-types'
+import { applyCaseStudySections } from '@/seed/caseStudySections'
 import { applyLandingLeadForm } from '@/seed/landingLeadForm'
 import { applyPageImages } from '@/seed/pageImages'
 import { applySeoGeo, hasCopyMarkers } from '@/seed/seoGeo'
@@ -468,6 +469,8 @@ describe('applySeoGeo, stage 2', () => {
       await applySolutionTextMedia(payload)
       await applyPageImages(payload)
       await writeSolutionsMenu(payload)
+      // The related task cards of the case studies lose the deleted page as well.
+      await applyCaseStudySections(payload)
     }
   }
 

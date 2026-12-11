@@ -5,6 +5,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { FAQList } from '@/blocks/FAQAccordion/Component'
+import { CardGrid, solutionCards } from '@/blocks/IndustryCards/Component'
 import { CaseStudyMetrics } from '@/components/CaseStudyMetrics'
 import { JsonLd } from '@/components/JsonLd'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
@@ -17,7 +18,13 @@ import { checkedParams } from '@/lib/checkedParams'
 import { breadcrumbLd, caseStudyArticleLd, faqPageLd } from '@/lib/jsonLd'
 import { buildMeta } from '@/lib/meta'
 import { localizedPaths, pathFor } from '@/lib/paths'
-import { getCaseStudies, getCaseStudyBySlug, getGlobals, getLocalizedSlugs } from '@/lib/queries'
+import {
+  getCaseStudies,
+  getCaseStudyBySlug,
+  getCaseStudyCommon,
+  getGlobals,
+  getLocalizedSlugs,
+} from '@/lib/queries'
 import { redirectOrNotFound, redirectTranslatedSlug } from '@/lib/redirects'
 import type { CaseStudy } from '@/payload-types'
 
@@ -27,8 +34,11 @@ type Props = {
   params: Promise<{ locale: Locale; slug: string }>
 }
 
-/** Story sections in reading order. Each renders only when filled in. */
-const SECTIONS = ['problem', 'solution', 'result', 'technique'] as const
+/**
+ * Story sections in reading order (Filip 11. 12. 2026: Výchozí stav, Řešení, Průběh, Výsledek,
+ * Technika). Each renders only when filled in.
+ */
+const SECTIONS = ['problem', 'solution', 'process', 'result', 'technique'] as const
 
 export async function generateStaticParams() {
   const params: { locale: Locale; slug: string }[] = []
@@ -77,7 +87,8 @@ export default async function CaseStudyPage({ params }: Props) {
   const t = await getTranslations('caseStudies')
   const tCommon = await getTranslations('common')
   const tIndustries = await getTranslations('industries')
-  const { settings } = await getGlobals(locale)
+  const [{ settings }, common] = await Promise.all([getGlobals(locale), getCaseStudyCommon(locale)])
+  const relatedCards = await solutionCards(common.relatedPages, locale)
   const path = pathFor('case-studies', slug, locale)
 
   const faqs = populatedFaqs(caseStudy.faqs)
@@ -144,21 +155,51 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
         )}
 
-        <div className="container-site mt-16 flex flex-col gap-16 pb-16">
+        <div className="container-site mt-16 flex flex-col gap-12">
           {sections.map((key) => (
-            <section key={key}>
-              <SectionHeading heading={t(key)} className="mb-8" />
+            <section key={key} data-case-study-section={key}>
+              <SectionHeading heading={t(key)} className="mb-6" />
               <RichText data={caseStudy[key]} />
             </section>
           ))}
 
-          {faqs.length > 0 && (
+          {/* The same for every case study (global case-study-common): short sections as cards. */}
+          {common.sections.length > 0 && (
+            <section>
+              <div
+                className={`grid gap-6 ${common.sections.length > 2 ? 'lg:grid-cols-3' : 'sm:grid-cols-2'}`}
+              >
+                {common.sections.map((item) => (
+                  <div
+                    key={item.id ?? item.heading}
+                    className="rounded-lg border border-border-12 bg-white p-6"
+                    data-case-study-common=""
+                  >
+                    <h2 className="text-xl leading-7 font-semibold tracking-normal">
+                      {item.heading}
+                    </h2>
+                    <p className="mt-3 text-[15px] leading-relaxed text-text-60">{item.text}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <CardGrid
+          heading={common.relatedHeading}
+          cards={relatedCards}
+          testId="case-study-related"
+        />
+
+        {faqs.length > 0 && (
+          <div className="container-site pb-16">
             <section>
               <SectionHeading heading={t('faq')} className="mb-10" />
               <FAQList items={faqs} />
             </section>
-          )}
-        </div>
+          </div>
+        )}
       </article>
 
       {/* The page ends with the inquiry form, then the footer (issue #69, point 12). */}

@@ -117,6 +117,7 @@ export interface Config {
     header: Header;
     footer: Footer;
     'site-settings': SiteSetting;
+    'case-study-common': CaseStudyCommon;
     'google-ads-export': GoogleAdsExport;
     'blog-ai': BlogAi;
   };
@@ -124,6 +125,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'case-study-common': CaseStudyCommonSelect<false> | CaseStudyCommonSelect<true>;
     'google-ads-export': GoogleAdsExportSelect<false> | GoogleAdsExportSelect<true>;
     'blog-ai': BlogAiSelect<false> | BlogAiSelect<true>;
   };
@@ -1113,6 +1115,24 @@ export interface CaseStudy {
     [k: string]: unknown;
   } | null;
   solution?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * How the project went: installation, setup, integration.
+   */
+  process?: {
     root: {
       type: string;
       children: {
@@ -2399,6 +2419,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
       };
   problem?: T;
   solution?: T;
+  process?: T;
   result?: T;
   technique?: T;
   faqs?: T;
@@ -3000,6 +3021,32 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * Shown on every case study, between its own sections and the FAQ.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-study-common".
+ */
+export interface CaseStudyCommon {
+  id: number;
+  /**
+   * Short sections, shown as cards side by side.
+   */
+  sections?:
+    | {
+        heading: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  relatedHeading?: string | null;
+  /**
+   * Task pages shown as cards under the related heading.
+   */
+  relatedPages?: (number | Page)[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * HTTP Basic login for the scheduled lead upload in Google Ads Data Manager. Without a username and a password, the export answers 401.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3244,6 +3291,24 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-study-common_select".
+ */
+export interface CaseStudyCommonSelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        id?: T;
+      };
+  relatedHeading?: T;
+  relatedPages?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
