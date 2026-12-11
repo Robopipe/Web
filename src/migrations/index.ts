@@ -25,6 +25,7 @@ import * as migration_20261210_090023_cenik_vision_links from './20261210_090023
 import * as migration_20261210_130813_vision_text_media from './20261210_130813_vision_text_media'
 import * as migration_20261210_142059_vision_diagram_mobile from './20261210_142059_vision_diagram_mobile'
 import * as migration_20261210_181738_industry_section_link from './20261210_181738_industry_section_link'
+import * as migration_20261211_132422_hero_locale_image from './20261211_132422_hero_locale_image'
 
 export const migrations = [
   {
@@ -161,5 +162,10 @@ export const migrations = [
     up: migration_20261210_181738_industry_section_link.up,
     down: migration_20261210_181738_industry_section_link.down,
     name: '20261210_181738_industry_section_link',
+  },
+  {
+    up: migration_20261211_132422_hero_locale_image.up,
+    down: migration_20261211_132422_hero_locale_image.down,
+    name: '20261211_132422_hero_locale_image',
   },
 ]

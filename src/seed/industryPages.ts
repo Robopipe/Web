@@ -18,8 +18,9 @@ import {
 
 /**
  * Issue #69 (Filip, 10. 12. 2026 19:10): a page for each industry, cs and en:
- * Potravinářství, Farmacie a zdravotnictví, Retail a e-commerce, Strojírenství a plech.
- * "Strojírenství a plech" replaces "Logistika" on the home page, on the Obory page and in the
+ * Potravinářství, Farmacie a zdravotnictví, Retail a e-commerce, Strojírenství (the card label;
+ * until 11. 12. 2026 "Strojírenství a plech").
+ * "Strojírenství" replaces "Logistika" on the home page, on the Obory page and in the
  * menu. The industry cards and the Obory sections link to the new pages.
  *
  * Copy: seed-assets/copy/industry-pages (README there). The structure follows the small-batch
@@ -46,7 +47,7 @@ const LOCALES: Locale[] = ['cs', 'en']
 const ASSETS = path.resolve(process.cwd(), 'seed-assets')
 const COPY = path.join(ASSETS, 'copy', 'industry-pages')
 
-/** The anchor of the Obory section and home card that "Strojírenství a plech" replaces. */
+/** The anchor of the Obory section and home card that "Strojírenství" replaces. */
 export const RETIRED_ANCHOR = 'logistics'
 
 /** Fixed block ids: the cs and en writes address the same blocks. */
@@ -88,7 +89,16 @@ export type IndustriesCopy = {
   metal: {
     section: Localized<SectionCopy>
     card: Localized<{ title: string; text: string }>
-    images: { illustration: Localized<string>; mark: string; alt: Localized<string> }
+    images: {
+      illustration: Localized<string>
+      alt: Localized<string>
+      /** Photo of the part: the Obory section, the menu card and the shared hero image. */
+      photo: string
+      photoAlt: Localized<string>
+      /** App screenshot with the part, per language: the hero of the page (Filip 11. 12.). */
+      app: Localized<string>
+      appAlt: Localized<string>
+    }
   }
   /** Exact replacements [old, new] in seo.title and seo.description, by cs slug and locale. */
   seo: Record<string, Localized<[string, string][]>>
@@ -169,6 +179,8 @@ const readMicrocopy = (): Localized<string> => {
 export type PageTargets = {
   contactPageId: number | null
   heroImage: number | null
+  /** Image of this language only (an app screenshot). It shows whole, in the app window frame. */
+  heroLocaleImage?: number | null
   illustration: number | null
   faqs: number[]
   microcopy: string
@@ -203,7 +215,10 @@ export const industryPageLayout = async (
       text: copy.text,
       links: [contact(copy.button, 'hero-link')],
       image: targets.heroImage,
-      variant: targets.heroImage ? 'split' : 'centered',
+      ...(targets.heroLocaleImage
+        ? { localeImage: targets.heroLocaleImage, imageStyle: 'window' as const }
+        : {}),
+      variant: targets.heroImage || targets.heroLocaleImage ? 'split' : 'centered',
     },
     {
       id: id('what'),
@@ -263,13 +278,13 @@ const idOf = (value: unknown): number | null =>
 const anchorOfUrl = (url: string | null | undefined): string | null =>
   url?.match(/#([a-z-]+)$/)?.[1] ?? null
 
-/** Block id of the "Strojírenství a plech" section on the Obory page. */
+/** Block id of the "Strojírenství" section on the Obory page. */
 export const METAL_SECTION_ID = 'industries-metal'
-/** Row id of the "Strojírenství a plech" card on the home page. */
+/** Row id of the "Strojírenství" card on the home page. */
 export const METAL_CARD_ID = 'home-industry-metal'
 
 /**
- * The Obory layout of one locale: the "Logistika" section becomes "Strojírenství a plech" in
+ * The Obory layout of one locale: the "Logistika" section becomes "Strojírenství" in
  * its place, and every industry section links to the page of its industry. Null: no change.
  */
 export const withIndustrySections = (
@@ -277,7 +292,7 @@ export const withIndustrySections = (
   locale: Locale,
   copy: IndustriesCopy,
   pageIds: Partial<Record<IndustryAnchor, number>>,
-  markImage: number | null,
+  sectionImage: number | null,
 ): Block[] | null => {
   let changed = false
   const next = layout.map((block): Block => {
@@ -293,7 +308,7 @@ export const withIndustrySections = (
         chip: c.chip,
         heading: c.heading,
         text: c.text,
-        image: markImage,
+        image: sectionImage,
         imageSide: block.imageSide,
         background: block.background,
         bullets: c.bullets.map((text, i) => ({ id: `${METAL_SECTION_ID}-bullet-${i}`, text })),
@@ -320,7 +335,7 @@ export const withIndustrySections = (
 
 /**
  * The industry cards of the home page in one locale: the "Logistika" card becomes
- * "Strojírenství a plech", and every card links to the page of its industry. A card is matched
+ * "Strojírenství", and every card links to the page of its industry. A card is matched
  * by its link: the Obory anchor (`/cs/obory#food`) or the page of the industry. Null: no change.
  */
 export const withIndustryCards = (
@@ -463,14 +478,18 @@ export const applyIndustryPages = async (
     cs: await upload(images.illustration.cs, images.alt),
     en: await upload(images.illustration.en, images.alt),
   }
-  const markImage = await upload(images.mark, images.alt)
+  const photo = await upload(images.photo, images.photoAlt)
+  const appImage: Localized<number | null> = {
+    cs: await upload(images.app.cs, images.appAlt),
+    en: await upload(images.app.en, images.appAlt),
+  }
 
   const contact = await findPage('kontakt')
   const industries = await findPage(INDUSTRIES_SLUG_CS)
   const home = await findPage('home')
 
   /** Hero photo of each industry: the image of its Obory section. */
-  const heroImages: Partial<Record<IndustryAnchor, number | null>> = { metal: markImage }
+  const heroImages: Partial<Record<IndustryAnchor, number | null>> = { metal: photo }
   for (const block of industries?.layout ?? []) {
     if (block.blockType !== 'industrySection') continue
     const anchor = INDUSTRY_ANCHORS.find((a) => a === block.anchor)
@@ -553,6 +572,7 @@ export const applyIndustryPages = async (
     const targets = (locale: Locale): PageTargets => ({
       contactPageId: contact?.id ?? null,
       heroImage: heroImages[key] ?? null,
+      heroLocaleImage: key === 'metal' ? appImage[locale] : null,
       illustration: illustrations[locale][key] ?? null,
       faqs,
       microcopy: microcopy[locale],
@@ -570,7 +590,7 @@ export const applyIndustryPages = async (
     pageIds[key] = doc.id
   }
 
-  /* Obory and home: "Strojírenství a plech" instead of "Logistika", links to the pages. */
+  /* Obory and home: "Strojírenství" instead of "Logistika", links to the pages. */
   const rewrite = async (
     page: Page | null,
     slug: string,
@@ -621,13 +641,13 @@ export const applyIndustryPages = async (
     }
   }
   await rewrite(industries, INDUSTRIES_SLUG_CS, (layout, locale) =>
-    withIndustrySections(layout, locale, copy, pageIds, markImage),
+    withIndustrySections(layout, locale, copy, pageIds, photo),
   )
   await rewrite(home, 'home', (layout, locale) =>
     withIndustryCards(layout, locale, copy, pageIds, metalIllustration[locale]),
   )
 
-  /* Menu: the cards lead to the pages, "Strojírenství a plech" instead of "Logistika". */
+  /* Menu: the cards lead to the pages, "Strojírenství" instead of "Logistika". */
   const menu = await writeSolutionsMenu(client, undefined, { dryRun })
   const menuChanged = menu.some((line) => /^(cs|en): (?!unchanged)/.test(line))
   ;(menuChanged ? report.updated : report.unchanged).push(`header (${menu.join('; ')})`)

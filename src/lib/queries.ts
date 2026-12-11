@@ -317,7 +317,8 @@ export const solutionPagesFrom = (
     const doc = docs.find((d) => d.id === id)
     if (!doc?.slug) return []
     const hero = doc.layout?.find((block) => block.blockType === 'hero')
-    const image = [doc.seo?.image, hero?.blockType === 'hero' ? hero.image : null].find(
+    const heroImages = hero?.blockType === 'hero' ? [hero.localeImage, hero.image] : []
+    const image = [doc.seo?.image, ...heroImages].find(
       (value): value is Media => typeof value === 'object' && value !== null,
     )
     return [

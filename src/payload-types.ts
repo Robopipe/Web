@@ -249,6 +249,14 @@ export interface HeroBlock {
    */
   image?: (number | null) | Media;
   /**
+   * Optional image for this language only, for example an app screenshot with Czech or English text. It replaces the image above. Not used with a video.
+   */
+  localeImage?: (number | null) | Media;
+  /**
+   * How the image shows without a video. An SVG always shows whole, without a frame.
+   */
+  imageStyle?: ('cover' | 'window') | null;
+  /**
    * Trust strip under the media (e.g. "Trusted in operations running …").
    */
   trust?: {
@@ -1828,6 +1836,8 @@ export interface HeroBlockSelect<T extends boolean = true> {
   video?: T;
   mobileVideo?: T;
   image?: T;
+  localeImage?: T;
+  imageStyle?: T;
   trust?:
     | T
     | {

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 /**
  * Issue #69 (Filip, 10. 12. 2026 19:10): a page for each industry, cs and en, and
- * "Strojírenství a plech" instead of "Logistika" on the home page and the Obory page.
+ * "Strojírenství" instead of "Logistika" on the home page and the Obory page.
  * Needs the data of `pnpm seed:industry-pages`. Read only: the tests send no form.
  */
 
@@ -35,7 +35,7 @@ const PAGES = [
     },
   },
   {
-    name: { cs: 'Strojírenství a plech', en: 'Engineering & sheet metal' },
+    name: { cs: 'Strojírenství', en: 'Mechanical engineering' },
     cs: '/cs/kamerova-kontrola-plechovych-dilu',
     en: '/en/camera-quality-control-sheet-metal-parts',
     h1: {
@@ -94,7 +94,7 @@ for (const entry of PAGES) {
   }
 }
 
-test.describe('Strojírenství a plech instead of Logistika', () => {
+test.describe('Strojírenství instead of Logistika', () => {
   for (const locale of LOCALES) {
     test(`${locale}: home cards lead to the industry pages`, async ({ page }) => {
       await page.goto(`/${locale}`)

@@ -116,7 +116,7 @@ const roundOne: NavItem[] = [
 
 const TOP_LEVEL_CS = ['Řešení', 'Případové studie', 'Ceník', 'Blog', 'Kontakt']
 const GROUPS_CS = [
-  ['Potravinářství', 'Farmacie a zdravotnictví', 'Retail a e-commerce', 'Strojírenství a plech'],
+  ['Potravinářství', 'Farmacie a zdravotnictví', 'Retail a e-commerce', 'Strojírenství'],
   [
     'Detekce vad',
     'Počítání kusů',
@@ -185,7 +185,7 @@ describe('applySolutionsMenu', () => {
       'Food processing',
       'Pharma & healthcare',
       'Retail & e-commerce',
-      'Engineering & sheet metal',
+      'Mechanical engineering',
     ])
     expect(enStep.items[0].moreLink?.label).toBe('All industries')
   })
@@ -277,17 +277,17 @@ describe('industry cards lead to the industry pages (Filip, 10. 12. 2026)', () =
       ['Potravinářství', 201, null],
       ['Farmacie a zdravotnictví', 202, null],
       ['Retail a e-commerce', 203, null],
-      ['Strojírenství a plech', 204, null],
+      ['Strojírenství', 204, null],
     ])
   })
 
-  it('cs: relinks the section cards, Logistika goes, Strojírenství a plech comes in a new row', () => {
+  it('cs: relinks the section cards, Logistika goes, Strojírenství comes in a new row', () => {
     const step = applySolutionsMenu(sectionMenu(), withPages)
     expect(cardsOf(step.items)).toEqual([
       ['Potravinářství', 201, null],
       ['Farmacie a zdravotnictví', 202, null],
       ['Retail a e-commerce', 203, null],
-      ['Strojírenství a plech', 204, null],
+      ['Strojírenství', 204, null],
     ])
     expect(step.items[0].groups?.[0].links?.map((l) => l.id)).toEqual(
       INDUSTRY_ANCHORS.map((key) => INDUSTRY_ROW_IDS[key]),
@@ -296,7 +296,7 @@ describe('industry cards lead to the industry pages (Filip, 10. 12. 2026)', () =
       'card "Potravinářství" links to page 201',
       'card "Farmacie a zdravotnictví" links to page 202',
       'card "Retail a e-commerce" links to page 203',
-      'added card "Strojírenství a plech"',
+      'added card "Strojírenství"',
       'removed card "Logistika"',
     ])
     // The task group and the top level stay as they were.
@@ -327,7 +327,7 @@ describe('industry cards lead to the industry pages (Filip, 10. 12. 2026)', () =
         : item,
     )
     const step = applySolutionsMenu(enItems, { ...en, industryPageIds })
-    expect(step.changes).toEqual(['label "Engineering & sheet metal"'])
+    expect(step.changes).toEqual(['label "Mechanical engineering"'])
   })
 
   it('keeps an image that someone set in the admin, fills a missing one', () => {
@@ -360,7 +360,7 @@ describe('industry cards lead to the industry pages (Filip, 10. 12. 2026)', () =
       ['Potravinářství', 201, null],
       ['Farmacie a zdravotnictví', INDUSTRIES, 'pharma'],
       ['Retail a e-commerce', INDUSTRIES, 'retail'],
-      ['Strojírenství a plech', INDUSTRIES, 'metal'],
+      ['Strojírenství', INDUSTRIES, 'metal'],
     ])
   })
 })

@@ -20,7 +20,7 @@ import { INDUSTRY_ANCHORS, INDUSTRY_SLUGS_CS } from '@/seed/solutionsMenu'
 
 /**
  * Issue #69 (Filip, 10. 12. 2026 19:10): pages for Potravinářství, Farmacie a zdravotnictví,
- * Retail a e-commerce and Strojírenství a plech. "Strojírenství a plech" replaces "Logistika".
+ * Retail a e-commerce and Strojírenství. "Strojírenství" replaces "Logistika".
  * No database needed.
  */
 
@@ -151,6 +151,26 @@ describe('industry page layout', () => {
     })
   })
 
+  it('sheet metal: the hero shows the app screenshot of the language in the app window', async () => {
+    const targets = { contactPageId: 15, heroImage: 21, illustration: 44, faqs: [], microcopy: 'm' }
+    const [hero] = await industryPageLayout(
+      'metal',
+      texts.metal.cs,
+      { ...targets, heroLocaleImage: 77 },
+      md,
+    )
+    expect(hero).toMatchObject({ image: 21, localeImage: 77, imageStyle: 'window' })
+    const [plain] = await industryPageLayout('food', texts.food.cs, targets, md)
+    expect(plain).not.toHaveProperty('localeImage')
+    for (const file of [
+      copy.metal.images.photo,
+      copy.metal.images.app.cs,
+      copy.metal.images.app.en,
+    ]) {
+      expect(fs.existsSync(path.resolve(process.cwd(), 'seed-assets/img', file))).toBe(true)
+    }
+  })
+
   it('uses the same block ids in cs and en, so the en write fills the cs blocks', async () => {
     for (const key of INDUSTRY_ANCHORS) {
       const ids = async (locale: 'cs' | 'en') => (await layoutOf(key, locale)).map((b) => b.id)
@@ -173,7 +193,7 @@ describe('industry page layout', () => {
   })
 })
 
-describe('Obory and home: Strojírenství a plech instead of Logistika', () => {
+describe('Obory and home: Strojírenství instead of Logistika', () => {
   const pageIds = { food: 163, pharma: 164, retail: 165, metal: 166 }
   const section = (id: string, anchor: string, extra = {}): Block => ({
     id,
@@ -199,7 +219,7 @@ describe('Obory and home: Strojírenství a plech instead of Logistika', () => {
     expect(next.map((b) => b.id)).toEqual(['hero', 's1', 's2', 's3', METAL_SECTION_ID])
     expect(next[4]).toMatchObject({
       anchor: 'metal',
-      chip: 'Strojírenství a plech',
+      chip: 'Strojírenství',
       image: 129,
       imageSide: 'right',
       background: 'tinted',
@@ -210,7 +230,7 @@ describe('Obory and home: Strojírenství a plech instead of Logistika', () => {
     expect(withIndustrySections(next, 'cs', copy, pageIds, 129)).toBeNull()
     const en = withIndustrySections(obory, 'en', copy, pageIds, 129)!
     expect(en[4]).toMatchObject({
-      chip: 'Engineering & sheet metal',
+      chip: 'Mechanical engineering',
       link: { label: 'See industry' },
     })
     expect(en.map((b) => b.id)).toEqual(next.map((b) => b.id))
@@ -247,14 +267,14 @@ describe('Obory and home: Strojírenství a plech instead of Logistika', () => {
   it('home: the Logistika card becomes the sheet metal card, all cards lead to the pages', () => {
     const next = withIndustryCards(home, 'cs', copy, pageIds, 127)!
     const cards = (next[0] as Extract<Block, { blockType: 'industryCards' }>).cards ?? []
-    expect(cards.map((c) => [c.id, c.link.type, c.link.page])).toEqual([
+    expect(cards.map((c) => [c.id, c.link?.type, c.link?.page])).toEqual([
       ['c0', 'internal', 163],
       ['c1', 'internal', 164],
       ['c2', 'internal', 165],
       [METAL_CARD_ID, 'internal', 166],
     ])
     expect(cards[3]).toMatchObject({
-      title: 'Strojírenství a plech',
+      title: 'Strojírenství',
       text: copy.metal.card.cs.text,
       image: 127,
       exploreLabel: 'Více o oboru',

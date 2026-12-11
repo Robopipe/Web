@@ -6,8 +6,8 @@
   "metal": {
     "section": {
       "cs": {
-        "chip": "Strojírenství a plech",
-        "heading": "Strojírenství a plech: kamerová kontrola plechových dílů pro linky i malé série.",
+        "chip": "Strojírenství",
+        "heading": "Strojírenství: kamerová kontrola plechových dílů pro linky i malé série.",
         "text": "Kamera Robopipe počítá kusy a kontroluje trhliny, navařené prvky i nalisované matice a čepy. Velké série vyhodnocuje offline přímo u linky. Malé série se naučí online z jednoho snímku vzorového dílu.",
         "bullets": [
           "Trhliny, praskliny a odchylky tvaru či povrchu proti schválenému vzoru",
@@ -21,8 +21,8 @@
         ]
       },
       "en": {
-        "chip": "Engineering & sheet metal",
-        "heading": "Engineering & sheet metal: camera quality control for sheet metal parts on lines and small batches.",
+        "chip": "Mechanical engineering",
+        "heading": "Mechanical engineering: camera quality control for sheet metal parts on lines and small batches.",
         "text": "A Robopipe camera counts parts and checks cracks, welded elements, and press-fit nuts and studs. High-volume lines run an offline model directly at the machine. Small batches learn online from one image of a sample part.",
         "bullets": [
           "Cracks, splits, and shape or surface deviations against an approved reference",
@@ -38,11 +38,11 @@
     },
     "card": {
       "cs": {
-        "title": "Strojírenství a plech",
+        "title": "Strojírenství",
         "text": "Trhliny, navařené prvky, nalisované matice a počítání kusů."
       },
       "en": {
-        "title": "Engineering & sheet metal",
+        "title": "Mechanical engineering",
         "text": "Cracks, welded elements, press-fit nuts and part counting."
       }
     },
@@ -51,10 +51,22 @@
         "cs": "industry-sheet-metal-illustration.svg",
         "en": "industry-sheet-metal-illustration-en.svg"
       },
-      "mark": "industry-sheet-metal-mark.svg",
       "alt": {
         "cs": "Plechový výlisek v rámečku kontroly kamerou: navařená oka, lisovací matice a počet kusů",
         "en": "Stamped sheet metal part in a camera inspection frame: welded lugs, press-fit nuts and part count"
+      },
+      "photo": "industry-sheet-metal-part.jpg",
+      "photoAlt": {
+        "cs": "Plechová montážní deska MP-40 se čtyřmi otvory, prolisem a štítkem",
+        "en": "Sheet metal mounting plate MP-40 with four holes, a pressed recess and a label"
+      },
+      "app": {
+        "cs": "industry-sheet-metal-app-cs.webp",
+        "en": "industry-sheet-metal-app-en.webp"
+      },
+      "appAlt": {
+        "cs": "Aplikace Robopipe: referenční snímek montážní desky MP-40 s označenými prvky, které kamera kontroluje",
+        "en": "Robopipe app: reference image of the MP-40 mounting plate with the marked features that the camera checks"
       }
     }
   },

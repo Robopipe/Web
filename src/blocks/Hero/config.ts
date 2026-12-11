@@ -60,6 +60,30 @@ export const Hero: Block = {
       },
     },
     {
+      name: 'localeImage',
+      type: 'upload',
+      relationTo: 'media',
+      localized: true,
+      admin: {
+        description:
+          'Optional image for this language only, for example an app screenshot with Czech or English text. It replaces the image above. Not used with a video.',
+      },
+    },
+    {
+      name: 'imageStyle',
+      type: 'select',
+      defaultValue: 'cover',
+      options: [
+        { label: 'Photo in a fixed box (cropped to fill it)', value: 'cover' },
+        { label: 'App window frame (whole screenshot)', value: 'window' },
+      ],
+      admin: {
+        description:
+          'How the image shows without a video. An SVG always shows whole, without a frame.',
+        condition: (_, siblingData) => Boolean(siblingData?.image || siblingData?.localeImage),
+      },
+    },
+    {
       name: 'trust',
       type: 'group',
       admin: {

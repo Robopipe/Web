@@ -11,13 +11,13 @@ const INDUSTRIES_CS = [
   ['Potravinářství', '/cs/kamerova-kontrola-potravinarstvi'],
   ['Farmacie a zdravotnictví', '/cs/kamerova-kontrola-farmacie-zdravotnictvi'],
   ['Retail a e-commerce', '/cs/strojove-videni-retail-ecommerce'],
-  ['Strojírenství a plech', '/cs/kamerova-kontrola-plechovych-dilu'],
+  ['Strojírenství', '/cs/kamerova-kontrola-plechovych-dilu'],
 ]
 const INDUSTRIES_EN = [
   ['Food processing', '/en/camera-quality-control-food-industry'],
   ['Pharma & healthcare', '/en/camera-quality-control-pharma-healthcare'],
   ['Retail & e-commerce', '/en/machine-vision-retail-ecommerce'],
-  ['Engineering & sheet metal', '/en/camera-quality-control-sheet-metal-parts'],
+  ['Mechanical engineering', '/en/camera-quality-control-sheet-metal-parts'],
 ]
 const TASKS_CS = [
   'Detekce vad',
@@ -431,8 +431,9 @@ test.describe('mobile', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
       'hidden',
     )
+    // One demo button in the header and its menu. The dark section of the home page has its own.
     await expect(
-      page.getByRole('link', { name: 'Domluvit demo' }).filter({ visible: true }),
+      page.locator('header').getByRole('link', { name: 'Domluvit demo' }).filter({ visible: true }),
     ).toHaveCount(1)
     await expect(panel.getByRole('link', { name: 'Přihlášení' })).toBeVisible()
     await expect(panel.getByRole('link', { name: 'EN', exact: true })).toBeVisible()
@@ -449,7 +450,7 @@ test.describe('mobile', () => {
       'href',
       INDUSTRIES_CS[0][1],
     )
-    await expect(panel.getByRole('link', { name: 'Strojírenství a plech' })).toHaveAttribute(
+    await expect(panel.getByRole('link', { name: 'Strojírenství' })).toHaveAttribute(
       'href',
       INDUSTRIES_CS[3][1],
     )

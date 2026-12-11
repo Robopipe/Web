@@ -13,8 +13,9 @@ import type { Header } from '@/payload-types'
  *
  * Filip, 10. 12. 2026: "Kontakt" stays on the top level as the last item, as on robopipe.io.
  * Filip, 10. 12. 2026 19:10: each industry card leads to the page of its industry, and
- * "Strojírenství a plech" replaces "Logistika". Without the page (a database before
- * seed:industry-pages), a card falls back to its section of the Obory page.
+ * "Strojírenství" (until 11. 12. "Strojírenství a plech") replaces "Logistika". Without the
+ * page (a database before seed:industry-pages), a card falls back to its section of the Obory
+ * page.
  *
  * The migration 20261209_151204_header_submenu_industries and the local seed use this module.
  */
@@ -86,7 +87,7 @@ export const SOLUTIONS_MENU_COPY: Record<Locale, MenuCopy> = {
         food: 'Potravinářství',
         pharma: 'Farmacie a zdravotnictví',
         retail: 'Retail a e-commerce',
-        metal: 'Strojírenství a plech',
+        metal: 'Strojírenství',
       },
       more: 'Všechny obory',
     },
@@ -109,7 +110,7 @@ export const SOLUTIONS_MENU_COPY: Record<Locale, MenuCopy> = {
         food: 'Food processing',
         pharma: 'Pharma & healthcare',
         retail: 'Retail & e-commerce',
-        metal: 'Engineering & sheet metal',
+        metal: 'Mechanical engineering',
       },
       more: 'All industries',
     },

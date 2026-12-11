@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { AppWindow } from '@/components/AppWindow'
 import { CMSLink } from '@/components/CMSLink'
 import { Media } from '@/components/Media'
 import { buttonClasses, Chip } from '@/components/ui'
@@ -28,10 +29,14 @@ export const HeroComponent: React.FC<HeroBlock> = ({
   links,
   video,
   mobileVideo,
-  image,
+  image: sharedImage,
+  localeImage,
+  imageStyle,
   trust,
   variant,
 }) => {
+  // The image of this language (for example a screenshot with Czech text) wins over the shared one.
+  const image = localeImage && typeof localeImage !== 'number' ? localeImage : sharedImage
   const centered = variant !== 'split'
   const videoDoc = video && typeof video !== 'number' ? video : null
   const mobileVideoDoc = mobileVideo && typeof mobileVideo !== 'number' ? mobileVideo : null
@@ -83,6 +88,17 @@ export const HeroComponent: React.FC<HeroBlock> = ({
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </div>
+            ) : imageStyle === 'window' && !isIllustration ? (
+              // A screenshot shows whole, in the app window frame of the content sections.
+              <AppWindow>
+                <Media
+                  media={image}
+                  size="hero"
+                  className="block h-auto w-full"
+                  priority
+                  sizes={sizes}
+                />
+              </AppWindow>
             ) : (
               <Media
                 media={image}
