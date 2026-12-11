@@ -160,12 +160,22 @@ describe('industry page layout', () => {
       md,
     )
     expect(hero).toMatchObject({ image: 21, localeImage: 77, imageStyle: 'window' })
+    // First section: the app screen with the part instead of the illustration (Filip 11. 12.).
+    const [, metalWhat] = await industryPageLayout(
+      'metal',
+      texts.metal.cs,
+      { ...targets, firstImage: 88 },
+      md,
+    )
+    expect(metalWhat).toMatchObject({ blockType: 'textMedia', media: 88, mediaStyle: 'shadow' })
     const [plain] = await industryPageLayout('food', texts.food.cs, targets, md)
     expect(plain).not.toHaveProperty('localeImage')
     for (const file of [
       copy.metal.images.photo,
       copy.metal.images.app.cs,
       copy.metal.images.app.en,
+      copy.metal.images.run.cs,
+      copy.metal.images.run.en,
     ]) {
       expect(fs.existsSync(path.resolve(process.cwd(), 'seed-assets/img', file))).toBe(true)
     }

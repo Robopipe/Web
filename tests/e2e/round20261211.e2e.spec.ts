@@ -4,7 +4,10 @@ import { expect, test, type Page } from '@playwright/test'
  * Issue #69, Filip 11. 12. 2026 (Vibe Annotations):
  * 1. The content of every section has the width of the standard container (as the header).
  * 2. The sheet metal page hero shows the app screenshot with the MP-40 plate, per language.
- * 3. The menu card says "Strojírenství" / "Mechanical engineering" and shows the part photo.
+ * 3. The menu card says "Strojírenství" / "Mechanical engineering".
+ *    14:45: the menu card and the Obory section show a crop of the app screenshot with the part
+ *    (no UI text), the first section of the sheet metal page shows the app screen Run with the
+ *    part instead of the drawing.
  * 4. The dark section of the home page has the "book a demo" button again, no catalogue button.
  */
 
@@ -70,6 +73,17 @@ test.describe('2. sheet metal hero', () => {
       const src = decodeURIComponent((await image.getAttribute('src')) ?? '')
       expect(src).toContain(`industry-sheet-metal-app-${locale}`)
       expect(((await image.getAttribute('alt')) ?? '').length).toBeGreaterThan(20)
+      // First section: app screen Run with the part (language), no drawing, no part photo.
+      const first = page.locator('main section[data-block="text-media"]').first().locator('img')
+      await expect(first).toHaveCount(1)
+      const firstSrc = decodeURIComponent((await first.getAttribute('src')) ?? '')
+      expect(firstSrc).toContain(`industry-sheet-metal-run-${locale}`)
+      const sources = await page
+        .locator('main img')
+        .evaluateAll((els) => els.map((el) => decodeURIComponent(el.getAttribute('src') ?? '')))
+      expect(sources.filter((src) => /industry-sheet-metal-(part|illustration)/.test(src))).toEqual(
+        [],
+      )
     })
   }
 })
@@ -81,7 +95,7 @@ test.describe('3. menu card of the sheet metal industry', () => {
     ['cs', 'Strojírenství', 'Strojírenství a plech'],
     ['en', 'Mechanical engineering', 'Engineering & sheet metal'],
   ] as const) {
-    test(`${locale}: label "${label}" and the photo of the part`, async ({ page }) => {
+    test(`${locale}: label "${label}" and the app image of the part`, async ({ page }) => {
       await page.goto(`/${locale}`)
       const nav = page.locator('header nav').first()
       const button = nav.getByRole('button', { name: locale === 'cs' ? 'Řešení' : 'Solutions' })
@@ -91,12 +105,17 @@ test.describe('3. menu card of the sheet metal industry', () => {
       await expect(card).toBeVisible()
       await expect(panel.getByRole('link', { name: old })).toHaveCount(0)
       const src = decodeURIComponent((await card.locator('img').getAttribute('src')) ?? '')
-      expect(src).toContain('industry-sheet-metal-part')
+      expect(src).toContain('industry-sheet-metal-app-part')
       // The same label on the home card and the Obory section.
       await page.goto(`/${locale}`)
       await expect(page.getByText(old, { exact: true })).toHaveCount(0)
       await page.goto(locale === 'cs' ? '/cs/obory' : '/en/industries')
       await expect(page.locator('main').getByText(label, { exact: true }).first()).toBeVisible()
+      // The Obory section shows the same app image.
+      const sectionImage = page.locator('main section#metal img')
+      await expect(sectionImage).toHaveCount(1)
+      const sectionSrc = decodeURIComponent((await sectionImage.getAttribute('src')) ?? '')
+      expect(sectionSrc).toContain('industry-sheet-metal-app-part')
     })
   }
 })

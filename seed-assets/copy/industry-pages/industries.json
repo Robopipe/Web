@@ -55,10 +55,10 @@
         "cs": "Plechový výlisek v rámečku kontroly kamerou: navařená oka, lisovací matice a počet kusů",
         "en": "Stamped sheet metal part in a camera inspection frame: welded lugs, press-fit nuts and part count"
       },
-      "photo": "industry-sheet-metal-part.jpg",
+      "photo": "industry-sheet-metal-app-part.webp",
       "photoAlt": {
-        "cs": "Plechová montážní deska MP-40 se čtyřmi otvory, prolisem a štítkem",
-        "en": "Sheet metal mounting plate MP-40 with four holes, a pressed recess and a label"
+        "cs": "Robopipe Studio: plechová montážní deska MP-40 s rámečky kontrolovaných prvků (obrys, otvory, prolis, štítek)",
+        "en": "Robopipe Studio: sheet metal mounting plate MP-40 with frames around the checked features (outline, holes, recess, label)"
       },
       "app": {
         "cs": "industry-sheet-metal-app-cs.webp",
@@ -67,6 +67,14 @@
       "appAlt": {
         "cs": "Aplikace Robopipe: referenční snímek montážní desky MP-40 s označenými prvky, které kamera kontroluje",
         "en": "Robopipe app: reference image of the MP-40 mounting plate with the marked features that the camera checks"
+      },
+      "run": {
+        "cs": "industry-sheet-metal-run-cs.webp",
+        "en": "industry-sheet-metal-run-en.webp"
+      },
+      "runAlt": {
+        "cs": "Aplikace Robopipe, obrazovka Provoz: kamera 1 zkontrolovala montážní desku MP-40, výsledek OK",
+        "en": "Robopipe app, Run screen: camera 1 checked the MP-40 mounting plate, result OK"
       }
     }
   },

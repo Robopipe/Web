@@ -92,12 +92,19 @@ export type IndustriesCopy = {
     images: {
       illustration: Localized<string>
       alt: Localized<string>
-      /** Photo of the part: the Obory section, the menu card and the shared hero image. */
+      /**
+       * Crop of the app screenshot with the part and the frames of the checked features, no UI
+       * text (one file for both languages): the Obory section, the menu card and the shared hero
+       * image. Until 11. 12. 2026 a photo of the part (Filip 11. 12.: an image from the app).
+       */
       photo: string
       photoAlt: Localized<string>
       /** App screenshot with the part, per language: the hero of the page (Filip 11. 12.). */
       app: Localized<string>
       appAlt: Localized<string>
+      /** App screen Provoz with the part checked OK, per language: the first section of the page. */
+      run: Localized<string>
+      runAlt: Localized<string>
     }
   }
   /** Exact replacements [old, new] in seo.title and seo.description, by cs slug and locale. */
@@ -182,6 +189,8 @@ export type PageTargets = {
   /** Image of this language only (an app screenshot). It shows whole, in the app window frame. */
   heroLocaleImage?: number | null
   illustration: number | null
+  /** Image of the first section instead of the illustration: an app screenshot, this language. */
+  firstImage?: number | null
   faqs: number[]
   microcopy: string
 }
@@ -225,9 +234,9 @@ export const industryPageLayout = async (
       blockType: 'textMedia',
       heading: first.heading,
       content: await md(first.body),
-      media: targets.illustration,
+      media: targets.firstImage ?? targets.illustration,
       mediaPosition: 'right',
-      mediaStyle: 'plain',
+      mediaStyle: targets.firstImage ? 'shadow' : 'plain',
       background: 'tinted',
     },
   ]
@@ -483,6 +492,10 @@ export const applyIndustryPages = async (
     cs: await upload(images.app.cs, images.appAlt),
     en: await upload(images.app.en, images.appAlt),
   }
+  const runImage: Localized<number | null> = {
+    cs: await upload(images.run.cs, images.runAlt),
+    en: await upload(images.run.en, images.runAlt),
+  }
 
   const contact = await findPage('kontakt')
   const industries = await findPage(INDUSTRIES_SLUG_CS)
@@ -574,6 +587,7 @@ export const applyIndustryPages = async (
       heroImage: heroImages[key] ?? null,
       heroLocaleImage: key === 'metal' ? appImage[locale] : null,
       illustration: illustrations[locale][key] ?? null,
+      firstImage: key === 'metal' ? runImage[locale] : null,
       faqs,
       microcopy: microcopy[locale],
     })
