@@ -249,6 +249,48 @@ describe('pageMarkdown', () => {
     const md = await pageMarkdown({ id: 2, title: 'Zásady', layout: [] } as unknown as Page, data())
     expect(md).toBe('# Zásady\n')
   })
+
+  it('gives the text, image, steps and cards of textMedia blocks and the catalogue heading', async () => {
+    const body = {
+      root: { children: [{ type: 'paragraph', children: [{ type: 'text', text: 'Úvod.' }] }] },
+    }
+    const md = await pageMarkdown(
+      {
+        id: 3,
+        title: 'Vision',
+        layout: [
+          {
+            blockType: 'textMedia',
+            heading: 'Jak to funguje',
+            content: body,
+            media: { url: '/api/media/file/a.webp', alt: 'Snímek', mimeType: 'image/webp' },
+            itemsStyle: 'steps',
+            items: [{ title: 'Fotka', text: 'Nahrajete referenci.' }, { title: 'Kontrola' }],
+          },
+          {
+            blockType: 'textMedia',
+            heading: 'Kdy se hodí',
+            items: [{ title: 'Rozmanité díly', text: 'Bez trénování.' }],
+          },
+          { blockType: 'catalogueForm', heading: 'Stáhnout katalog', text: 'PDF e-mailem.' },
+        ],
+      } as unknown as Page,
+      data(),
+    )
+    expect(md).toBe(
+      [
+        '# Vision',
+        '## Jak to funguje',
+        'Úvod.',
+        `![Snímek](${SERVER_URL}/api/media/file/a.webp)`,
+        '1. **Fotka**: Nahrajete referenci.\n2. **Kontrola**',
+        '## Kdy se hodí',
+        '- **Rozmanité díly**: Bez trénování.',
+        '## Stáhnout katalog',
+        'PDF e-mailem.',
+      ].join('\n\n') + '\n',
+    )
+  })
 })
 
 describe('post and case study markdown', () => {

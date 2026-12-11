@@ -329,6 +329,29 @@ export const blockMarkdown = async (
     }
     case 'ctaBanner':
       return paragraphs(heading(2, block.heading), block.text, linkLine(block.links, locale))
+    case 'textMedia': {
+      const items = block.items ?? []
+      return paragraphs(
+        heading(2, block.heading),
+        lexicalToMarkdown(block.content, locale),
+        linkLine(block.links, locale),
+        mediaImage(block.media),
+        block.itemsStyle === 'steps'
+          ? items
+              .map(
+                (item, i) =>
+                  `${i + 1}. **${item.title.trim()}**${item.text ? `: ${item.text.trim()}` : ''}`,
+              )
+              .join('\n')
+          : bullets(
+              items.map((item) =>
+                item.text ? `**${item.title.trim()}**: ${item.text.trim()}` : item.title,
+              ),
+            ),
+      )
+    }
+    case 'catalogueForm':
+      return paragraphs(heading(2, block.heading), block.text)
     case 'contactForm':
       return paragraphs(
         heading(2, block.heading),
