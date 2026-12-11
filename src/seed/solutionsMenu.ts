@@ -17,7 +17,7 @@ import type { Header } from '@/payload-types'
  * page (a database before seed:industry-pages), a card falls back to its section of the Obory
  * page.
  *
- * The migration 20261209_151204_header_submenu_industries and the local seed use this module.
+ * The migration 20261211_190000_header_submenu_data and the local seed use this module.
  */
 
 export type NavItem = NonNullable<Header['navItems']>[number]

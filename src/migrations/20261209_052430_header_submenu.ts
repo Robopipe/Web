@@ -2,7 +2,7 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 /**
  * Issue #70: submenu groups in the header global. It only adds tables.
- * 20261209_151204_header_submenu_industries fills the submenu: the local API reads the
+ * 20261211_190000_header_submenu_data fills the submenu: the local API reads the
  * current config, so it can write the header only after all columns exist.
  */
 

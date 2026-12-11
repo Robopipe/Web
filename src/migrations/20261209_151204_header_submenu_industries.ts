@@ -1,17 +1,16 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-import { writeFooterSolutions, writeSolutionsMenu } from '../seed/solutionsMenu'
-
 /**
- * Issue #70, round 2. The schema part only adds columns and the footer_rels table:
+ * Issue #70, round 2. This migration only adds columns and the footer_rels table:
  * - submenu links get an optional image and anchor (industry cards, /obory#food),
  * - a submenu item gets an optional link at the bottom ("Všechny obory"),
  * - the footer gets solutionsExtra (production-type pages in the "Řešení" column).
- * The data part writes the "Řešení" submenu in cs and en: from scratch on a database without
- * a submenu, or as an upgrade of the round 1 submenu. Then it fills an empty solutionsExtra.
+ * The migration 20261211_190000_header_submenu_data writes the menu data. The local API reads
+ * the current config, so it can run only after the last schema migration. Here it failed on
+ * production (column pages_blocks_hero_locales.locale_image_id did not exist yet).
  */
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_header_nav_items_more_link_type" AS ENUM('internal', 'external');
   CREATE TABLE "footer_rels" (
@@ -39,9 +38,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "header_nav_items" ADD CONSTRAINT "header_nav_items_more_link_page_id_pages_id_fk" FOREIGN KEY ("more_link_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   CREATE INDEX "header_nav_items_groups_links_image_idx" ON "header_nav_items_groups_links" USING btree ("image_id");
   CREATE INDEX "header_nav_items_more_link_more_link_page_idx" ON "header_nav_items" USING btree ("more_link_page_id");`)
-
-  for (const line of await writeSolutionsMenu(payload, req)) payload.logger.info(line)
-  payload.logger.info(await writeFooterSolutions(payload, req))
 }
 
 /** Drops the new columns and table. The submenu keeps its groups, the cards lose images. */
