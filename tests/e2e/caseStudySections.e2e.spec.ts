@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import nodePath from 'node:path'
+
 import { expect, test } from '@playwright/test'
 
 /**
@@ -5,8 +8,30 @@ import { expect, test } from '@playwright/test'
  * Every case study has five own sections (Výchozí stav, Řešení, Průběh, Výsledek, Technika) and
  * four shared ones (three cards and the related task pages) before the FAQ and the form.
  * The draft had marks for missing facts: none may reach the page. No AI or cloud provider names.
- * Content: pnpm seed:case-study-sections.
+ * Content: pnpm seed:case-study-sections. It writes only Průběh and Technika: Výchozí stav,
+ * Řešení and Výsledek keep the approved v2 texts (live since 9. 12.), never the draft.
  */
+
+const FIELDS = ['problem', 'solution', 'process', 'result', 'technique']
+const SEEDED = ['process', 'technique']
+
+/** Whitespace-normalised paragraphs of the seed copy. */
+const COPY = new Set(
+  fs
+    .readFileSync(
+      nodePath.resolve(process.cwd(), 'seed-assets/copy/case-study-sections/copy.md'),
+      'utf8',
+    )
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\s+/g, ' ').trim()),
+)
+
+type RichNode = { text?: string; type?: string; children?: RichNode[] }
+/** Paragraph texts of a rich text field, as the page shows them. */
+const richParagraphs = (value: { root?: RichNode } | null | undefined): string[] => {
+  const text = (n: RichNode): string => (n.text ?? '') + (n.children ?? []).map(text).join('')
+  return (value?.root?.children ?? []).map((n) => text(n).replace(/\s+/g, ' ').trim())
+}
 
 const STUDIES: [path: string, own: string[], shared: string[], related: string][] = [
   ...[
@@ -50,6 +75,26 @@ test.describe('expanded case studies', () => {
       // Five own sections in this order, each with its centred section heading and text.
       const sections = main.locator('[data-case-study-section]')
       await expect(sections.locator('[data-section-heading] > h2')).toHaveText(own)
+      expect(
+        await sections.evaluateAll((els) =>
+          els.map((el) => el.getAttribute('data-case-study-section')),
+        ),
+      ).toEqual(FIELDS)
+
+      // Each section shows its field. Only Průběh and Technika come from the seed copy.
+      const locale = path.split('/')[1]
+      const slug = path.split('/').pop()!
+      const api = await page.request.get(
+        `/api/case-studies?where[slug][equals]=${slug}&locale=${locale}&depth=0&limit=1`,
+      )
+      const study = (await api.json()).docs[0]
+      for (const field of FIELDS) {
+        const shown = (
+          await main.locator(`[data-case-study-section="${field}"] .prose > *`).allInnerTexts()
+        ).map((p) => p.replace(/\s+/g, ' ').trim())
+        expect(shown, field).toEqual(richParagraphs(study[field]))
+        for (const p of shown) expect(COPY.has(p), `${field}: ${p}`).toBe(SEEDED.includes(field))
+      }
       for (const text of await sections.locator('.prose, p').allInnerTexts()) {
         expect(text.trim().length).toBeGreaterThan(0)
       }
@@ -60,7 +105,6 @@ test.describe('expanded case studies', () => {
       await expect(relatedSection.locator('[data-section-heading] > h2')).toHaveText(related)
       const links = relatedSection.locator('a[href]')
       await expect(links).toHaveCount(5)
-      const locale = path.split('/')[1]
       for (const href of await links.evaluateAll((els) =>
         els.map((el) => el.getAttribute('href')),
       )) {

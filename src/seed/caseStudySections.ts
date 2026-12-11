@@ -10,8 +10,10 @@ import { parseSeedArgs, type SeedArgs } from './seedArgs'
 
 /**
  * Expanded case studies (Filip approved the text 11. 12. 2026 16:16, issue #69):
- * - every case study gets five sections: Výchozí stav (`problem`), Řešení (`solution`), Průběh
+ * - every case study shows five sections: Výchozí stav (`problem`), Řešení (`solution`), Průběh
  *   (`process`, new field), Výsledek (`result`), Technika (`technique`);
+ * - this seed writes only `process` and `technique`. `problem`, `solution` and `result` keep the
+ *   approved v2 texts (live since 9. 12.): the seed never writes them;
  * - the global `case-study-common` holds the sections that are the same for every case study:
  *   three short sections and the related task pages.
  *
@@ -29,13 +31,14 @@ const COPY_FILE = path.resolve(
   'copy.md',
 )
 
-export const STUDY_FIELDS = ['problem', 'solution', 'process', 'result', 'technique'] as const
+/** The fields this seed writes. `problem`, `solution` and `result` keep the v2 texts. */
+export const STUDY_FIELDS = ['process', 'technique'] as const
 export type StudyField = (typeof STUDY_FIELDS)[number]
 
-/** Section headings of the copy, in the order of STUDY_FIELDS. */
+/** Section headings of the copy, in the order of STUDY_FIELDS. No other section is allowed. */
 const FIELD_HEADINGS: Record<Locale, string[]> = {
-  cs: ['Výchozí stav', 'Řešení', 'Průběh', 'Výsledek', 'Technika'],
-  en: ['Baseline', 'Solution', 'Process', 'Result', 'Technology'],
+  cs: ['Průběh', 'Technika'],
+  en: ['Process', 'Technology'],
 }
 
 /** The study heading of the copy starts with the customer. Value: the cs slug of the study. */
@@ -52,7 +55,7 @@ export type CaseStudySectionsCopy = {
   relatedHeading: string
   /** Paths of the related task pages, e.g. /cs/kontrola-etiket. */
   relatedPaths: string[]
-  /** cs slug of the case study → its five sections as markdown. */
+  /** cs slug of the case study → its sections `process` and `technique` as markdown. */
   studies: Record<string, Record<StudyField, string>>
 }
 
@@ -90,6 +93,10 @@ export const parseCaseStudySectionsCopy = (
     const slug = STUDY_SLUGS.find(([prefix]) => title.startsWith(prefix))?.[1]
     if (!slug) throw new Error(`copy ${locale}: unknown case study "${title}".`)
     const sections = new Map(splitAt(body, 5))
+    const extra = [...sections.keys()].filter((h) => !FIELD_HEADINGS[locale].includes(h))
+    if (extra.length) {
+      throw new Error(`copy ${locale}: "${title}" has sections the seed does not write: ${extra}.`)
+    }
     studies[slug] = Object.fromEntries(
       STUDY_FIELDS.map((field, i) => {
         const text = sections.get(FIELD_HEADINGS[locale][i])
@@ -148,7 +155,7 @@ export const applyCaseStudySections = async (
   const copy = loadCaseStudySectionsCopy()
   const report: CaseStudySectionsReport = { updated: [], unchanged: [], skipped: [] }
 
-  // Case studies: five sections per language.
+  // Case studies: `process` and `technique` per language. Nothing else of the study changes.
   for (const [, slug] of STUDY_SLUGS) {
     const found = await client.find({
       collection: 'case-studies',
