@@ -49,7 +49,7 @@ export const NewsletterForm: React.FC = () => {
         required
         maxLength={320}
         placeholder={t('emailPlaceholder')}
-        className="h-12 flex-1 rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:ring-2 focus:ring-brand-tint focus:outline-none"
+        className="h-12 rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 sm:flex-1 focus:border-border-focus focus:ring-2 focus:ring-brand-tint focus:outline-none"
       />
       <button
         type="submit"
