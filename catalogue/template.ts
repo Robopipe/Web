@@ -1,81 +1,57 @@
-import type { PricingTier, VariantComparison } from '../src/lib/variantComparison'
+import type { CardSection, PricingData, Stat } from './sources'
 
-/** Texts of one catalogue language: `catalogue/content/{cs,en}.json`. */
+/** Texts of one catalogue language that the website has no block for: `content/{cs,en}.json`. */
 export type CatalogueContent = {
   title: string
-  subtitle: string
   footer: string
-  intro: {
-    heading: string
-    lead: string
-    paragraphs: string[]
-    contentsHeading: string
-    contents: string[]
-  }
-  variants: {
-    heading: string
-    lead: string
-    cards: { title: string; sentence: string; points: string[] }[]
-  }
-  choice: {
-    heading: string
-    lead: string
-    ruleHeading: string
-    situationsHeading: string
-    situationLabel: string
-    variantLabel: string
-    /** `variant` is the column index of the comparison. */
-    situations: { situation: string; variant: number }[]
-  }
-  /** `explanations[i]` explains row `i` of the comparison. */
-  parameters: { heading: string; lead: string; explanations: string[] }
-  pricing: {
-    heading: string
-    lead: string
-    tierLabel: string
-    priceLabel: string
-    photoLabel: string
-    examplesHeading: string
-    footnote: string
-  }
-  examples: { title: string; lines: string[]; total: string }[]
-  /** Prices the examples were written with. The build stops when the admin prices differ. */
-  pricesAtWriting: {
-    locale: 'cs' | 'en'
-    tiers: Record<string, { price: string; visionPrice: string }>
-  }
+  /** File name of the cover photo in the Payload media (a photo the website shows). */
+  coverImage: string
+  pricing: { footnote: string }
   contact: {
-    heading: string
-    referencesHeading: string
-    contactHeading: string
-    lead: string
-    /** Contact person. Empty = only the email and phone from the site settings. */
+    /** Contact person and role, from the contact sidebar and the about page. */
     person: string
+    role: string
     cta: string
   }
 }
 
-export type CatalogueReference = { customer: string; title: string; excerpt?: string | null }
+/** Labels of the contact sidebar of the website (`src/i18n/messages`, namespace `contact`). */
+export type ContactLabels = {
+  salesLabel: string
+  phoneLabel: string
+  officeLabel: string
+  bookingLabel: string
+  companyIdLabel: string
+}
 
 export type CatalogueData = {
   locale: 'cs' | 'en'
   content: CatalogueContent
-  /** The variant facts (seed copy `comparison`, the pricing page has no such block). */
-  facts: VariantComparison
-  /** Tiers of the pricing page (admin). */
-  tiers: PricingTier[]
-  /** Robopipe Vision price per tier name: the row of the tier comparison (admin). */
-  visionPrices: Record<string, string>
-  references: CatalogueReference[]
-  contact: { email?: string | null; phone?: string | null }
+  cover: { eyebrow: string; heading: string; text: string; stats: Stat[]; image: string }
+  pricing: PricingData
+  tasks: CardSection
+  industries: CardSection
+  customers: { heading: string; names: string[] }
+  contact: {
+    heading: string
+    text: string
+    email?: string | null
+    phone?: string | null
+    phoneHours?: string | null
+    bookingUrl?: string | null
+    address?: string | null
+    legalName?: string | null
+    companyId?: string | null
+    labels: ContactLabels
+  }
   /** `--color-*` values of the website theme, without the prefix. */
   tokens: Record<string, string>
   logoSvg: string
   css: string
 }
 
-/** Pages of the catalogue. The build checks the count against this limit. */
-export const MAX_PAGES = 6
+/** Pages of the catalogue (Filip 13. 12.: exactly three). The build checks the count. */
+export const PAGE_COUNT = 3
 
 export const escapeHtml = (text: string): string =>
   text
@@ -100,168 +76,159 @@ const mailLink = (email: string) => `<a href="mailto:${e(email)}">${e(email)}</a
 const phoneLink = (phone: string) =>
   `<a href="tel:${e(phone.replace(/[^+\d]/g, ''))}">${e(phone)}</a>`
 
-const list = (items: string[], className = 'points') =>
-  `<ul class="${className}">${items.map((item) => `<li>${e(item)}</li>`).join('')}</ul>`
+/** A check mark of the comparison is a symbol, an empty cell a dash for "not included". */
+const cell = (value: string) => {
+  if (value === '✓') return '<td class="yes">✓</td>'
+  if (!value || value === '—') return '<td class="no">–</td>'
+  return `<td>${e(value)}</td>`
+}
+
+/** The office address without the company name line and the country: street, city. */
+const officeLines = (address: string, legalName?: string | null) =>
+  address
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line, i, lines) => line && line !== legalName && i < lines.length - 1)
+    .join(', ')
 
 const page = (n: number, data: CatalogueData, body: string, className = '') =>
   `<section class="page ${className}" data-page="${n}">
   ${body}
-  <footer class="page-footer"><span>${e(data.content.title)}</span><span>${linkSite(data.content.footer)}</span><span>${n}</span></footer>
+  <footer class="page-footer"><span>${e(data.content.title)}</span><span>${linkSite(data.content.footer)}</span><span>${n} / ${PAGE_COUNT}</span></footer>
 </section>`
 
-const factsTable = (facts: VariantComparison) => `<table class="facts">
-  <thead><tr><th></th>${facts.columns.map((column) => `<th>${e(column)}</th>`).join('')}</tr></thead>
-  <tbody>${facts.rows
-    .map(
-      (row) =>
-        `<tr><th scope="row">${e(row.label)}</th>${row.values.map((value) => `<td>${e(value)}</td>`).join('')}</tr>`,
-    )
-    .join('')}</tbody>
-</table>`
-
-/**
- * The whole catalogue as one HTML document. Each `section.page` is one A4 page. Pure: the
- * build script reads the admin data and the files, this function only renders.
- */
-export const renderCatalogue = (data: CatalogueData): string => {
-  const { content: c, facts, tiers, tokens } = data
-  const vars = Object.entries(tokens)
-    .map(([name, value]) => `--color-${name}: ${value};`)
-    .join(' ')
-
-  const cover = page(
+const coverPage = (data: CatalogueData) => {
+  const { cover, content } = data
+  return page(
     1,
     data,
-    `<div class="cover-top">${data.logoSvg}</div>
+    `<div class="cover-photo" style="background-image: url('${cover.image}')"></div>
+  <div class="cover-top">${data.logoSvg}<span class="cover-title">${e(content.title)}</span></div>
   <div class="cover-body">
-    <p class="eyebrow">${e(c.subtitle)}</p>
-    <h1>${e(c.title)}</h1>
-    <h2>${e(c.intro.heading)}</h2>
-    <p class="lead">${e(c.intro.lead)}</p>
-    ${c.intro.paragraphs.map((text) => `<p>${e(text)}</p>`).join('')}
-  </div>
-  <div class="cover-contents">
-    <p class="label">${e(c.intro.contentsHeading)}</p>
-    <ol>${c.intro.contents.map((item) => `<li>${e(item)}</li>`).join('')}</ol>
+    <p class="eyebrow">${e(cover.eyebrow)}</p>
+    <h1>${e(cover.heading)}</h1>
+    <p class="lead">${e(cover.text)}</p>
+    <dl class="stats">${cover.stats
+      .map((stat) => `<div><dt>${e(stat.value)}</dt><dd>${e(stat.label)}</dd></div>`)
+      .join('')}</dl>
   </div>`,
     'cover',
   )
+}
 
-  const variants = page(
+const pricingPage = (data: CatalogueData) => {
+  const { pricing } = data
+  const { tiers, comparison } = pricing
+  const head = tiers
+    .map(
+      (tier) => `<th class="tier${tier.highlighted ? ' highlighted' : ''}">
+      <span class="badge">${e(tier.badge ?? '')}</span>
+      <span class="tier-name">${e(tier.name)}</span>
+      <span class="tier-price">${e(tier.price)}</span>
+      <span class="tier-period">${e(tier.period ?? '')}</span>
+      <span class="tier-tagline">${e(tier.tagline ?? '')}</span>
+    </th>`,
+    )
+    .join('')
+  const highlighted = tiers.findIndex((tier) => tier.highlighted)
+  const body = comparison.groups
+    .map(
+      (group) =>
+        `<tr class="group"><th colspan="${tiers.length + 1}" scope="rowgroup">${e(group.label)}</th></tr>${group.rows
+          .map(
+            (row) =>
+              `<tr><th scope="row">${e(row.label)}</th>${row.values.map(cell).join('')}</tr>`,
+          )
+          .join('')}`,
+    )
+    .join('')
+  return page(
     2,
     data,
-    `<h2>${e(c.variants.heading)}</h2>
-  <p class="lead">${e(c.variants.lead)}</p>
-  <div class="cards">${c.variants.cards
+    `<h2>${e(pricing.heading)}</h2>
+  <table class="tiers" data-highlight="${highlighted}">
+    <thead><tr><th class="corner"></th>${head}</tr></thead>
+    <tbody>${body}</tbody>
+  </table>
+  <p class="note">${e(pricing.footnote)} ${linkSite(data.content.pricing.footnote)}</p>
+  <div class="faqs">${pricing.faqs
     .map(
-      (card, i) => `<article class="card${i === 1 ? ' card-dark' : ''}">
-      <h3>${e(card.title)}</h3>
-      <p class="sentence">${e(card.sentence)}</p>
-      ${list(card.points)}
-    </article>`,
-    )
-    .join('')}</div>
-  ${factsTable(facts)}`,
-  )
-
-  const choice = page(
-    3,
-    data,
-    `<h2>${e(c.choice.heading)}</h2>
-  <p class="lead">${e(c.choice.lead)}</p>
-  <div class="rule"><p class="label">${e(c.choice.ruleHeading)}</p>${list(facts.rule, 'rule-lines')}</div>
-  <h3>${e(c.choice.situationsHeading)}</h3>
-  <table class="situations">
-    <thead><tr><th>${e(c.choice.situationLabel)}</th><th>${e(c.choice.variantLabel)}</th></tr></thead>
-    <tbody>${c.choice.situations
-      .map(
-        (row) =>
-          `<tr><td>${e(row.situation)}</td><td class="variant-${row.variant}">${e(facts.columns[row.variant] ?? '')}</td></tr>`,
-      )
-      .join('')}</tbody>
-  </table>`,
-  )
-
-  const parameters = page(
-    4,
-    data,
-    `<h2>${e(c.parameters.heading)}</h2>
-  <p class="lead">${e(c.parameters.lead)}</p>
-  <div class="params">${facts.rows
-    .map(
-      (row, i) => `<article class="param">
-      <p class="param-label">${e(row.label)}</p>
-      <dl>${facts.columns
-        .map((column, ci) => `<div><dt>${e(column)}</dt><dd>${e(row.values[ci] ?? '')}</dd></div>`)
-        .join('')}</dl>
-      ${c.parameters.explanations[i] ? `<p>${e(c.parameters.explanations[i])}</p>` : ''}
-    </article>`,
+      (faq) => `<article class="faq"><h3>${e(faq.question)}</h3><p>${e(faq.answer)}</p></article>`,
     )
     .join('')}</div>`,
   )
+}
 
-  const pricing = page(
-    5,
-    data,
-    `<h2>${e(c.pricing.heading)}</h2>
-  <p class="lead">${e(c.pricing.lead)}</p>
-  <table class="tiers">
-    <thead><tr><th>${e(c.pricing.tierLabel)}</th><th>${e(c.pricing.priceLabel)}</th><th>${e(c.pricing.photoLabel)}</th></tr></thead>
-    <tbody>${tiers
-      .map(
-        (tier) => `<tr><th scope="row">${e(tier.name)}</th>
-        <td class="price">${e(tier.price)}${tier.period ? ` <span>${e(tier.period)}</span>` : ''}</td>
-        <td>${e(data.visionPrices[tier.name] ?? '')}</td></tr>`,
-      )
-      .join('')}</tbody>
-  </table>
-  <h3>${e(c.pricing.examplesHeading)}</h3>
-  <div class="examples">${c.examples
+const cards = (section: CardSection, className: string) => `<section class="${className}">
+  <h2>${e(section.heading)}</h2>
+  <p class="lead">${e(section.text)}</p>
+  <div class="grid">${section.items
     .map(
-      (example) => `<article class="example">
-      <p class="example-title">${e(example.title)}</p>
-      ${list(example.lines, 'example-lines')}
-      <p class="example-total">${e(example.total)}</p>
+      (item) => `<article class="item">
+      ${item.image ? `<img src="${e(item.image)}" alt="">` : ''}
+      <h3>${e(item.title)}</h3>
+      <p>${e(item.text)}</p>
     </article>`,
     )
     .join('')}</div>
-  <p class="note">${linkSite(c.pricing.footnote)}</p>`,
-  )
+</section>`
 
-  const contact = page(
-    6,
+const tasksPage = (data: CatalogueData) => {
+  const { contact, content } = data
+  const l = contact.labels
+  const lines = [
+    contact.email && `<dt>${e(l.salesLabel)}</dt><dd>${mailLink(contact.email)}</dd>`,
+    contact.phone &&
+      `<dt>${e(l.phoneLabel)}</dt><dd>${phoneLink(contact.phone)}${contact.phoneHours ? `<span class="hours">${e(contact.phoneHours)}</span>` : ''}</dd>`,
+    contact.bookingUrl &&
+      `<dt>${e(l.bookingLabel)}</dt><dd><a href="${e(contact.bookingUrl)}">${e(contact.bookingUrl.replace(/^https?:\/\//, ''))}</a></dd>`,
+    contact.address &&
+      `<dt>${e(l.officeLabel)}</dt><dd>${e(officeLines(contact.address, contact.legalName))}</dd>`,
+  ].filter(Boolean)
+  const company = [
+    contact.legalName && e(contact.legalName),
+    contact.companyId && `${e(l.companyIdLabel)} ${e(contact.companyId)}`,
+  ].filter(Boolean)
+  return page(
+    3,
     data,
-    `<h2>${e(c.contact.heading)}</h2>
-  <h3>${e(c.contact.referencesHeading)}</h3>
-  <div class="references">${data.references
-    .map(
-      (ref) => `<article class="reference">
-      <p class="reference-customer">${e(ref.customer)}</p>
-      <p class="reference-title">${e(ref.title)}</p>
-      ${ref.excerpt ? `<p>${e(ref.excerpt)}</p>` : ''}
-    </article>`,
-    )
-    .join('')}</div>
-  <div class="contact">
-    <h3>${e(c.contact.contactHeading)}</h3>
-    <p>${e(c.contact.lead)}</p>
-    ${c.contact.person ? `<p class="person">${e(c.contact.person)}</p>` : ''}
-    <p>${[
-      data.contact.email && mailLink(data.contact.email),
-      data.contact.phone && phoneLink(data.contact.phone),
-    ]
-      .filter(Boolean)
-      .join(' · ')}</p>
-    <p class="cta">${linkSite(c.contact.cta)}</p>
-  </div>`,
+    `${cards(data.tasks, 'tasks')}
+  ${cards(data.industries, 'industries')}
+  ${
+    data.customers.names.length
+      ? `<p class="customers"><span class="label">${e(data.customers.heading)}</span> ${data.customers.names.map(e).join(' · ')}</p>`
+      : ''
+  }
+  <section class="contact">
+    <div class="contact-text">
+      <h2>${e(contact.heading)}</h2>
+      <p>${e(contact.text)}</p>
+      <p class="cta">${linkSite(content.contact.cta)}</p>
+    </div>
+    <div class="contact-person">
+      <p class="person">${e(content.contact.person)}</p>
+      <p class="role">${e(content.contact.role)}</p>
+      <dl>${lines.join('')}</dl>
+      ${company.length ? `<p class="company">${company.join(' · ')}</p>` : ''}
+    </div>
+  </section>`,
     'last',
   )
+}
 
+/**
+ * The whole catalogue as one HTML document. Each `section.page` is one A4 page. Pure: the
+ * build script reads the website data and the files, this function only renders.
+ */
+export const renderCatalogue = (data: CatalogueData): string => {
+  const vars = Object.entries(data.tokens)
+    .map(([name, value]) => `--color-${name}: ${value};`)
+    .join(' ')
   return `<!doctype html>
 <html lang="${data.locale}">
 <head>
 <meta charset="utf-8">
-<title>${e(c.title)} · Robopipe</title>
+<title>${e(data.content.title)} · Robopipe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&family=Inter:wght@500;600&family=Space+Grotesk:wght@400;500;600&display=block" rel="stylesheet">
@@ -269,7 +236,7 @@ export const renderCatalogue = (data: CatalogueData): string => {
 ${data.css}</style>
 </head>
 <body>
-${[cover, variants, choice, parameters, pricing, contact].join('\n')}
+${[coverPage(data), pricingPage(data), tasksPage(data)].join('\n')}
 </body>
 </html>`
 }

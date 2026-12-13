@@ -4,95 +4,214 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { priceDifferences, themeColors } from '../../catalogue/prices'
+import { themeColors } from '../../catalogue/prices'
 import {
-  MAX_PAGES,
+  coverFrom,
+  customersFrom,
+  industriesFrom,
+  pricingFrom,
+  taskItemsFrom,
+  tasksHeadingFrom,
+} from '../../catalogue/sources'
+import {
+  PAGE_COUNT,
   escapeHtml,
   linkSite,
   renderCatalogue,
   type CatalogueContent,
+  type CatalogueData,
 } from '../../catalogue/template'
 import { EMAIL_PATTERN, isValidEmail } from '@/lib/emailAddress'
-import { readTwoVariantsCopy } from '@/seed/twoVariants'
-import { comparisonFromCopy } from '@/lib/variantComparison'
+import type { Page } from '@/payload-types'
 
-/** Issue #69: the catalogue PDF source (criteria 4 and 9). */
+/** Issues #69 and #77: the catalogue PDF source. Three pages, every text from the website. */
+
+type Layout = NonNullable<Page['layout']>
 
 const content = (locale: 'cs' | 'en'): CatalogueContent =>
   JSON.parse(fs.readFileSync(path.resolve('catalogue/content', `${locale}.json`), 'utf8'))
 
-const copy = readTwoVariantsCopy()
+const richText = (text: string) => ({
+  root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text }] }] },
+})
 
-/** The variant facts as the build reads them (seed copy, pricing round 2). */
-const facts = (locale: 'cs' | 'en') => comparisonFromCopy(copy[locale].comparison)
+const tierNames = ['Open source', 'Standard', 'Pro', 'Enterprise']
 
-/** The tiers of the pricing page per locale: Czech prices in Kč, English prices in €. */
-const tiersOf = {
-  cs: [
-    { name: 'Standard', price: '9 900 Kč', cta: { label: 'x' } },
-    { name: 'Pro', price: '14 900 Kč', cta: { label: 'x' } },
-  ],
-  en: [
-    { name: 'Standard', price: '€390', cta: { label: 'x' } },
-    { name: 'Pro', price: '€590', cta: { label: 'x' } },
-  ],
-}
-const tiers = tiersOf.cs
+/** The blocks of the live pricing page (13. 12. 2026), shortened. */
+const pricingLayout = (columns = tierNames) =>
+  [
+    { blockType: 'hero', heading: 'AI kontrola kvality za pevnou měsíční cenu' },
+    {
+      blockType: 'pricingTable',
+      source: 'custom',
+      footnote: 'Ceny jsou uvedené bez DPH.',
+      tiers: [
+        { name: 'Open source', price: 'Zdarma', period: '', tagline: 'Sami.' },
+        { name: 'Standard', price: '9 900 Kč', period: '/ kamera / měsíc', tagline: 'Jedna.' },
+        {
+          name: 'Pro',
+          price: '14 900 Kč',
+          period: '/ kamera / měsíc',
+          badge: 'Nejoblíbenější',
+          highlighted: true,
+        },
+        { name: 'Enterprise', price: 'Individuálně' },
+      ],
+    },
+    {
+      blockType: 'planComparison',
+      isVariantComparison: true,
+      columns: [{ name: 'X' }],
+      groups: [],
+    },
+    {
+      blockType: 'planComparison',
+      columns: columns.map((name) => ({ name })),
+      groups: [
+        {
+          label: 'Kontrola',
+          rows: [
+            {
+              label: 'Pokročilá analytika',
+              values: ['', '', '✓', '✓'].map((value) => ({ value })),
+            },
+            {
+              label: 'Robopipe Vision',
+              values: [
+                '—',
+                '0,15 Kč za kontrolu',
+                '25 000 kontrol měsíčně v ceně, další 0,15 Kč',
+                'Individuálně',
+              ].map((value) => ({ value })),
+            },
+          ],
+        },
+      ],
+    },
+    {
+      blockType: 'faqAccordion',
+      faqs: [
+        { question: 'Je hardware v ceně?', answer: richText('Ano.') },
+        { question: 'Kolik stojí Robopipe Vision?', answer: richText('0,15 Kč za kontrolu.') },
+        87,
+      ],
+    },
+  ] as unknown as Layout
 
-/** The "Robopipe Vision" row of the tier comparison as the seed writes it. */
-const visionOf = (locale: 'cs' | 'en'): Record<string, string> => {
-  const names = ['Open source', 'Standard', 'Pro', 'Enterprise']
-  const { values } = copy[locale].pricing.comparisonRow
-  return Object.fromEntries(names.map((name, i) => [name, values[i]]))
-}
+/** The blocks of the live home page, shortened. */
+const homeLayout = [
+  {
+    blockType: 'hero',
+    eyebrow: 'Strojové vidění',
+    heading: 'AI kontrola kvality',
+    text: 'Robopipe hlídá kvalitu.',
+  },
+  {
+    blockType: 'logoCloud',
+    heading: 'Provozy',
+    logos: [{ name: 'Crocodille' }, { name: 'Wolfberry' }],
+  },
+  { blockType: 'processSteps', stats: [{ value: 'IP67', label: 'krytí' }] },
+  {
+    blockType: 'industryCards',
+    source: 'custom',
+    heading: 'Nasazení podle oboru',
+    text: 'Čtyři provozy.',
+    cards: [{ title: 'Potravinářství', text: 'Vady a šarže.', image: { url: '/food.svg' } }],
+  },
+  { blockType: 'industryCards', source: 'solutions', heading: 'Podle úlohy', text: 'Různé úlohy.' },
+  { blockType: 'logoCloud', heading: 'Jsme součástí', logos: [] },
+] as unknown as Layout
+
+const data = (locale: 'cs' | 'en'): CatalogueData => ({
+  locale,
+  content: content(locale),
+  cover: { ...coverFrom(homeLayout), image: 'data:image/jpeg;base64,AA==' },
+  pricing: pricingFrom(pricingLayout()),
+  tasks: {
+    ...tasksHeadingFrom(homeLayout),
+    items: [{ title: 'Kontrola <etiket>', text: 'Text.' }],
+  },
+  industries: industriesFrom(homeLayout),
+  customers: customersFrom(homeLayout),
+  contact: {
+    heading: 'Domluvte si ukázku',
+    text: 'Napište nám.',
+    email: 'jan.jelinek@robopipe.io',
+    phone: '+420 728 488 116',
+    phoneHours: 'Po–Pá, 8:00–17:00',
+    bookingUrl: 'https://calendly.com/jan-jelinek/60min',
+    address: 'robopipe s.r.o.\nSokolovská 81/55\n186 00 Praha 8 - Karlín\nCzech Republic',
+    legalName: 'robopipe s.r.o.',
+    companyId: '24111791',
+    labels: {
+      salesLabel: 'Obchod',
+      phoneLabel: 'Telefon',
+      officeLabel: 'Kancelář',
+      bookingLabel: 'Rezervovat schůzku',
+      companyIdLabel: 'IČO',
+    },
+  },
+  tokens: { brand: '#cef94c' },
+  logoSvg: '<svg></svg>',
+  css: '',
+})
+
+describe('catalogue sources (#77)', () => {
+  it('reads the tiers, the tier comparison, the footnote and only the Robopipe Vision questions', () => {
+    const pricing = pricingFrom(pricingLayout())
+    expect(pricing.heading).toBe('AI kontrola kvality za pevnou měsíční cenu')
+    expect(pricing.tiers.map((tier) => tier.price)).toEqual([
+      'Zdarma',
+      '9 900 Kč',
+      '14 900 Kč',
+      'Individuálně',
+    ])
+    expect(pricing.comparison.columns).toEqual(tierNames)
+    expect(pricing.comparison.groups[0].rows[1].values[2]).toBe(
+      '25 000 kontrol měsíčně v ceně, další 0,15 Kč',
+    )
+    expect(pricing.footnote).toBe('Ceny jsou uvedené bez DPH.')
+    expect(pricing.faqs).toEqual([
+      { question: 'Kolik stojí Robopipe Vision?', answer: '0,15 Kč za kontrolu.' },
+    ])
+  })
+
+  it('stops when the comparison columns are not the tiers', () => {
+    expect(() => pricingFrom(pricingLayout(['Standard', 'Pro']))).toThrow(/not the tiers/)
+    expect(() => pricingFrom([] as unknown as Layout)).toThrow(/no tiers/)
+  })
+
+  it('reads the cover, industries, tasks and customers from the home page', () => {
+    expect(coverFrom(homeLayout)).toEqual({
+      eyebrow: 'Strojové vidění',
+      heading: 'AI kontrola kvality',
+      text: 'Robopipe hlídá kvalitu.',
+      stats: [{ value: 'IP67', label: 'krytí' }],
+    })
+    expect(industriesFrom(homeLayout).items).toEqual([
+      { title: 'Potravinářství', text: 'Vady a šarže.', image: '/food.svg' },
+    ])
+    expect(tasksHeadingFrom(homeLayout)).toEqual({ heading: 'Podle úlohy', text: 'Různé úlohy.' })
+    expect(customersFrom(homeLayout)).toEqual({
+      heading: 'Provozy',
+      names: ['Crocodille', 'Wolfberry'],
+    })
+  })
+
+  it('keeps the order of site-settings.solutions and skips a missing page', () => {
+    const pages = [
+      { id: 8, title: 'Detekce vad', seo: { description: 'B' } },
+      { id: 7, title: 'Kamerová kontrola', seo: { description: 'A' } },
+    ] as Page[]
+    expect(taskItemsFrom(pages, [7, 99, 8])).toEqual([
+      { title: 'Kamerová kontrola', text: 'A' },
+      { title: 'Detekce vad', text: 'B' },
+    ])
+  })
+})
 
 describe('catalogue', () => {
-  it('criterion 9: the examples were written with the prices of the product brief', () => {
-    for (const locale of ['cs', 'en'] as const) {
-      expect(content(locale).pricesAtWriting.locale).toBe(locale)
-      expect(
-        priceDifferences(content(locale).pricesAtWriting.tiers, tiersOf[locale], visionOf(locale)),
-      ).toEqual([])
-    }
-  })
-
-  it('criterion 9: the example totals follow from the brief (cs in Kč, en in €)', () => {
-    const standard = 9900 + 10_000 * 0.15
-    // Pro: 25 000 inspections per month included (pricing round 2).
-    const pro = 14_900 + Math.max(0, 50_000 - 25_000) * 0.15
-    expect(standard).toBe(11_400)
-    expect(pro).toBe(18_650)
-    const [cs1, cs2] = content('cs').examples
-    expect(cs1.total).toContain('11 400 Kč')
-    expect(cs2.total).toContain('18 650 Kč')
-    const [en1, en2] = content('en').examples
-    expect(390 + 10_000 * 0.006).toBeCloseTo(450)
-    expect(590 + Math.max(0, 50_000 - 25_000) * 0.006).toBeCloseTo(740)
-    expect(en1.total).toContain('€450')
-    expect(en2.total).toContain('€740')
-    for (const locale of ['cs', 'en'] as const) {
-      expect(JSON.stringify(content(locale))).not.toMatch(
-        /jedné fotky|One-Photo|33 000|33,000|5 000 Kč|€200/,
-      )
-    }
-    expect(JSON.stringify(content('en'))).not.toMatch(/CZK|Kč/)
-  })
-
-  it('reports a changed admin price, so nobody ships old examples', () => {
-    const changed = [{ ...tiers[0], price: '10 900 Kč' }, tiers[1]]
-    expect(priceDifferences(content('cs').pricesAtWriting.tiers, changed, visionOf('cs'))).toEqual([
-      '"Standard" price: examples use "9 900 Kč", admin has "10 900 Kč"',
-    ])
-    expect(
-      priceDifferences(content('cs').pricesAtWriting.tiers, [tiers[0]], visionOf('cs')),
-    ).toEqual(['tier "Pro" is missing in the admin'])
-    expect(
-      priceDifferences(content('cs').pricesAtWriting.tiers, tiers, { ...visionOf('cs'), Pro: 'x' }),
-    ).toEqual([
-      '"Pro" Robopipe Vision price: examples use "25 000 kontrol měsíčně v ceně, další 0,15 Kč", admin has "x"',
-    ])
-  })
-
   it('reads the colours from the website theme', () => {
     const css = fs.readFileSync(path.resolve('src/app/(frontend)/styles.css'), 'utf8')
     const colors = themeColors(css)
@@ -102,49 +221,36 @@ describe('catalogue', () => {
   })
 
   it.each(['cs', 'en'] as const)(
-    '%s: renders 6 pages with the admin facts and no old names',
+    '%s: renders exactly three pages with the website data',
     (locale) => {
-      const html = renderCatalogue({
-        locale,
-        content: content(locale),
-        facts: facts(locale),
-        tiers: tiersOf[locale],
-        visionPrices: visionOf(locale),
-        references: [{ customer: 'A <b>', title: 'T', excerpt: null }],
-        contact: { email: 'info@example.com', phone: null },
-        tokens: { brand: '#cef94c' },
-        logoSvg: '<svg></svg>',
-        css: '',
-      })
-      expect(html.match(/<section class="page/g)).toHaveLength(MAX_PAGES)
+      const html = renderCatalogue(data(locale))
+      expect(html.match(/<section class="page/g)).toHaveLength(PAGE_COUNT)
+      expect(PAGE_COUNT).toBe(3)
       expect(html).toContain('--color-brand: #cef94c;')
-      expect(html).toContain('A &lt;b&gt;')
-      for (const row of facts(locale).rows) expect(html).toContain(row.values[0])
-      expect(html).toContain(escapeHtml(visionOf(locale).Pro))
+      expect(html).toContain('Kontrola &lt;etiket&gt;')
+      for (const value of [
+        '9 900 Kč',
+        '14 900 Kč',
+        escapeHtml('25 000 kontrol měsíčně v ceně, další 0,15 Kč'),
+      ]) {
+        expect(html).toContain(value)
+      }
+      expect(html).toContain('<td class="yes">✓</td>')
       expect(html).toContain('Jan Jelínek')
-      expect(html).not.toMatch(
-        /online model|offline model|až 5 sekund|up to 5 seconds|10 sekund|10 seconds/i,
-      )
+      expect(html).toContain(escapeHtml(content(locale).contact.role))
+      // The office line: street and city, without the company name line and the country.
+      expect(html).toContain('<dd>Sokolovská 81/55, 186 00 Praha 8 - Karlín</dd>')
+      expect(html).toContain('IČO 24111791')
+      expect(html).toContain('href="tel:+420728488116"')
     },
   )
 
-  // Filip, 10. 12.: the service is "Robopipe Vision", no cloud provider by name. The privacy
-  // paragraph names its processors (legal text) and `previous` keeps old texts to match.
-  it('names no cloud provider in the catalogue and the website copy', () => {
+  // Filip 13. 12.: no new numbers. Every number comes from the website, not from the JSON.
+  it('has no numbers and no cloud provider in its own texts', () => {
     for (const locale of ['cs', 'en'] as const) {
-      expect(JSON.stringify(content(locale))).not.toMatch(/google/i)
-      const { privacy: _privacy, replacements, ...rest } = copy[locale]
-      const current = [rest, replacements.map(({ previous: _previous, ...item }) => item)]
-      expect(JSON.stringify(current)).not.toMatch(/google/i)
-    }
-  })
-
-  // The home page had the same cards until 10. 12. (Filip removed them from the website).
-  it('the cards name the variants of the comparison, with up to 3 points each', () => {
-    for (const locale of ['cs', 'en'] as const) {
-      const cards = content(locale).variants.cards
-      expect(cards.map((card) => card.title)).toEqual(copy[locale].comparison.columns)
-      for (const card of cards) expect(card.points.length).toBeLessThanOrEqual(3)
+      const own = JSON.stringify(content(locale))
+      expect(own).not.toMatch(/\d/)
+      expect(own).not.toMatch(/google/i)
     }
   })
 })
