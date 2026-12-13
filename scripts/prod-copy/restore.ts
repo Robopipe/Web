@@ -42,6 +42,7 @@ const COLLECTIONS = [
   'pages',
   'posts',
   'redirects',
+  'content-migrations',
 ]
 const VERSIONED = ['pages', 'posts', 'case-studies']
 const GLOBALS = ['header', 'footer', 'site-settings', 'case-study-common', 'blog-ai']
@@ -126,7 +127,10 @@ const run = async () => {
       const verification = data.verification as Record<string, unknown> | undefined
       if (verification) verification.indexNowKey = null
     }
-    await db.createGlobal({ slug: g, data, req, returning: false })
+    // A migration of the base commit may have written the global already.
+    const exists = await db.findGlobal({ slug: g, req })
+    if (exists?.id) await db.updateGlobal({ slug: g, data, req, returning: false })
+    else await db.createGlobal({ slug: g, data, req, returning: false })
     counts[`global ${g}`] = 1
   }
   for (const fk of fks) {

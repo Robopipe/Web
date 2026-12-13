@@ -41,11 +41,14 @@ COPY . .
 # migrations (src/content-migrations, local API). Any failure stops the build before next build.
 # GCS_CREDENTIALS lets content migrations upload media to the bucket. Coolify passes it as a
 # build secret like the others. Without it, the secret stays unset (uploads then fail loudly).
+# CONTENT_MIGRATIONS_ALLOW_MISSING is only for the pre-merge check on a seeded database
+# (scripts/release/check.sh --seed). Never set it in Coolify.
 RUN --mount=type=secret,id=DATABASE_URL,env=DATABASE_URL \
     --mount=type=secret,id=PAYLOAD_SECRET,env=PAYLOAD_SECRET \
     --mount=type=secret,id=NEXT_PUBLIC_SERVER_URL,env=NEXT_PUBLIC_SERVER_URL \
     --mount=type=secret,id=GCS_BUCKET,env=GCS_BUCKET \
     --mount=type=secret,id=GCS_CREDENTIALS,env=GCS_CREDENTIALS \
+    --mount=type=secret,id=CONTENT_MIGRATIONS_ALLOW_MISSING,env=CONTENT_MIGRATIONS_ALLOW_MISSING \
     : "${DATABASE_URL:?DATABASE_URL must be available at build time}" \
     && : "${NEXT_PUBLIC_SERVER_URL:?NEXT_PUBLIC_SERVER_URL must be available at build time}" \
     && export PAYLOAD_SECRET="${PAYLOAD_SECRET:-build-time-placeholder}" \

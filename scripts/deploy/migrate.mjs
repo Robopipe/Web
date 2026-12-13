@@ -13,11 +13,13 @@
  * build with a clear error when something did not run.
  *
  * Plain Node and `pg` only, no TypeScript loader. Environment: DATABASE_URL.
+ * `node scripts/deploy/migrate.mjs --lint` only checks that schema migrations are SQL only.
  * Optional: MIGRATE_TIMEOUT_MS (default 15 min per command), MIGRATE_DELETE_DEV_ROW=1.
  */
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import pg from 'pg'
 
@@ -32,8 +34,7 @@ const fail = (message) => {
   process.exit(1)
 }
 
-const url = process.env.DATABASE_URL
-if (!url) fail('DATABASE_URL is not set.')
+const url = process.env.DATABASE_URL || ''
 const target = (() => {
   try {
     const u = new URL(url)
@@ -65,6 +66,18 @@ const migrationFiles = () =>
     .filter((f) => /\.(ts|js)$/.test(f) && !/^index\.(ts|js)$/.test(f))
     .map((f) => f.split('.')[0])
     .sort()
+
+/**
+ * Schema migrations are SQL only. A local API call reads the config of the current commit and
+ * fails when a later migration adds a column (production on 2026-12-11). Content changes belong
+ * in src/content-migrations, which run after all schema migrations.
+ */
+const LOCAL_API = /\bpayload\.(find|findByID|findGlobal|create|update|updateGlobal|delete|count|db\.)|from ['"]\.\.\/seed|getPayload\(/
+export const lintMigrations = (dir = MIGRATIONS_DIR) =>
+  fs
+    .readdirSync(dir)
+    .filter((f) => /\.(ts|js)$/.test(f) && !/^index\.(ts|js)$/.test(f))
+    .filter((f) => LOCAL_API.test(fs.readFileSync(path.join(dir, f), 'utf8')))
 
 const appliedRows = async () => {
   const [{ exists }] = await query(
@@ -125,6 +138,13 @@ const finished = (output, marker) =>
     .some((line) => line.endsWith(marker))
 
 const schemaStep = async () => {
+  const offending = lintMigrations()
+  if (offending.length) {
+    fail(
+      `schema migrations must be SQL only, these use the local API or src/seed: ` +
+        `${offending.join(', ')}. Move the data part to src/content-migrations.`,
+    )
+  }
   const rows = await appliedRows()
   if (rows.some((r) => Number(r.batch) === -1)) {
     if (process.env.MIGRATE_DELETE_DEV_ROW === '1') {
@@ -186,6 +206,13 @@ const contentStep = async () => {
 }
 
 const main = async () => {
+  if (process.argv.includes('--lint')) {
+    const offending = lintMigrations()
+    if (offending.length) fail(`local API in schema migrations: ${offending.join(', ')}`)
+    log('Schema migrations are SQL only.')
+    return
+  }
+  if (!url) fail('DATABASE_URL is not set.')
   log(`Database ${target}`)
   try {
     await query('select 1')
@@ -197,4 +224,6 @@ const main = async () => {
   log('Database ready for next build.')
 }
 
-main().catch((error) => fail(error instanceof Error ? error.stack || error.message : String(error)))
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => fail(error instanceof Error ? error.stack || error.message : String(error)))
+}

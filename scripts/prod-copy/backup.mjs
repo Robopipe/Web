@@ -36,6 +36,8 @@ export const COLLECTIONS = [
   'pages',
   'posts',
   'redirects',
+  // Applied content migrations (issue #81). A 404 on a production before #81 is expected.
+  'content-migrations',
 ]
 export const VERSIONED = ['pages', 'posts', 'case-studies']
 export const GLOBALS = ['header', 'footer', 'site-settings', 'case-study-common', 'blog-ai']

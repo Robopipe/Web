@@ -5,6 +5,9 @@
  *   pnpm content:migrate --dry-run   list the planned changes of the pending ones, write nothing
  *   pnpm content:migrate --status    list applied and pending
  *
+ * CONTENT_MIGRATIONS_ALLOW_MISSING=1: only for a database from `pnpm seed` (fewer pages than
+ * production). A seed reporting missing items then does not stop the run.
+ *
  * The deploy runs it through scripts/deploy/migrate.mjs after `payload migrate`. It stops when
  * a schema migration is still pending, because the local API needs the full schema. The last
  * line "content-migrations: done" tells the deploy script that the run really ended.
@@ -29,6 +32,7 @@ const main = async (): Promise<void> => {
   const unknown = args.filter((a) => a !== '--dry-run' && a !== '--status')
   if (unknown.length || args.length > 1) throw new Error(`Unknown arguments. ${USAGE}`)
   const dryRun = args.includes('--dry-run')
+  const allowMissing = process.env.CONTENT_MIGRATIONS_ALLOW_MISSING === '1'
   const statusOnly = args.includes('--status')
 
   const names = contentMigrations.map((m) => m.name)
@@ -58,6 +62,7 @@ const main = async (): Promise<void> => {
   )
   const pending = contentMigrations.filter((m) => !applied.has(m.name))
   log(`${contentMigrations.length} content migrations, ${pending.length} pending`)
+  if (allowMissing) log('CONTENT_MIGRATIONS_ALLOW_MISSING=1: missing items do not stop the run')
   if (statusOnly) {
     for (const m of contentMigrations) log(`  ${applied.has(m.name) ? 'applied' : 'pending'}: ${m.name}`)
     return
@@ -68,7 +73,7 @@ const main = async (): Promise<void> => {
     log(`Content migrating: ${migration.name}${dryRun ? ' (dry run)' : ''}`)
     let report
     try {
-      report = await migration.up({ payload, dryRun })
+      report = await migration.up({ payload, dryRun, allowMissing })
     } catch (error) {
       const message = error instanceof Error ? error.stack || error.message : String(error)
       throw new Error(`Content migration ${migration.name} failed: ${message}`)

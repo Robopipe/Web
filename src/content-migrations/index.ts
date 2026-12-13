@@ -19,12 +19,16 @@ export type ContentReport = Record<string, string[]>
 
 export type ContentMigration = {
   name: string
-  up: (args: { payload: Payload; dryRun: boolean }) => Promise<ContentReport>
+  up: (args: { payload: Payload; dryRun: boolean; allowMissing: boolean }) => Promise<ContentReport>
 }
 
-/** Throws when a seed reports missing items: the content would be incomplete. */
-const requireComplete = (report: ContentReport): ContentReport => {
-  if (report.missing?.length) {
+/**
+ * Throws when a seed reports missing items: on production the content would be incomplete.
+ * allowMissing (CONTENT_MIGRATIONS_ALLOW_MISSING=1) is only for a database from `pnpm seed`,
+ * which has fewer pages than production. The deploy never sets it.
+ */
+const requireComplete = (report: ContentReport, allowMissing: boolean): ContentReport => {
+  if (report.missing?.length && !allowMissing) {
     throw new Error(`items missing, nothing written: ${report.missing.join('; ')}`)
   }
   return report
@@ -84,9 +88,10 @@ export const contentMigrations: ContentMigration[] = [
   {
     // Release #69 step 9: seed:two-variants (pricing, Vision add-on, catalogue form).
     name: '20261213_07_two_variants',
-    up: async ({ payload, dryRun }) => {
+    up: async ({ payload, dryRun, allowMissing }) => {
       const { applyTwoVariants, readTwoVariantsCopy } = await import('../seed/twoVariants')
-      return requireComplete(await applyTwoVariants(payload, readTwoVariantsCopy(), { dryRun }))
+      const report = await applyTwoVariants(payload, readTwoVariantsCopy(), { dryRun, allowMissing })
+      return requireComplete(report, allowMissing)
     },
   },
 ]
