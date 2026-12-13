@@ -17,6 +17,7 @@ import { Media } from './collections/Media'
 import { NewsletterSubscribers } from './collections/NewsletterSubscribers'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
+import { ContentMigrations } from './collections/ContentMigrations'
 import { Redirects } from './collections/Redirects'
 import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
@@ -70,6 +71,7 @@ export default buildConfig({
     Media,
     Videos,
     Redirects,
+    ContentMigrations,
     Users,
   ],
   globals: [Header, Footer, SiteSettings, CaseStudyCommon, GoogleAdsExport, BlogAI],

@@ -1,21 +1,16 @@
 import { MigrateUpArgs } from '@payloadcms/db-postgres'
 
-import { writeFooterSolutions, writeSolutionsMenu } from '../seed/solutionsMenu'
-
 /**
- * Issue #70: data part of 20261209_151204_header_submenu_industries. It writes the "Řešení"
- * submenu in cs and en: from scratch on a database without a submenu, or as an upgrade of the
- * round 1 submenu. Then it fills an empty footer solutionsExtra.
+ * Issue #70: the data part of 20261209_151204_header_submenu_industries (the "Řešení" submenu
+ * in cs and en, then an empty footer solutionsExtra).
  *
- * The local API reads the current config, so this migration must stay after the last schema
- * migration. Add new schema migrations before it only if they do not touch pages, header or
- * footer. Otherwise move this migration to the end again.
+ * Issue #81: the data moved to the content migration 20261211_01_header_submenu_data
+ * (src/content-migrations). A local API call in a schema migration reads the config of the
+ * current commit, so it fails as soon as a later schema migration adds a column to a table it
+ * reads (production on 2026-12-11). This migration stays as a no-op: production already ran it.
  */
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
-  for (const line of await writeSolutionsMenu(payload, req)) payload.logger.info(line)
-  payload.logger.info(await writeFooterSolutions(payload, req))
-}
+export async function up(_args: MigrateUpArgs): Promise<void> {}
 
 /** Data only. The down migration of 20261209_151204_header_submenu_industries drops the columns. */
 export async function down(): Promise<void> {}

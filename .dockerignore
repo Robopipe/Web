@@ -8,6 +8,11 @@ media
 seed-assets
 # The case study page imports this file, so `next build` needs it in the image build.
 !seed-assets/copy/landing-lead-form.json
+# Content migrations (src/content-migrations, issue #81) read copy and images during the build.
+# Only the builder stage sees them, the runner image does not copy them.
+!seed-assets/copy
+!seed-assets/img
+!seed-assets/vision
 Dockerfile
 docker-compose.yml
 README.md
