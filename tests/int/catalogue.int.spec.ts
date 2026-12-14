@@ -18,6 +18,7 @@ import {
   escapeHtml,
   linkSite,
   renderCatalogue,
+  tableGroups,
   type CatalogueContent,
   type CatalogueData,
 } from '../../catalogue/template'
@@ -242,6 +243,35 @@ describe('catalogue', () => {
       expect(html).toContain('<dd>Sokolovská 81/55, 186 00 Praha 8 - Karlín</dd>')
       expect(html).toContain('IČO 24111791')
       expect(html).toContain('href="tel:+420728488116"')
+    },
+  )
+
+  // Filip 14. 12.: inspection in the unit at the line is unlimited and included. Only the
+  // Robopipe Vision row has a fee per inspection, so it has its own group.
+  it.each(['cs', 'en'] as const)(
+    '%s: starts the table with the unlimited inspection row, Robopipe Vision is a block at the end',
+    (locale) => {
+      const texts = content(locale).pricing
+      const { main, addon } = tableGroups(
+        data(locale).pricing.comparison.groups,
+        texts,
+        tierNames.length,
+      )
+      expect(main[0].rows[0]).toMatchObject({ label: texts.inspection.label, className: 'key' })
+      expect(main.flatMap((group) => group.rows.map((row) => row.label))).not.toContain(
+        'Robopipe Vision',
+      )
+      expect(addon.label).toBe(texts.vision.group)
+      expect(addon.rows).toMatchObject([{ label: 'Robopipe Vision', note: texts.vision.note }])
+      const html = renderCatalogue(data(locale))
+      expect(html).toContain('<tr class="key">')
+      expect(html).toContain(escapeHtml(texts.inspection.note))
+      // The Vision block is the last part of the table, after the main table.
+      expect(html.indexOf('class="addon-block"')).toBeGreaterThan(html.indexOf('</table>'))
+      expect(() => tableGroups([], texts, tierNames.length)).toThrow(/no Robopipe Vision row/)
+      expect(() =>
+        tableGroups(data(locale).pricing.comparison.groups, texts, tierNames.length + 1),
+      ).toThrow(/values/)
     },
   )
 

@@ -6,7 +6,16 @@ export type CatalogueContent = {
   footer: string
   /** File name of the cover photo in the Payload media (a photo the website shows). */
   coverImage: string
-  pricing: { footnote: string }
+  pricing: {
+    footnote: string
+    /**
+     * Key row on top of the tier table (Filip 14. 12.): inspection in the unit at the line is
+     * unlimited and included. Texts from the pricing page, one value for each tier.
+     */
+    inspection: { label: string; note: string; values: string[] }
+    /** Own group for the Robopipe Vision row: only Vision has a fee per inspection. */
+    vision: { group: string; note: string }
+  }
   contact: {
     /** Contact person and role, from the contact sidebar and the about page. */
     person: string
@@ -116,6 +125,63 @@ const coverPage = (data: CatalogueData) => {
   )
 }
 
+type TableRow = { label: string; values: string[]; note?: string; className?: string }
+type TableGroup = { label: string; rows: TableRow[]; className?: string }
+
+const VISION_ROW = 'Robopipe Vision'
+
+/** Czech typography: a one-letter preposition stays on the line of the next word ("v ceně"). */
+const keepPreposition = (text: string) => text.replace(/(^|\s)([kosuvzaiKOSUVZAI]) /g, '$1$2\u00a0')
+
+/**
+ * Groups of the tier table (Filip 14. 12.). The first group starts with the key row "inspection
+ * in the unit at the line: unlimited, included". The Robopipe Vision row leaves the main table:
+ * it is a separate block under it (Filip 14. 12. 07:26), so the fee per inspection reads as a
+ * Vision fee only. Stops when the pricing page has no Vision row or the key row has a wrong
+ * number of values.
+ */
+export const tableGroups = (
+  groups: { label: string; rows: { label: string; values: string[] }[] }[],
+  texts: CatalogueContent['pricing'],
+  tierCount: number,
+): { main: TableGroup[]; addon: TableGroup } => {
+  const { inspection, vision } = texts
+  if (inspection.values.length !== tierCount) {
+    throw new Error(`The inspection row has ${inspection.values.length} values, not ${tierCount}.`)
+  }
+  const visionRow = groups.flatMap((group) => group.rows).find((row) => row.label === VISION_ROW)
+  if (!visionRow) throw new Error('The tier comparison has no Robopipe Vision row.')
+  const [first, ...others]: TableGroup[] = groups
+    .map((group) => ({ ...group, rows: group.rows.filter((row) => row !== visionRow) }))
+    .filter((group) => group.rows.length)
+  return {
+    main: [
+      {
+        ...first,
+        rows: [
+          { ...inspection, values: inspection.values.map(keepPreposition), className: 'key' },
+          ...first.rows,
+        ],
+      },
+      ...others,
+    ],
+    addon: { label: vision.group, rows: [{ ...visionRow, note: vision.note }] },
+  }
+}
+
+const tableBody = (groups: TableGroup[], columns: number) =>
+  groups
+    .map(
+      (group) =>
+        `<tr class="group"><th colspan="${columns}" scope="rowgroup">${e(group.label)}</th></tr>${group.rows
+          .map(
+            (row) =>
+              `<tr${row.className ? ` class="${row.className}"` : ''}><th scope="row">${e(row.label)}${row.note ? `<span class="row-note">${e(row.note)}</span>` : ''}</th>${row.values.map(cell).join('')}</tr>`,
+          )
+          .join('')}`,
+    )
+    .join('')
+
 const pricingPage = (data: CatalogueData) => {
   const { pricing } = data
   const { tiers, comparison } = pricing
@@ -131,25 +197,22 @@ const pricingPage = (data: CatalogueData) => {
     )
     .join('')
   const highlighted = tiers.findIndex((tier) => tier.highlighted)
-  const body = comparison.groups
-    .map(
-      (group) =>
-        `<tr class="group"><th colspan="${tiers.length + 1}" scope="rowgroup">${e(group.label)}</th></tr>${group.rows
-          .map(
-            (row) =>
-              `<tr><th scope="row">${e(row.label)}</th>${row.values.map(cell).join('')}</tr>`,
-          )
-          .join('')}`,
-    )
-    .join('')
+  const { main, addon } = tableGroups(comparison.groups, data.content.pricing, tiers.length)
+  const columns = tiers.length + 1
   return page(
     2,
     data,
     `<h2>${e(pricing.heading)}</h2>
   <table class="tiers" data-highlight="${highlighted}">
     <thead><tr><th class="corner"></th>${head}</tr></thead>
-    <tbody>${body}</tbody>
+    <tbody>${tableBody(main, columns)}</tbody>
   </table>
+  <div class="addon-block">
+    <table class="tiers addon" data-highlight="${highlighted}">
+      <colgroup><col class="label-col" />${tiers.map(() => '<col />').join('')}</colgroup>
+      <tbody>${tableBody([addon], columns)}</tbody>
+    </table>
+  </div>
   <p class="note">${e(pricing.footnote)} ${linkSite(data.content.pricing.footnote)}</p>
   <div class="faqs">${pricing.faqs
     .map(

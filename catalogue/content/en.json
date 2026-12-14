@@ -3,7 +3,21 @@
   "footer": "robopipe.io",
   "coverImage": "camera-line.jpeg",
   "pricing": {
-    "footnote": "See current pricing at robopipe.io/en/pricing."
+    "footnote": "See current pricing at robopipe.io/en/pricing.",
+    "inspection": {
+      "label": "Inspection in the unit at the line",
+      "note": "Inspection in the unit at the line has no fee per inspection.",
+      "values": [
+        "On your hardware",
+        "Unlimited, included",
+        "Unlimited, included",
+        "Unlimited, included"
+      ]
+    },
+    "vision": {
+      "group": "Robopipe Vision add-on",
+      "note": "Used for automatic annotation and inspection without training."
+    }
   },
   "contact": {
     "person": "Jan Jelínek",
