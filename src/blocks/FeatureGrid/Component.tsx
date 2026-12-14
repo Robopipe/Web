@@ -60,17 +60,19 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
                   <div
                     className={
                       framed
-                        ? 'flex aspect-16/10 items-center justify-center bg-linear-160 from-gray-800 to-gray-950 p-6'
+                        ? 'flex aspect-16/10 items-center justify-center bg-linear-160 from-gray-800 to-gray-950 p-3 sm:p-5'
                         : 'aspect-16/10 overflow-hidden'
                     }
                   >
                     <Media
                       media={feature.image}
-                      size="card"
+                      // A framed screenshot uses the full source. With the 768 px card size, the
+                      // browser shrinks the image on high-density screens because of `w-auto`.
+                      size={framed ? undefined : 'card'}
                       sizes={columnSizes[columns ?? '3']}
                       className={
                         framed
-                          ? 'max-h-full w-auto max-w-[85%] rounded-[6px] shadow-lift'
+                          ? 'max-h-full w-auto max-w-full rounded-[6px] shadow-lift sm:max-w-[90%]'
                           : 'h-full w-full object-cover'
                       }
                     />
