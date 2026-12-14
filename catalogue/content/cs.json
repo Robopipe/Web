@@ -6,8 +6,7 @@
     "footnote": "Aktuální ceník je na robopipe.io/cs/cenik.",
     "inspection": {
       "label": "Kontrola v jednotce u linky",
-      "note": "Běžná kontrola v jednotce u linky poplatek za kontrolu nemá.",
-      "values": ["Na vlastním HW", "Neomezeně, v ceně", "Neomezeně, v ceně", "Neomezeně, v ceně"]
+      "values": ["Na vlastním HW", "Neomezeně", "Neomezeně", "Neomezeně"]
     },
     "vision": {
       "group": "Doplněk Robopipe Vision",

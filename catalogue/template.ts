@@ -12,7 +12,7 @@ export type CatalogueContent = {
      * Key row on top of the tier table (Filip 14. 12.): inspection in the unit at the line is
      * unlimited and included. Texts from the pricing page, one value for each tier.
      */
-    inspection: { label: string; note: string; values: string[] }
+    inspection: { label: string; values: string[] }
     /** Own group for the Robopipe Vision row: only Vision has a fee per inspection. */
     vision: { group: string; note: string }
   }
@@ -158,10 +158,7 @@ export const tableGroups = (
     main: [
       {
         ...first,
-        rows: [
-          { ...inspection, values: inspection.values.map(keepPreposition), className: 'key' },
-          ...first.rows,
-        ],
+        rows: [{ ...inspection, values: inspection.values.map(keepPreposition) }, ...first.rows],
       },
       ...others,
     ],
