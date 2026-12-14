@@ -246,8 +246,8 @@ describe('catalogue', () => {
     },
   )
 
-  // Filip 14. 12.: inspection in the unit at the line is unlimited and included. Only the
-  // Robopipe Vision row has a fee per inspection, so it has its own group.
+  // Filip 14. 12.: inspection in the unit at the line is unlimited. Only the Robopipe Vision
+  // row has a fee per inspection, so it has its own group. The first row looks like the others.
   it.each(['cs', 'en'] as const)(
     '%s: starts the table with the unlimited inspection row, Robopipe Vision is a block at the end',
     (locale) => {
@@ -257,15 +257,19 @@ describe('catalogue', () => {
         texts,
         tierNames.length,
       )
-      expect(main[0].rows[0]).toMatchObject({ label: texts.inspection.label, className: 'key' })
+      expect(main[0].rows[0]).toMatchObject({ label: texts.inspection.label })
+      expect(main[0].rows[0]).not.toHaveProperty('className')
+      expect(main[0].rows[0]).not.toHaveProperty('note')
+      expect(texts.inspection.values.slice(1)).toEqual(
+        Array(texts.inspection.values.length - 1).fill(locale === 'cs' ? 'Neomezeně' : 'Unlimited'),
+      )
       expect(main.flatMap((group) => group.rows.map((row) => row.label))).not.toContain(
         'Robopipe Vision',
       )
       expect(addon.label).toBe(texts.vision.group)
       expect(addon.rows).toMatchObject([{ label: 'Robopipe Vision', note: texts.vision.note }])
       const html = renderCatalogue(data(locale))
-      expect(html).toContain('<tr class="key">')
-      expect(html).toContain(escapeHtml(texts.inspection.note))
+      expect(html).not.toContain('<tr class="key">')
       // The Vision block is the last part of the table, after the main table.
       expect(html.indexOf('class="addon-block"')).toBeGreaterThan(html.indexOf('</table>'))
       expect(() => tableGroups([], texts, tierNames.length)).toThrow(/no Robopipe Vision row/)

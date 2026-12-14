@@ -3,15 +3,14 @@
   "footer": "robopipe.io",
   "coverImage": "camera-line.jpeg",
   "pricing": {
-    "footnote": "Aktuální ceník je na robopipe.io/cs/cenik.",
+    "footnote": "Aktuální ceník najdete na robopipe.io/cs/cenik.",
     "inspection": {
       "label": "Kontrola v jednotce u linky",
-      "note": "Běžná kontrola v jednotce u linky poplatek za kontrolu nemá.",
-      "values": ["Na vlastním HW", "Neomezeně, v ceně", "Neomezeně, v ceně", "Neomezeně, v ceně"]
+      "values": ["Na vlastním HW", "Neomezeně", "Neomezeně", "Neomezeně"]
     },
     "vision": {
       "group": "Doplněk Robopipe Vision",
-      "note": "Používá se na automatické anotace a na kontrolu bez učení."
+      "note": "Slouží k automatické anotaci snímků a ke kontrole bez trénování."
     }
   },
   "contact": {
