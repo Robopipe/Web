@@ -21,7 +21,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import pg from 'pg'
 
 const MIGRATIONS_DIR = path.resolve('src/migrations')
 const TIMEOUT_MS = Number(process.env.MIGRATE_TIMEOUT_MS || 15 * 60 * 1000)
@@ -46,6 +45,8 @@ const target = (() => {
 
 /** Runs one query on a new connection, so a broken connection never hangs the next step. */
 const query = async (sql, params = []) => {
+  // Loaded here, so `--lint` runs without node_modules.
+  const { default: pg } = await import('pg')
   const client = new pg.Client({
     connectionString: url,
     connectionTimeoutMillis: 20_000,
