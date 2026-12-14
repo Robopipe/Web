@@ -1,0 +1,58 @@
+# Pre-merge check (issue #81, docs/release.md): the Coolify deploy of the pull request runs
+# against a copy of production. It catches what broke the releases of 2026-12-11 to 12-13:
+# a schema migration that uses the local API, a payload migrate that ends without running,
+# content that only manual seeds wrote, and a next build that needs a column that is missing.
+#
+# With the secrets RELEASE_CHECK_PAYLOAD_EMAIL and RELEASE_CHECK_PAYLOAD_PASSWORD (a Payload
+# account, read only is enough) the copy comes from a REST backup of robopipe.io. Without them
+# it is a seeded database, which has fewer pages than production.
+name: Release check
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-on-copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: check
+          POSTGRES_PASSWORD: check
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U check" --health-interval 5s --health-timeout 5s
+          --health-retries 20
+    env:
+      CHECK_PG_ADMIN_URL: postgres://check:check@localhost:5432/postgres
+      CHECK_DB_HOST: localhost
+      SEED_REMOTE_EMAIL: ${{ secrets.RELEASE_CHECK_PAYLOAD_EMAIL }}
+      SEED_REMOTE_PASSWORD: ${{ secrets.RELEASE_CHECK_PAYLOAD_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g pnpm@10.24.0
+      - name: Schema migrations are SQL only
+        run: node scripts/deploy/migrate.mjs --lint
+      - name: Coolify deploy on a production copy
+        run: |
+          if [ -n "$SEED_REMOTE_EMAIL" ]; then
+            MODE=--fresh-backup
+          else
+            MODE=--seed
+            echo "::warning::No RELEASE_CHECK_PAYLOAD_* secrets: the check uses a seeded database, not a production copy."
+          fi
+          scripts/release/check.sh --base=origin/master --head=HEAD $MODE --smoke

@@ -80,6 +80,7 @@ export interface Config {
     media: Media;
     videos: Video;
     redirects: Redirect;
+    'content-migrations': ContentMigration;
     users: User;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -102,6 +103,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'content-migrations': ContentMigrationsSelect<false> | ContentMigrationsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -1546,6 +1548,19 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * Content migrations that already ran on this database.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-migrations".
+ */
+export interface ContentMigration {
+  id: number;
+  name: string;
+  log?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -1740,6 +1755,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'content-migrations';
+        value: number | ContentMigration;
       } | null)
     | ({
         relationTo: 'users';
@@ -2607,6 +2626,16 @@ export interface RedirectsSelect<T extends boolean = true> {
   from?: T;
   to?: T;
   permanent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-migrations_select".
+ */
+export interface ContentMigrationsSelect<T extends boolean = true> {
+  name?: T;
+  log?: T;
   updatedAt?: T;
   createdAt?: T;
 }
