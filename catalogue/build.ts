@@ -4,40 +4,40 @@ import path from 'node:path'
 import { chromium } from '@playwright/test'
 
 import { PRICING_SLUGS } from '../src/lib/paths'
-import {
-  comparisonFromCopy,
-  pricingTiersFrom,
-  visionPricesFrom,
-  type ComparisonCopy,
-} from '../src/lib/variantComparison'
-import type { CaseStudy, Page, SiteSetting } from '../src/payload-types'
+import type { Media, Page, SiteSetting } from '../src/payload-types'
 
-import { priceDifferences, themeColors } from './prices'
+import { themeColors } from './prices'
 import { catalogueSourceHash, distFiles } from './sourceHash'
 import {
-  MAX_PAGES,
-  renderCatalogue,
-  type CatalogueContent,
-  type CatalogueReference,
-} from './template'
+  contactHeroFrom,
+  coverFrom,
+  customersFrom,
+  industriesFrom,
+  pricingFrom,
+  taskItemsFrom,
+  tasksHeadingFrom,
+} from './sources'
+import { PAGE_COUNT, renderCatalogue, type CatalogueContent, type ContactLabels } from './template'
 
 /**
- * Builds the catalogue PDF (issue #69) from catalogue/content/{cs,en}.json, the variant facts
- * of seed-assets/copy/two-variants/{cs,en}.json and the admin data of a running site: the tiers
- * and the "Robopipe Vision" row of the pricing page, case studies and contact details. Google
- * Chrome renders it, nothing is downloaded.
+ * Builds the catalogue PDF (issues #69 and #77): three A4 pages per language. All texts and
+ * numbers come from the running site: the home page (cover, tasks, industries, customers), the
+ * pricing page (tiers, comparison, Robopipe Vision questions), the contact page and the site
+ * settings. catalogue/content/{cs,en}.json holds only the title, the cover photo, the contact
+ * person and the links. Google Chrome renders it. The images are embedded in the PDF.
  *
  *   pnpm catalogue:build --base=https://robopipe.io --locale=all
- *   pnpm catalogue:build --base=http://localhost:3000 --locale=cs
+ *   pnpm catalogue:build --base=http://localhost:3000 --locale=cs --preview
  *
  * Output: catalogue/dist/robopipe-catalogue-{locale}.pdf. The build stops when a page
- * overflows, when there are more than 6 pages or when the admin prices differ from the prices
- * the examples were written with.
+ * overflows or when the catalogue is not exactly three pages.
  */
 
 type Locale = 'cs' | 'en'
 // Run from the repository root, like the seed scripts.
 const ROOT = process.cwd()
+/** Slug of the contact page per locale (its hero is the contact text of page 3). */
+const CONTACT_SLUGS: Record<Locale, string> = { cs: 'kontakt', en: 'contact' }
 const USAGE = 'Usage: pnpm catalogue:build --base=<URL> [--locale=cs|en|all] [--preview]'
 
 const parseArgs = (args: string[]): { base: string; locales: Locale[]; preview: boolean } => {
@@ -56,33 +56,53 @@ const parseArgs = (args: string[]): { base: string; locales: Locale[]; preview: 
   return { base, locales: locale === 'all' ? ['cs', 'en'] : [locale as Locale], preview }
 }
 
-const getJson = async <T>(base: string, apiPath: string): Promise<T> => {
-  const response = await fetch(`${base}${apiPath}`, { signal: AbortSignal.timeout(30_000) })
-  if (!response.ok) throw new Error(`GET ${apiPath}: ${response.status}`)
-  return (await response.json()) as T
+const get = async (url: string): Promise<Response> => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
+  if (!response.ok) throw new Error(`GET ${url}: ${response.status}`)
+  return response
 }
 
-const pricingLayout = async (base: string, locale: Locale): Promise<Page['layout']> => {
-  const slug = encodeURIComponent(PRICING_SLUGS[locale])
+const getJson = async <T>(base: string, apiPath: string): Promise<T> =>
+  (await (await get(`${base}${apiPath}`)).json()) as T
+
+/** A published page by slug, with relations (media, FAQs) one level deep. */
+const pageBySlug = async (base: string, slug: string, locale: Locale): Promise<Page> => {
   const { docs } = await getJson<{ docs: Page[] }>(
     base,
-    `/api/pages?where[slug][equals]=${slug}&locale=${locale}&depth=0&limit=1`,
+    `/api/pages?where[slug][equals]=${encodeURIComponent(slug)}&locale=${locale}&depth=1&limit=1`,
   )
-  if (!docs[0]) throw new Error(`No pricing page "${PRICING_SLUGS[locale]}" on ${base}`)
-  return docs[0].layout
+  if (!docs[0]) throw new Error(`No page "${slug}" (${locale}) on ${base}`)
+  return docs[0]
+}
+
+/** An image as a data URI, so the PDF never depends on a remote file. */
+const dataUri = async (url: string, base: string): Promise<string> => {
+  const response = await get(new URL(url, base).toString())
+  const type = response.headers.get('content-type')?.split(';')[0] ?? 'image/jpeg'
+  return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`
+}
+
+/** The cover photo: the original Payload media file, sharp in print (3024 px ≈ 365 dpi on A4). */
+const coverPhoto = async (base: string, filename: string): Promise<string> => {
+  const { docs } = await getJson<{ docs: Media[] }>(
+    base,
+    `/api/media?where[filename][equals]=${encodeURIComponent(filename)}&depth=0&limit=1`,
+  )
+  const media = docs[0]
+  const url = media?.url
+  if (!url) throw new Error(`No media "${filename}" on ${base}`)
+  return dataUri(url, base)
 }
 
 const readContent = (locale: Locale): CatalogueContent =>
   JSON.parse(fs.readFileSync(path.join(ROOT, 'catalogue/content', `${locale}.json`), 'utf8'))
 
-/** Variant facts. The pricing page has no variant comparison since pricing round 1 (10. 12.). */
-const readFacts = (locale: Locale) => {
-  const file = path.join(ROOT, 'seed-assets/copy/two-variants', `${locale}.json`)
-  const { comparison } = JSON.parse(fs.readFileSync(file, 'utf8')) as {
-    comparison: ComparisonCopy
-  }
-  return comparisonFromCopy(comparison)
-}
+const contactLabels = (locale: Locale): ContactLabels =>
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/messages', `${locale}.json`), 'utf8'))
+    .contact
+
+const ids = (values: (number | { id: number })[] | null | undefined): number[] =>
+  (values ?? []).map((value) => (typeof value === 'number' ? value : value.id))
 
 const run = async () => {
   const { base, locales, preview } = parseArgs(process.argv.slice(2))
@@ -99,53 +119,44 @@ const run = async () => {
   try {
     for (const locale of locales) {
       const content = readContent(locale)
-      const layout = await pricingLayout(base, locale)
-      const facts = readFacts(locale)
-      const tiers = pricingTiersFrom(layout)
-      const visionPrices = visionPricesFrom(layout)
-      if (!Object.keys(visionPrices).length) {
-        throw new Error(`${locale}: the tier comparison has no "Robopipe Vision" row.`)
-      }
-
-      // The examples carry numbers. They must match the admin prices they were written with.
-      const priceLayout =
-        content.pricesAtWriting.locale === locale
-          ? layout
-          : await pricingLayout(base, content.pricesAtWriting.locale)
-      const differences = priceDifferences(
-        content.pricesAtWriting.tiers,
-        pricingTiersFrom(priceLayout),
-        visionPricesFrom(priceLayout),
-      )
-      if (differences.length) {
-        throw new Error(
-          `${locale}: the admin prices changed. Rewrite "examples" and "pricesAtWriting" in ` +
-            `catalogue/content/${locale}.json:\n  ${differences.join('\n  ')}`,
-        )
-      }
-
-      const studies = await getJson<{ docs: CaseStudy[] }>(
+      const [home, pricingPage, contactPage, settings] = await Promise.all([
+        pageBySlug(base, 'home', locale),
+        pageBySlug(base, PRICING_SLUGS[locale], locale),
+        pageBySlug(base, CONTACT_SLUGS[locale], locale),
+        getJson<SiteSetting>(base, `/api/globals/site-settings?locale=${locale}&depth=0`),
+      ])
+      const solutionIds = ids(settings.solutions)
+      const solutions = await getJson<{ docs: Page[] }>(
         base,
-        `/api/case-studies?locale=${locale}&depth=0&limit=3&sort=-featured`,
+        `/api/pages?where[id][in]=${solutionIds.join(',')}&locale=${locale}&depth=0&limit=${solutionIds.length}`,
       )
-      const references: CatalogueReference[] = studies.docs.map((study) => ({
-        customer: study.customer ?? '',
-        title: study.title,
-        excerpt: study.excerpt,
-      }))
-      const settings = await getJson<SiteSetting>(
-        base,
-        `/api/globals/site-settings?locale=${locale}&depth=0`,
-      )
+      const industries = industriesFrom(home.layout)
+      for (const item of industries.items) {
+        if (item.image) item.image = await dataUri(item.image, base)
+      }
 
       const html = renderCatalogue({
         locale,
         content,
-        facts,
-        tiers,
-        visionPrices,
-        references,
-        contact: { email: settings.contactEmail, phone: settings.contact?.phone },
+        cover: { ...coverFrom(home.layout), image: await coverPhoto(base, content.coverImage) },
+        pricing: pricingFrom(pricingPage.layout),
+        tasks: {
+          ...tasksHeadingFrom(home.layout),
+          items: taskItemsFrom(solutions.docs, solutionIds),
+        },
+        industries,
+        customers: customersFrom(home.layout),
+        contact: {
+          ...contactHeroFrom(contactPage.layout),
+          email: settings.contactEmail,
+          phone: settings.contact?.phone,
+          phoneHours: settings.contact?.phoneHours,
+          bookingUrl: settings.contact?.bookingUrl,
+          address: settings.contact?.address,
+          legalName: settings.company?.legalName,
+          companyId: settings.company?.companyId,
+          labels: contactLabels(locale),
+        },
         tokens,
         logoSvg,
         css,
@@ -162,15 +173,15 @@ const run = async () => {
           overflow: node.scrollHeight - node.clientHeight,
         })),
       )
-      if (sections.length > MAX_PAGES) {
-        throw new Error(`${locale}: ${sections.length} pages, the limit is ${MAX_PAGES}.`)
+      if (sections.length !== PAGE_COUNT) {
+        throw new Error(`${locale}: ${sections.length} pages, the catalogue has ${PAGE_COUNT}.`)
       }
       const overflowing = sections.filter((section) => section.overflow > 1)
       if (overflowing.length) {
         throw new Error(
           `${locale}: content overflows page ${overflowing
             .map((section) => `${section.page} by ${section.overflow}px`)
-            .join(', ')}. Shorten the texts in catalogue/content/${locale}.json.`,
+            .join(', ')}. Shorten the texts or tighten catalogue/print.css.`,
         )
       }
       const { pdf: file, source } = distFiles(locale, ROOT)
@@ -178,13 +189,21 @@ const run = async () => {
       // Source fingerprint for the e2e test `catalogueFresh` (S1).
       fs.writeFileSync(source, `${catalogueSourceHash(locale, ROOT)}\n`)
       if (preview) {
-        // PNG per page, for a review without a PDF viewer (machines without poppler).
-        const nodes = await page.$$('section.page')
+        // PNG per page at 2x, for a review without a PDF viewer (machines without poppler).
+        const shot = await browser.newPage({
+          viewport: { width: 794, height: 1123 },
+          deviceScaleFactor: 2,
+        })
+        await shot.emulateMedia({ media: 'print' })
+        await shot.setContent(html, { waitUntil: 'networkidle' })
+        await shot.evaluate(() => document.fonts.ready)
+        const nodes = await shot.$$('section.page')
         for (const [i, node] of nodes.entries()) {
           await node.screenshot({
             path: path.join(outDir, `robopipe-catalogue-${locale}-${i + 1}.png`),
           })
         }
+        await shot.close()
       }
       await page.close()
       console.log(`${locale}: ${sections.length} pages → ${path.relative(ROOT, file)}`)

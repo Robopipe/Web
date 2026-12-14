@@ -8,8 +8,9 @@ const SOURCES = (locale: string) => [
   'catalogue/template.ts',
   'catalogue/print.css',
   'catalogue/prices.ts',
-  // The variant facts (pricing round 2, 10. 12.).
-  `seed-assets/copy/two-variants/${locale}.json`,
+  'catalogue/sources.ts',
+  // The contact labels of page 3 (issue #77).
+  `src/i18n/messages/${locale}.json`,
 ]
 
 /**

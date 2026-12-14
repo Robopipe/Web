@@ -1,4 +1,5 @@
-/* Catalogue PDF (issue #69). Colours come from the website @theme as --color-* variables. */
+/* Catalogue PDF (issues #69, #77): three A4 pages. Colours come from the website @theme as
+   --color-* variables. */
 @page {
   size: A4;
   margin: 0;
@@ -18,10 +19,15 @@ body {
 
 body {
   font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  font-size: 10.5pt;
-  line-height: 1.5;
+  font-size: 9.5pt;
+  line-height: 1.45;
   color: var(--color-text-90);
   background: var(--color-surface-page);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
 /* One A4 page. The build checks that the content never overflows it. */
@@ -29,7 +35,7 @@ body {
   position: relative;
   width: 210mm;
   height: 297mm;
-  padding: 20mm 18mm 24mm;
+  padding: 16mm 15mm 20mm;
   overflow: hidden;
   break-after: page;
 }
@@ -40,14 +46,14 @@ body {
 
 .page-footer {
   position: absolute;
-  right: 18mm;
-  bottom: 10mm;
-  left: 18mm;
+  right: 15mm;
+  bottom: 9mm;
+  left: 15mm;
   display: flex;
   justify-content: space-between;
-  padding-top: 3mm;
+  padding-top: 2.5mm;
   border-top: 1px solid var(--color-border-12);
-  font-size: 8pt;
+  font-size: 7.5pt;
   color: var(--color-text-55);
 }
 
@@ -61,360 +67,461 @@ h3 {
   letter-spacing: -0.01em;
 }
 
-h1 {
-  font-size: 40pt;
-  line-height: 1.05;
-}
-
 h2 {
-  font-size: 22pt;
+  font-size: 19pt;
   line-height: 1.15;
-  margin-bottom: 4mm;
+  margin-bottom: 2mm;
 }
 
 h3 {
-  font-size: 13pt;
-  margin: 8mm 0 3mm;
+  font-size: 10.5pt;
+  line-height: 1.25;
 }
 
 p {
-  margin: 0 0 3mm;
+  margin: 0;
 }
 
 .lead {
-  font-size: 12pt;
+  font-size: 10pt;
   color: var(--color-text-60);
-  margin-bottom: 7mm;
 }
 
 .label,
 .eyebrow {
-  font-size: 8.5pt;
+  font-family: 'Inter', sans-serif;
+  font-size: 7.5pt;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-text-55);
 }
 
 .note {
-  margin-top: 5mm;
-  font-size: 9pt;
+  margin-top: 2.5mm;
+  font-size: 8pt;
   color: var(--color-text-55);
 }
 
-/* Cover */
+/* Page 1: the cover. A full-bleed photo, a dark gradient and the text at the bottom. */
 .cover {
-  display: flex;
-  flex-direction: column;
+  padding: 0;
+  color: var(--color-text-invert);
   background: var(--color-surface-dark);
-  color: var(--color-text-invert);
 }
 
-.cover h1,
-.cover h2 {
-  color: var(--color-text-invert);
+.cover-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 205mm;
+  background-size: cover;
+  background-position: center 35%;
 }
 
-.cover h1 {
-  margin: 4mm 0 12mm;
+.cover-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 15, 24, 0.55) 0%,
+    rgba(15, 15, 24, 0) 28%,
+    rgba(15, 15, 24, 0) 55%,
+    var(--color-surface-dark) 100%
+  );
 }
 
-.cover h2 {
-  max-width: 150mm;
-  font-size: 18pt;
+.cover-top {
+  position: absolute;
+  top: 14mm;
+  right: 15mm;
+  left: 15mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.cover .lead,
-.cover p {
-  max-width: 150mm;
-  color: var(--color-text-invert-60);
+.cover-top svg {
+  width: 46mm;
+  height: auto;
+}
+
+.cover-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 9pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.cover-body {
+  position: absolute;
+  right: 15mm;
+  bottom: 24mm;
+  left: 15mm;
 }
 
 .cover .eyebrow {
   color: var(--color-brand);
+  margin-bottom: 4mm;
 }
 
-.cover-top svg {
-  height: 9mm;
-  width: auto;
+.cover h1 {
+  max-width: 165mm;
+  font-size: 38pt;
+  line-height: 1.04;
+  color: var(--color-white);
 }
 
-
-.cover-body {
-  margin-top: 40mm;
+.cover .lead {
+  max-width: 150mm;
+  margin-top: 6mm;
+  font-size: 11.5pt;
+  color: var(--color-text-invert);
 }
 
-.cover-contents {
-  margin-top: auto;
-  padding-top: 6mm;
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3mm;
+  margin: 10mm 0 0;
+  padding-top: 5mm;
   border-top: 1px solid var(--color-border-invert-12);
 }
 
-.cover-contents .label {
-  color: var(--color-text-invert-60);
+.stats div {
+  margin: 0;
 }
 
-.cover-contents ol {
-  margin: 2mm 0 0;
-  padding-left: 5mm;
-  columns: 2;
-  color: var(--color-text-invert);
+.stats dt {
+  font-family: 'Barlow', sans-serif;
+  font-size: 20pt;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-brand);
+}
+
+.stats dd {
+  margin: 1mm 0 0;
+  font-size: 8.5pt;
+  line-height: 1.3;
+  color: var(--color-text-invert-60);
 }
 
 .cover .page-footer {
-  border-color: var(--color-border-invert-12);
+  border-top-color: var(--color-border-invert-12);
   color: var(--color-text-invert-60);
 }
 
-/* Variant cards */
-.cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6mm;
-  margin-bottom: 8mm;
-}
-
-.card {
-  padding: 7mm;
-  border: 1px solid var(--color-border-12);
-  border-radius: var(--radius-lg, 16px);
-}
-
-.card-dark {
-  background: var(--color-surface-dark);
-  border-color: var(--color-surface-dark);
-  color: var(--color-text-invert);
-}
-
-.card-dark h3 {
-  color: var(--color-text-invert);
-}
-
-.card h3 {
-  margin-top: 0;
-}
-
-.sentence {
-  font-size: 11.5pt;
-}
-
-.points,
-.rule-lines,
-.example-lines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.points li {
-  position: relative;
-  padding-left: 6mm;
-  margin-bottom: 1.5mm;
-}
-
-.points li::before {
-  content: '';
-  position: absolute;
-  top: 1.6mm;
-  left: 0;
-  width: 3mm;
-  height: 3mm;
-  border-radius: 50%;
-  background: var(--color-brand);
-}
-
-/* Tables */
-table {
+/* Page 2: the tier table. Columns are the tiers, rows the comparison of the pricing page. */
+.tiers {
   width: 100%;
+  margin-top: 4mm;
   border-collapse: collapse;
-  font-size: 10pt;
+  table-layout: fixed;
+  font-size: 8.5pt;
 }
 
-th,
-td {
-  padding: 2.6mm 3mm;
+.tiers th,
+.tiers td {
+  padding: 1.15mm 2mm;
+  border-bottom: 1px solid var(--color-border-12);
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--color-border-12);
 }
 
-thead th {
-  font-family: 'Barlow', sans-serif;
-  font-size: 11pt;
-  color: var(--color-text-heading);
+.tiers .corner {
+  width: 31%;
   border-bottom: 2px solid var(--color-text-heading);
 }
 
-tbody th {
-  font-weight: 500;
-  color: var(--color-text-60);
+.tiers thead th.tier {
+  padding: 3mm 2mm 3mm;
+  border-bottom: 2px solid var(--color-text-heading);
+  font-weight: 400;
 }
 
-/* Choice */
-.rule {
-  padding: 6mm 7mm;
-  margin-bottom: 4mm;
-  border-radius: var(--radius-md, 12px);
-  background: var(--color-brand-tint);
-}
-
-.rule-lines li {
-  margin-top: 2mm;
-  font-size: 11.5pt;
-  font-weight: 500;
-  color: var(--color-text-heading);
-}
-
-.situations td.variant-0,
-.situations td.variant-1 {
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.situations td.variant-1 {
-  color: var(--color-brand-fg);
-}
-
-/* Parameters */
-.params {
-  display: grid;
-  gap: 4mm;
-}
-
-.param {
-  padding: 4mm 5mm;
-  border: 1px solid var(--color-border-12);
-  border-radius: var(--radius-md, 12px);
-}
-
-.param-label {
-  margin-bottom: 1.5mm;
-  font-weight: 600;
-  color: var(--color-text-heading);
-}
-
-.param dl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2mm;
-  margin: 0 0 2mm;
-}
-
-.param dt {
-  font-size: 8.5pt;
-  color: var(--color-text-55);
-}
-
-.param dd {
-  margin: 0;
-  font-weight: 500;
-}
-
-.param p {
-  margin: 0;
-  font-size: 9.5pt;
-  color: var(--color-text-60);
-}
-
-/* Pricing */
-.tiers .price {
-  font-family: 'Inter', sans-serif;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--color-text-heading);
-}
-
-.tiers .price span {
-  display: block;
-  font-weight: 500;
-  font-size: 8.5pt;
-  color: var(--color-text-55);
-}
-
-.examples {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5mm;
-}
-
-.example {
-  padding: 5mm 6mm;
-  border-radius: var(--radius-md, 12px);
-  background: var(--color-surface-3);
-}
-
-.example-title {
-  font-weight: 600;
-  color: var(--color-text-heading);
-}
-
-.example-lines li {
-  font-family: 'Inter', sans-serif;
-  font-size: 9.5pt;
-  margin-bottom: 1mm;
-}
-
-.example-total {
-  margin: 3mm 0 0;
-  padding-top: 2mm;
-  border-top: 1px solid var(--color-border-12);
-  font-family: 'Inter', sans-serif;
-  font-weight: 600;
-  color: var(--color-brand-fg);
-}
-
-/* References and contact */
-.references {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5mm;
-}
-
-.reference {
-  padding: 5mm;
-  border: 1px solid var(--color-border-12);
-  border-radius: var(--radius-md, 12px);
-  font-size: 9pt;
-}
-
-.reference-customer {
-  margin-bottom: 1mm;
-  font-weight: 600;
-  color: var(--color-text-heading);
-}
-
-.reference-title {
-  color: var(--color-text-60);
-}
-
-.contact {
-  margin-top: 10mm;
-  padding: 8mm;
-  border-radius: var(--radius-lg, 16px);
+.tiers thead th.highlighted {
   background: var(--color-surface-dark);
   color: var(--color-text-invert);
 }
 
-.contact h3 {
+.tiers thead span {
+  display: block;
+}
+
+.badge {
+  min-height: 3.5mm;
+  margin-bottom: 1mm;
+  font-family: 'Inter', sans-serif;
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+.tier-name {
+  font-family: 'Barlow', sans-serif;
+  font-size: 12pt;
+  font-weight: 700;
+}
+
+.tier-price {
+  margin-top: 1.5mm;
+  font-family: 'Barlow', sans-serif;
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.highlighted .tier-price {
+  color: var(--color-brand);
+}
+
+.tier-period {
+  min-height: 3.5mm;
+  font-size: 7.5pt;
+  color: var(--color-text-55);
+}
+
+.highlighted .tier-period,
+.highlighted .tier-tagline {
+  color: var(--color-text-invert-60);
+}
+
+.tier-tagline {
+  margin-top: 1.5mm;
+  font-size: 7.5pt;
+  line-height: 1.3;
+  color: var(--color-text-60);
+}
+
+.tiers tbody th {
+  font-weight: 500;
+  color: var(--color-text-heading);
+}
+
+.tiers tr.group th {
+  padding-top: 2.3mm;
+  font-family: 'Inter', sans-serif;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-55);
+  border-bottom: 1px solid var(--color-text-heading);
+}
+
+/* The highlighted tier column keeps a light tint down the whole table. */
+.tiers[data-highlight='0'] tbody tr:not(.group) td:nth-child(2),
+.tiers[data-highlight='1'] tbody tr:not(.group) td:nth-child(3),
+.tiers[data-highlight='2'] tbody tr:not(.group) td:nth-child(4),
+.tiers[data-highlight='3'] tbody tr:not(.group) td:nth-child(5) {
+  background: var(--color-brand-tint);
+}
+
+/* Key row (Filip 14. 12.): inspection in the unit at the line is unlimited and included. */
+.tiers tr.key th,
+.tiers tr.key td,
+.tiers[data-highlight] tbody tr.key td:nth-child(n) {
+  background: var(--color-brand);
+  color: var(--color-text-heading);
+  font-weight: 700;
+}
+
+.tiers .row-note {
+  display: block;
+  margin-top: 0.6mm;
+  font-size: 7pt;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-text-60);
+}
+
+.tiers tr.key .row-note {
+  color: var(--color-text-heading);
+}
+
+/*
+ * Robopipe Vision is a separate block under the main table (Filip 14. 12.): only Vision has a
+ * fee per inspection. The columns line up with the main table.
+ */
+.addon-block {
+  margin-top: 3mm;
+  border-radius: 2mm;
+  background: var(--color-surface-3);
+  overflow: hidden;
+}
+
+.tiers.addon {
   margin-top: 0;
+}
+
+.tiers.addon .label-col {
+  width: 31%;
+}
+
+.tiers.addon tr.group th {
+  padding-top: 2mm;
+}
+
+.tiers.addon tbody tr:last-child th,
+.tiers.addon tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tiers td.yes {
+  font-weight: 700;
+  color: var(--color-brand-fg);
+}
+
+.tiers td.no {
+  color: var(--color-text-55);
+}
+
+.faqs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4mm;
+  margin-top: 3mm;
+}
+
+.faq {
+  padding: 3.5mm 4mm;
+  border-radius: 2mm;
+  background: var(--color-surface-3);
+}
+
+.faq h3 {
+  margin-bottom: 1.5mm;
+}
+
+.faq p {
+  font-size: 8.5pt;
+}
+
+/* Page 3: tasks, industries, customers and the contact. */
+.tasks .grid,
+.industries .grid {
+  display: grid;
+  gap: 3mm 5mm;
+  margin-top: 4mm;
+}
+
+.tasks .grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.industries {
+  margin-top: 7mm;
+}
+
+.industries .grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.item {
+  padding-top: 2.5mm;
+  border-top: 2px solid var(--color-brand);
+}
+
+.item h3 {
+  margin-bottom: 1mm;
+}
+
+.item p {
+  font-size: 8.5pt;
+  line-height: 1.4;
+  color: var(--color-text-60);
+}
+
+.item img {
+  display: block;
+  width: 100%;
+  height: 28mm;
+  margin-bottom: 2mm;
+  object-fit: contain;
+}
+
+.customers {
+  margin-top: 6mm;
+  font-size: 9pt;
+  color: var(--color-text-heading);
+}
+
+.customers .label {
+  display: block;
+  margin-bottom: 1mm;
+  color: var(--color-text-55);
+}
+
+.contact {
+  position: absolute;
+  right: 15mm;
+  bottom: 22mm;
+  left: 15mm;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm;
+  padding: 7mm;
+  border-radius: 3mm;
   color: var(--color-text-invert);
+  background: var(--color-surface-dark);
+}
+
+.contact h2 {
+  font-size: 16pt;
+  color: var(--color-white);
+}
+
+.contact-text p {
+  font-size: 9pt;
+  color: var(--color-text-invert-60);
+}
+
+.contact .cta {
+  margin-top: 4mm;
+  font-weight: 600;
+  color: var(--color-brand);
 }
 
 .contact .person {
   font-family: 'Barlow', sans-serif;
   font-size: 15pt;
   font-weight: 700;
-  margin-top: 4mm;
+  color: var(--color-white);
 }
 
-.contact .cta {
-  margin: 4mm 0 0;
-  font-weight: 600;
+.contact .role {
+  margin-bottom: 3mm;
+  font-size: 9pt;
   color: var(--color-brand);
 }
 
-/* Links (issue #69, D3): clickable in the PDF, but they look like the surrounding text. */
-a {
-  color: inherit;
-  text-decoration: none;
+.contact dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1mm 3mm;
+  margin: 0;
+  font-size: 8.5pt;
+}
+
+.contact dt {
+  color: var(--color-text-invert-60);
+}
+
+.contact dd {
+  margin: 0;
+}
+
+.contact dd .hours {
+  display: block;
+  color: var(--color-text-invert-60);
+}
+
+.contact .company {
+  margin-top: 3mm;
+  font-size: 7.5pt;
+  color: var(--color-text-invert-60);
 }
