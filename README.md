@@ -42,7 +42,11 @@ Dev uses migrations too — after changing collections run:
 pnpm payload migrate:create <name>
 pnpm payload migrate
 pnpm generate:types
+pnpm content:migrate   # content migrations (src/content-migrations), after the schema
 ```
+
+Schema migrations are SQL only. Content changes for a release are content migrations, see
+[docs/release.md](docs/release.md).
 
 Commit the generated migration and `src/payload-types.ts`.
 
@@ -143,7 +147,7 @@ Required env vars: `ANTHROPIC_API_KEY` (the Anthropic org must allow ≥30-day d
 
 ## Deployment (Coolify)
 
-The app ships as a Docker image (`Dockerfile`, Next.js `standalone` output) deployed with Coolify's **Dockerfile** build pack. The build runs `pnpm payload migrate && pnpm build` against the production database, so each deployment migrates the DB before `next build` prerenders against it.
+The app ships as a Docker image (`Dockerfile`, Next.js `standalone` output) deployed with Coolify's **Dockerfile** build pack. The build runs `node scripts/deploy/migrate.mjs && pnpm build` against the production database: schema migrations, a check that each one ran, then content migrations (`src/content-migrations`), all before `next build` prerenders against it. Release rules and the pre-merge check: [docs/release.md](docs/release.md).
 
 1. **Database** — a PostgreSQL resource from Coolify's template on the same server/destination as the app. Use its **internal** URL for `DATABASE_URL`: Coolify builds with `--add-host` entries for the destination network's containers, so the internal hostname also resolves during the image build.
 2. **Media** — a Google Cloud Storage bucket with public read (`allUsers` → *Storage Object Viewer*) and a service account with *Storage Object Admin* on it. Media URLs point straight at `https://storage.googleapis.com/<bucket>/…`.
