@@ -12,6 +12,7 @@ import type {
 } from '@payloadcms/richtext-lexical'
 import React from 'react'
 
+import { ScrapRateCalculator } from '@/blocks/ScrapRateCalculator/Component'
 import { lexicalPlainText } from '@/lib/readingTime'
 import type { Media } from '@/payload-types'
 
@@ -170,10 +171,19 @@ export const uploadConverter = (
   },
 })
 
+/**
+ * Blocks that editors insert into the rich text of a post (BlocksFeature in Posts.ts).
+ * Each block slug needs a converter here, or the site shows nothing for it.
+ */
+export const blockConverters: JSXConverters['blocks'] = {
+  scrapRateCalculator: () => <ScrapRateCalculator />,
+}
+
 const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...tableConverters,
   ...uploadConverter(defaultConverters.upload),
+  blocks: blockConverters,
 })
 
 export const RichText: React.FC<Props> = ({ data, className, sectionHeadings = false }) => {

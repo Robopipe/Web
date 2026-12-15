@@ -146,5 +146,34 @@
     "plan": "Tarif",
     "price": "Cena",
     "note": "Poznámka"
+  },
+  "scrapCalculator": {
+    "title": "Kalkulačka zmetkovitosti",
+    "intro": "Zadejte vyrobené kusy a zmetky za stejné období. Výpočet proběhne ve vašem prohlížeči, nic se neodesílá.",
+    "produced": "Vyrobené kusy celkem",
+    "producedHint": "Dobré kusy i zmetky",
+    "scrap": "Zmetky",
+    "scrapHint": "Neopravitelné vyřazené kusy",
+    "costToggle": "Roční náklad na zmetky (nepovinné)",
+    "costPerScrap": "Náklad na jeden zmetek (Kč)",
+    "costPerScrapHint": "Surovina, obal, práce a likvidace",
+    "annualPieces": "Vyrobené kusy za rok",
+    "results": "Výsledek",
+    "scrapRate": "Zmetkovitost",
+    "ppm": "PPM",
+    "ppmHint": "Zmetky na milion kusů",
+    "yield": "Výtěžnost",
+    "yieldHint": "Podíl dobrých kusů",
+    "annualCost": "Roční náklad na zmetky",
+    "empty": "Vyplňte vyrobené kusy a zmetky.",
+    "invalid": "Opravte zadání.",
+    "costEmpty": "Vyplňte náklad na zmetek a kusy za rok.",
+    "errors": {
+      "notNumber": "Zadejte číslo.",
+      "negative": "Číslo nesmí být záporné.",
+      "notWhole": "Zadejte celý počet kusů.",
+      "producedZero": "Vyrobených kusů musí být víc než 0.",
+      "scrapAboveProduced": "Zmetků nemůže být víc než vyrobených kusů."
+    }
   }
 }

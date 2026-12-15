@@ -146,5 +146,34 @@
     "plan": "Plan",
     "price": "Price",
     "note": "Note"
+  },
+  "scrapCalculator": {
+    "title": "Scrap rate calculator",
+    "intro": "Enter the pieces produced and the scrap for the same period. Your browser does the calculation and sends nothing.",
+    "produced": "Total pieces produced",
+    "producedHint": "Good pieces and scrap",
+    "scrap": "Scrap pieces",
+    "scrapHint": "Pieces that cannot be repaired",
+    "costToggle": "Annual cost of scrap (optional)",
+    "costPerScrap": "Cost per scrap piece (EUR)",
+    "costPerScrapHint": "Material, packaging, labour and disposal",
+    "annualPieces": "Pieces produced per year",
+    "results": "Result",
+    "scrapRate": "Scrap rate",
+    "ppm": "PPM",
+    "ppmHint": "Scrap per million pieces",
+    "yield": "Yield",
+    "yieldHint": "Share of good pieces",
+    "annualCost": "Annual cost of scrap",
+    "empty": "Enter the pieces produced and the scrap.",
+    "invalid": "Correct the input.",
+    "costEmpty": "Enter the cost per scrap piece and the pieces per year.",
+    "errors": {
+      "notNumber": "Enter a number.",
+      "negative": "The number cannot be negative.",
+      "notWhole": "Enter a whole number of pieces.",
+      "producedZero": "Pieces produced must be more than 0.",
+      "scrapAboveProduced": "Scrap cannot be more than the pieces produced."
+    }
   }
 }
