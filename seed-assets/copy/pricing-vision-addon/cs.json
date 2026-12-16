@@ -1,0 +1,10 @@
+{
+  "addon": {
+    "label": "Doplněk Robopipe Vision",
+    "note": "Slouží k automatické anotaci snímků a ke kontrole bez trénování."
+  },
+  "inspection": {
+    "label": "Kontrola v jednotce u linky",
+    "values": ["Na vlastním HW", "Neomezeně", "Neomezeně", "Neomezeně"]
+  }
+}

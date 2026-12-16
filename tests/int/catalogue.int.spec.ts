@@ -23,6 +23,7 @@ import {
   type CatalogueData,
 } from '../../catalogue/template'
 import { EMAIL_PATTERN, isValidEmail } from '@/lib/emailAddress'
+import { applyAddonLayout, readPricingVisionAddonCopy } from '@/seed/pricingVisionAddon'
 import type { Page } from '@/payload-types'
 
 /** Issues #69 and #77: the catalogue PDF source. Three pages, every text from the website. */
@@ -77,6 +78,7 @@ const pricingLayout = (columns = tierNames) =>
               values: ['', '', '✓', '✓'].map((value) => ({ value })),
             },
             {
+              id: 'cenik_vision_row',
               label: 'Robopipe Vision',
               values: [
                 '—',
@@ -278,6 +280,16 @@ describe('catalogue', () => {
       ).toThrow(/values/)
     },
   )
+
+  // Issue #86: the pricing page shows the inspection row and the Vision add-on group itself. The
+  // catalogue PDF stays the same as with the table of 13. 12.
+  it.each(['cs', 'en'] as const)('%s: renders the same with the add-on table (#86)', (locale) => {
+    const old = pricingLayout() as unknown as Page['layout']
+    const { layout, missing } = applyAddonLayout(old, readPricingVisionAddonCopy()[locale])
+    expect(missing).toEqual([])
+    const withAddon = { ...data(locale), pricing: pricingFrom(layout as never) }
+    expect(renderCatalogue(withAddon)).toBe(renderCatalogue(data(locale)))
+  })
 
   // Filip 13. 12.: no new numbers. Every number comes from the website, not from the JSON.
   it('has no numbers and no cloud provider in its own texts', () => {

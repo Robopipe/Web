@@ -138,7 +138,9 @@ const keepPreposition = (text: string) => text.replace(/(^|\s)([kosuvzaiKOSUVZAI
  * in the unit at the line: unlimited, included". The Robopipe Vision row leaves the main table:
  * it is a separate block under it (Filip 14. 12. 07:26), so the fee per inspection reads as a
  * Vision fee only. Stops when the pricing page has no Vision row or the key row has a wrong
- * number of values.
+ * number of values. Since issue #86 the pricing page shows the key row and the Vision add-on
+ * group too: the catalogue drops the web key row and the emptied add-on group, so the PDF stays
+ * the same.
  */
 export const tableGroups = (
   groups: { label: string; rows: { label: string; values: string[] }[] }[],
@@ -152,7 +154,10 @@ export const tableGroups = (
   const visionRow = groups.flatMap((group) => group.rows).find((row) => row.label === VISION_ROW)
   if (!visionRow) throw new Error('The tier comparison has no Robopipe Vision row.')
   const [first, ...others]: TableGroup[] = groups
-    .map((group) => ({ ...group, rows: group.rows.filter((row) => row !== visionRow) }))
+    .map((group) => ({
+      ...group,
+      rows: group.rows.filter((row) => row !== visionRow && row.label !== inspection.label),
+    }))
     .filter((group) => group.rows.length)
   return {
     main: [
