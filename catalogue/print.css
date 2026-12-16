@@ -224,7 +224,7 @@ p {
 
 .tiers th,
 .tiers td {
-  padding: 1.15mm 2mm;
+  padding: 0.85mm 2mm;
   border-bottom: 1px solid var(--color-border-12);
   text-align: left;
   vertical-align: top;
