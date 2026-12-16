@@ -290,6 +290,8 @@ export const blockMarkdown = async (
                 ...row.values.map((value) => (value.value ?? '').replace(/\|/g, '\\|')),
               ]),
             ),
+            // Notes under the labels, e.g. the use of the Robopipe Vision add-on (issue #86).
+            ...group.rows.map((row) => row.note && `${row.label}: ${row.note}`),
           ),
         ),
       )

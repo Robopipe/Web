@@ -1,0 +1,10 @@
+{
+  "addon": {
+    "label": "Robopipe Vision add-on",
+    "note": "Used for automatic annotation and inspection without training."
+  },
+  "inspection": {
+    "label": "Inspection in the unit at the line",
+    "values": ["On your hardware", "Unlimited", "Unlimited", "Unlimited"]
+  }
+}
