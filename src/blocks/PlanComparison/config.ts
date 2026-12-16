@@ -60,6 +60,15 @@ export const PlanComparison: Block = {
           admin: { description: 'Group header, e.g. "Inspection".' },
         },
         {
+          name: 'addon',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description:
+              'Add-on: a separate block under the table, e.g. "Robopipe Vision add-on" (issue #86), as in the catalogue PDF.',
+          },
+        },
+        {
           name: 'rows',
           type: 'array',
           required: true,
@@ -75,6 +84,12 @@ export const PlanComparison: Block = {
               required: false,
               description: 'Optional. The link covers the first place of its label in the text, or the whole text when the label is not in it.',
             }),
+            {
+              name: 'note',
+              type: 'text',
+              localized: true,
+              admin: { description: 'Optional. Small text under the label.' },
+            },
             {
               name: 'values',
               type: 'array',

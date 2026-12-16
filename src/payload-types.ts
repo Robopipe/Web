@@ -964,6 +964,10 @@ export interface PlanComparisonBlock {
      * Group header, e.g. "Inspection".
      */
     label: string;
+    /**
+     * Add-on: a separate block under the table, e.g. "Robopipe Vision add-on" (issue #86), as in the catalogue PDF.
+     */
+    addon?: boolean | null;
     rows: {
       label: string;
       /**
@@ -976,6 +980,10 @@ export interface PlanComparisonBlock {
         url?: string | null;
         newTab?: boolean | null;
       };
+      /**
+       * Optional. Small text under the label.
+       */
+      note?: string | null;
       /**
        * One value per tier column: "✓", "—", or text like "5 / month".
        */
@@ -2228,6 +2236,7 @@ export interface PlanComparisonBlockSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        addon?: T;
         rows?:
           | T
           | {
@@ -2241,6 +2250,7 @@ export interface PlanComparisonBlockSelect<T extends boolean = true> {
                     url?: T;
                     newTab?: T;
                   };
+              note?: T;
               values?:
                 | T
                 | {

@@ -94,4 +94,18 @@ export const contentMigrations: ContentMigration[] = [
       return requireComplete(report, allowMissing)
     },
   },
+  {
+    // Issue #86: Robopipe Vision on the pricing page as an add-on block, as in the catalogue.
+    name: '20261216_01_pricing_vision_addon',
+    up: async ({ payload, dryRun, allowMissing }) => {
+      const { applyPricingVisionAddon, readPricingVisionAddonCopy } = await import(
+        '../seed/pricingVisionAddon'
+      )
+      const report = await applyPricingVisionAddon(payload, readPricingVisionAddonCopy(), {
+        dryRun,
+        allowMissing,
+      })
+      return requireComplete(report, allowMissing)
+    },
+  },
 ]

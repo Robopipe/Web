@@ -36,15 +36,22 @@ const PAGES = {
     links: ['/cs/kamerova-kontrola-kusova-vyroba', '/cs/kamerova-kontrola-kvality'],
     vision: {
       href: '/cs/robopipe-vision',
-      features: [
-        'Robopipe Vision: 0,15 Kč za kontrolu',
-        'Robopipe Vision: 25 000 kontrol měsíčně v ceně, další 0,15 Kč',
+      // Issue #86: an add-on block under the comparison, as in the catalogue PDF.
+      addon: 'Doplněk Robopipe Vision',
+      note: 'Slouží k automatické anotaci snímků a ke kontrole bez trénování.',
+      inspection: [
+        'Kontrola v jednotce u linky',
+        'Na vlastním HW',
+        'Neomezeně',
+        'Neomezeně',
+        'Neomezeně',
       ],
       // PlanComparison shows any dash value as "–", like the other empty cells.
       row: [
         '–',
         '0,15 Kč za kontrolu',
-        '25 000 kontrol měsíčně v ceně, další 0,15 Kč',
+        // The seed has "další 0,15 Kč", production "další za 0,15 Kč".
+        /^25 000 kontrol měsíčně v ceně, další (za )?0,15 Kč$/,
         'Individuálně',
       ],
     },
@@ -70,9 +77,14 @@ const PAGES = {
     links: ['/en/camera-quality-control-small-batch-production', '/en/camera-quality-inspection'],
     vision: {
       href: '/en/robopipe-vision',
-      features: [
-        'Robopipe Vision: €0.006 per inspection',
-        'Robopipe Vision: 25,000 inspections per month included, then €0.006 each',
+      addon: 'Robopipe Vision add-on',
+      note: 'Used for automatic annotation and inspection without training.',
+      inspection: [
+        'Inspection in the unit at the line',
+        'On your hardware',
+        'Unlimited',
+        'Unlimited',
+        'Unlimited',
       ],
       row: [
         '–',
@@ -160,7 +172,7 @@ test.beforeEach(async ({ page }) => {
 for (const locale of ['cs', 'en'] as const) {
   const p = PAGES[locale]
 
-  test(`pricing round 1 (${locale}): no variants, Robopipe Vision in the cards and the comparison`, async ({
+  test(`pricing (${locale}): no variants, Robopipe Vision as an add-on block (#86)`, async ({
     page,
   }) => {
     await page.goto(p.pricing)
@@ -168,23 +180,39 @@ for (const locale of ['cs', 'en'] as const) {
     await expect(page.getByTestId('tier-photo-price')).toHaveCount(0)
     await expect(page.getByText(p.oldName)).toHaveCount(0)
 
-    // One item per Standard and Pro card. "Robopipe Vision" is the link, the rest is text.
-    for (const text of p.vision.features) {
-      const item = page.locator('li', { hasText: text })
-      await expect(item).toHaveCount(1)
-      const link = item.getByRole('link', { name: 'Robopipe Vision', exact: true })
-      await expect(link).toHaveAttribute('href', p.vision.href)
-    }
+    // No Robopipe Vision item in the tier cards.
+    await expect(page.locator('main li', { hasText: /^Robopipe Vision/ })).toHaveCount(0)
 
-    const row = page.locator('tr', {
-      has: page.getByRole('rowheader', { name: 'Robopipe Vision' }),
+    // Main table: the inspection row first, no Vision row.
+    const table = page.locator('main table').first()
+    await expect(table.getByRole('rowheader', { name: 'Robopipe Vision' })).toHaveCount(0)
+    const first = table.locator('tbody tr:has(td)').first()
+    await expect(first.locator('th, td')).toHaveText([...p.vision.inspection])
+
+    // Add-on block under the table: heading, link, note and the prices of each tier.
+    const addon = page.getByTestId('plan-addon')
+    await expect(addon).toHaveCount(1)
+    await expect(addon.getByRole('heading', { name: p.vision.addon })).toBeVisible()
+    await expect(addon.getByText(p.vision.note).first()).toBeVisible()
+    const row = addon.locator('tr', {
+      has: page.getByRole('rowheader', { name: /Robopipe Vision/ }),
     })
-    await expect(row).toHaveCount(1)
     await expect(row.getByRole('link', { name: 'Robopipe Vision' })).toHaveAttribute(
       'href',
       p.vision.href,
     )
-    await expect(row.locator('td')).toHaveText(p.vision.row.map((value) => value))
+    await expect(row.locator('td')).toHaveText([...p.vision.row])
+    const tableBox = await table.boundingBox()
+    const addonBox = await addon.boundingBox()
+    expect(addonBox!.y).toBeGreaterThan(tableBox!.y + tableBox!.height)
+
+    // Phone: the add-on is a list of tier and price, without a sideways scroll.
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(addon.locator('table')).toBeHidden()
+    await expect(addon.locator('dd')).toHaveText([...p.vision.row])
+    const box = await addon.boundingBox()
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+    await expect(addon.getByRole('link', { name: 'Robopipe Vision' }).last()).toBeVisible()
   })
 
   test(`pricing round 2 (${locale}): catalogue form after the tier comparison, new FAQs`, async ({

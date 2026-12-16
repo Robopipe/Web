@@ -29,6 +29,7 @@ import * as migration_20261211_132422_hero_locale_image from './20261211_132422_
 import * as migration_20261211_152051_case_study_sections from './20261211_152051_case_study_sections';
 import * as migration_20261211_190000_header_submenu_data from './20261211_190000_header_submenu_data';
 import * as migration_20261213_232701_content_migrations from './20261213_232701_content_migrations';
+import * as migration_20261216_132704_plan_comparison_addon from './20261216_132704_plan_comparison_addon';
 
 export const migrations = [
   {
@@ -184,6 +185,11 @@ export const migrations = [
   {
     up: migration_20261213_232701_content_migrations.up,
     down: migration_20261213_232701_content_migrations.down,
-    name: '20261213_232701_content_migrations'
+    name: '20261213_232701_content_migrations',
+  },
+  {
+    up: migration_20261216_132704_plan_comparison_addon.up,
+    down: migration_20261216_132704_plan_comparison_addon.down,
+    name: '20261216_132704_plan_comparison_addon'
   },
 ];
