@@ -1,7 +1,12 @@
-import { EXPERIMENTAL_TableFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import {
+  BlocksFeature,
+  EXPERIMENTAL_TableFeature,
+  lexicalEditor,
+} from '@payloadcms/richtext-lexical'
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, publishedOrLoggedIn } from '@/access'
+import { ScrapRateCalculatorBlock } from '@/blocks/ScrapRateCalculator/config'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
 import { indexNowAfterChange } from '@/hooks/indexNow'
@@ -78,11 +83,15 @@ export const Posts: CollectionConfig = {
       required: true,
       localized: true,
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures, EXPERIMENTAL_TableFeature()],
+        features: ({ defaultFeatures }) => [
+          ...defaultFeatures,
+          EXPERIMENTAL_TableFeature(),
+          BlocksFeature({ blocks: [ScrapRateCalculatorBlock] }),
+        ],
       }),
       admin: {
         description:
-          'Blockquotes render as lime callout boxes on the site. Tables: use the + menu or type "/table". Turn on the header row in the cell menu.',
+          'Blockquotes render as lime callout boxes on the site. Tables: use the + menu or type "/table". Turn on the header row in the cell menu. Scrap rate calculator: use the + menu or type "/scrap".',
       },
     },
     {

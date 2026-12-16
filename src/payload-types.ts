@@ -1310,7 +1310,7 @@ export interface Post {
   heroImage?: (number | null) | Media;
   heroStyle?: ('photo' | 'framed') | null;
   /**
-   * Blockquotes render as lime callout boxes on the site. Tables: use the + menu or type "/table". Turn on the header row in the cell menu.
+   * Blockquotes render as lime callout boxes on the site. Tables: use the + menu or type "/table". Turn on the header row in the cell menu. Scrap rate calculator: use the + menu or type "/scrap".
    */
   content: {
     root: {
@@ -3394,6 +3394,15 @@ export interface WorkflowGenerateBlogPost {
   input: {
     topicId: number;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ScrapRateCalculatorBlock".
+ */
+export interface ScrapRateCalculatorBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'scrapRateCalculator';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
