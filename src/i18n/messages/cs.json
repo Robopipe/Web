@@ -138,6 +138,12 @@
     "error": "Odeslání se nezdařilo. Zkuste to prosím znovu.",
     "rateLimit": "Příliš mnoho pokusů. Zkuste to prosím později."
   },
+  "catalogueCta": {
+    "title": "Katalog a ceník v PDF",
+    "text": "Tarify, ceny a příklady úloh na třech stranách. Odkaz pošleme na váš e-mail.",
+    "button": "Stáhnout katalog",
+    "close": "Zavřít nabídku katalogu"
+  },
   "pageEnding": {
     "heading": "Vyzkoušejte kameru na své lince",
     "text": "Domluvte si půlhodinové demo a probereme, jak kameru nasadit přímo na vaši linku."
