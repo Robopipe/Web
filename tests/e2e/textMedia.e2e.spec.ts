@@ -41,7 +41,7 @@ const PAGES = {
 const SHOTS = [
   '02-new-project-details',
   '05-camera-settings-zone',
-  '01-capture-live',
+  '03-reference-photo',
   '04-product-reference-checklist',
   '05-run-nok-missing-part',
   '09-check-detail-wrong-place',

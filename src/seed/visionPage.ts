@@ -47,14 +47,18 @@ const DIAGRAM_ALT = {
 }
 const WEBP = `${APP_SHOTS}/webp`
 type Locale = 'cs' | 'en'
-/** Step screenshots in step order (point 11: steps 3 and 5 show the camera screens). */
-const STEP_SHOTS = ['newProject', 'zone', 'captureLive', 'reference', 'runNok', 'detail'] as const
+/**
+ * Step screenshots in step order (point 11: step 5 shows a camera screen). Step 3 shows the
+ * Reference page with the captured photo of the online project (2026-12-22, media 143 and 144
+ * on production). It replaced the Capture screen of an offline project.
+ */
+const STEP_SHOTS = ['newProject', 'zone', 'referencePhoto', 'reference', 'runNok', 'detail'] as const
 type Shot = (typeof STEP_SHOTS)[number] | 'history'
 /** App screenshot file per language. Alt text of step shots comes from howitworks.md. */
 const SHOT_FILES: Record<Shot, (l: Locale) => string> = {
   newProject: (l) => `${WEBP}/${l}-02-new-project-details.webp`,
   zone: (l) => `${WEBP}/${l}-05-camera-settings-zone.webp`,
-  captureLive: (l) => `${WEBP}/${l}-01-capture-live.webp`,
+  referencePhoto: (l) => `${WEBP}/${l}-03-reference-photo.webp`,
   reference: (l) => `${APP_SHOTS}/${l}-04-product-reference-checklist.png`,
   runNok: (l) => `${WEBP}/${l}-05-run-nok-missing-part.webp`,
   detail: (l) => `${APP_SHOTS}/${l}-09-check-detail-wrong-place.png`,
@@ -62,9 +66,9 @@ const SHOT_FILES: Record<Shot, (l: Locale) => string> = {
 }
 /** Alt text for shots that howitworks.md does not describe (written from the image content). */
 const OWN_ALT: Partial<Record<Shot, Record<Locale, string>>> = {
-  captureLive: {
-    cs: 'Obrazovka Snímání: živý obraz z kamery CAM_A s kovovou deskou MP-40, tlačítko Nasnímat obrázek a seznam nasnímaných fotografií',
-    en: 'Capture screen: live image from camera CAM_A with the MP-40 metal plate, the Capture image button, and the list of captured photos',
+  referencePhoto: {
+    cs: 'Stránka Reference: produkt Montážní deska MP-40 s nasnímanou referenční fotkou, model fotku prochází, vpravo panel Položky na referenci',
+    en: 'Reference page: the product Mounting plate MP-40 with a captured reference photo while the model reads it, and the Items on the reference panel',
   },
   runNok: {
     cs: 'Stránka Provoz: Kamera 2 hlásí NOK u sady spojovacího materiálu KS-12, chybí inbusový klíč, Kamera 1 právě kontroluje desku MP-40',

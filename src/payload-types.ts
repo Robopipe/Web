@@ -608,7 +608,10 @@ export interface MediaBlockType {
  * via the `definition` "VideoEmbedBlock".
  */
 export interface VideoEmbedBlock {
-  video: number | Video;
+  /**
+   * Empty in English: the English page shows the Czech video.
+   */
+  video?: (number | null) | Video;
   id?: string | null;
   blockName?: string | null;
   blockType: 'videoEmbed';
