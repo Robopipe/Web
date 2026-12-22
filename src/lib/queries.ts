@@ -6,6 +6,7 @@ import { locales, routing, type Locale } from '@/i18n/routing'
 import type { Media, Page } from '@/payload-types'
 
 import { ownPricingTable } from './jsonLd'
+import type { KnownPaths } from './knownPaths'
 import { localeSwitchPaths, pathFor, type LocaleSwitchPaths } from './paths'
 
 /** Payload caches the instance internally — safe to call per request. */
@@ -400,3 +401,41 @@ export const getCatalogueSettings = cache(async (locale: Locale) => {
   })
   return { catalogue: settings.catalogue, contactEmail: settings.contactEmail }
 })
+
+/**
+ * Index of known public document paths for the proxy (audit 2026-12-21, see `knownPaths.ts`):
+ * published slugs of pages, posts and case studies in every locale, and the `from` paths of
+ * the `redirects` collection. Four slug-only queries.
+ */
+export const getKnownPaths = async (): Promise<KnownPaths> => {
+  const payload = await getPayloadClient()
+  const slugsOf = async (collection: 'pages' | 'posts' | 'case-studies') => {
+    const result = await payload.find({
+      collection,
+      locale: 'all',
+      depth: 0,
+      pagination: false,
+      select: { slug: true },
+      ...PUBLIC_ONLY,
+    })
+    const slugs = new Set<string>()
+    for (const doc of result.docs) {
+      for (const value of Object.values((doc.slug ?? {}) as Record<string, unknown>)) {
+        if (typeof value === 'string' && value.length) slugs.add(value)
+      }
+    }
+    return [...slugs]
+  }
+  const [pages, posts, caseStudies, redirects] = await Promise.all([
+    slugsOf('pages'),
+    slugsOf('posts'),
+    slugsOf('case-studies'),
+    payload.find({
+      collection: 'redirects',
+      depth: 0,
+      pagination: false,
+      select: { from: true },
+    }),
+  ])
+  return { pages, posts, caseStudies, redirects: redirects.docs.map((doc) => doc.from) }
+}
