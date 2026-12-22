@@ -185,8 +185,8 @@ export const applyServiceVideo = async (
     }
     report.updated.push(`${label} (video before FAQ)`)
     if (write) {
-      // The layout is not localized and the new block has no localized field.
-      // Payload keeps the English values of the other blocks by block id.
+      // The layout is not localized. Payload keeps the English values of the other blocks
+      // by block id. The new block has no English video, so English shows the Czech one.
       await client.update({
         collection: 'pages',
         id: published.id,
