@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { draftMode } from 'next/headers'
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
@@ -21,6 +21,7 @@ import {
   videoObjectLd,
   videosFromLayout,
 } from '@/lib/jsonLd'
+import { NOT_FOUND_SLUG } from '@/lib/knownPaths'
 import { buildMeta } from '@/lib/meta'
 import { withPageEnding } from '@/lib/pageEnding'
 import { localizedPaths, pathFor } from '@/lib/paths'
@@ -57,6 +58,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await checkedParams(params)
+  if (slug === NOT_FOUND_SLUG) return {}
   const page = await getPageBySlug(slug, locale)
   if (!page) return {}
   const [slugs, { settings }] = await Promise.all([
@@ -79,6 +81,8 @@ export default async function CMSPage({ params }: Props) {
 
   // Home renders at the locale root, never at /home.
   if (slug === 'home') redirect(`/${locale}`)
+  // The proxy sends every unknown document path here (src/lib/knownPaths.ts): one cached 404.
+  if (slug === NOT_FOUND_SLUG) notFound()
 
   const { isEnabled: draft } = await draftMode()
   const page = await getPageBySlug(slug, locale, draft)
