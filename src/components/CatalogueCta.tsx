@@ -124,17 +124,17 @@ export const CatalogueCta: React.FC<Props> = ({ enabled }) => {
       ref={ref}
       aria-labelledby="catalogue-cta-title"
       data-testid="catalogue-cta"
-      className="fixed inset-x-0 bottom-0 z-40 bg-surface-dark text-text-invert shadow-popup transition-[opacity,translate] duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-80 sm:rounded-md"
+      className="fixed inset-x-0 bottom-0 z-40 bg-surface-dark text-text-invert shadow-popup transition-[opacity,translate] duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none xl:inset-x-auto xl:right-4 xl:bottom-4 xl:w-80 xl:rounded-md"
     >
-      <div className="flex items-center gap-3 py-3 pr-2 pl-4 sm:block sm:p-5 sm:pr-5">
-        <div className="min-w-0 flex-1 sm:pr-8">
+      <div className="flex items-center gap-3 py-3 pr-2 pl-4 xl:block xl:p-5 xl:pr-5">
+        <div className="min-w-0 flex-1 xl:pr-8">
           <p
             id="catalogue-cta-title"
-            className="font-heading text-[15px] leading-5 font-semibold text-white sm:text-lg sm:leading-6"
+            className="font-heading text-[15px] leading-5 font-semibold text-white xl:text-lg xl:leading-6"
           >
             {t('title')}
           </p>
-          <p className="mt-1 hidden text-sm text-text-invert-60 sm:block">{t('text')}</p>
+          <p className="mt-1 hidden text-sm text-text-invert-60 xl:block">{t('text')}</p>
         </div>
         <Link
           href={catalogueCtaHref(locale)}
@@ -142,7 +142,7 @@ export const CatalogueCta: React.FC<Props> = ({ enabled }) => {
           className={buttonClasses({
             variant: 'filled',
             className:
-              'shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:mt-4 sm:w-full',
+              'shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xl:mt-4 xl:w-full',
           })}
         >
           {t('button')}
@@ -151,7 +151,7 @@ export const CatalogueCta: React.FC<Props> = ({ enabled }) => {
           type="button"
           onClick={close}
           aria-label={t('close')}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-text-invert-60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-brand sm:absolute sm:top-2 sm:right-2"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-text-invert-60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-brand xl:absolute xl:top-2 xl:right-2"
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none">
             <path
