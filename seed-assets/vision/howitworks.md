@@ -16,7 +16,7 @@ Alt popis: Okno Nastavení kamer se zeleným rámečkem Zóna kolem kontrolovan�
 
 ### 3. Přidáte produkt a referenční fotku
 
-Na stránce Reference kliknete na Přidat produkt, nebo nahrajete tabulku s fotkami přes Importovat produkty. Každý Krok produktu patří jedné kameře a má jednu referenční fotku správného kusu. Fotku přidáte ze souboru přes Nahrát referenci, nebo kus vyfotíte přímo na pracovišti přes Nasnímat referenci.
+Na stránce Reference zadáte název produktu a kliknete na tlačítko +, nebo nahrajete tabulku s fotkami přes Importovat produkty. Každý Krok produktu patří jedné kameře a má jednu referenční fotku správného kusu. Fotku přidáte ze souboru přes Nahrát referenci, nebo kus vyfotíte přímo na pracovišti přes Nasnímat referenci.
 
 Snímek: `cs-03-empty-project-how-it-works.png`
 Alt popis: Stránka Reference s polem pro nový produkt a tlačítkem Importovat produkty.
@@ -78,7 +78,7 @@ Alt text: Camera settings window with a green Zone rectangle around the part.
 
 #### 3. Add a product and a reference photo
 
-On the Reference page, click Add product or upload a spreadsheet with photos through Import products. Each Step of a product belongs to one camera and holds one reference photo of a good part. Add the photo from a file with Upload reference, or photograph the part at the line with Capture reference.
+On the Reference page, enter the product name and click the + button or upload a spreadsheet with photos through Import products. Each Step of a product belongs to one camera and holds one reference photo of a good part. Add the photo from a file with Upload reference, or photograph the part at the line with Capture reference.
 
 Image: `en-03-empty-project-how-it-works.png`
 Alt text: Reference page with a field for the first product and an Import products button.
