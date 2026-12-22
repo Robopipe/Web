@@ -36,8 +36,10 @@ const useReservedSpaceBelow = (ref: React.RefObject<HTMLElement | null>, active:
     const box = ref.current
     if (!active || !box) return
     const reserve = () => {
-      const { top } = box.getBoundingClientRect()
-      const height = `${Math.max(0, window.innerHeight - top)}px`
+      // offsetHeight ignores the slide-in transform. The card keeps the same gap above as
+      // below it (`bottom`), the bar on phones has none.
+      const gap = parseFloat(getComputedStyle(box).bottom) || 0
+      const height = `${box.offsetHeight + 2 * gap}px`
       document.body.style.paddingBottom = height
       document.documentElement.style.scrollPaddingBottom = height
     }
