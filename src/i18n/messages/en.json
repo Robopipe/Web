@@ -138,6 +138,12 @@
     "error": "Sending failed. Please try again.",
     "rateLimit": "Too many attempts. Please try again later."
   },
+  "catalogueCta": {
+    "title": "Catalogue and price list (PDF)",
+    "text": "Plans, prices and example tasks on three pages. We email you the link.",
+    "button": "Get the catalogue",
+    "close": "Close the catalogue offer"
+  },
   "pageEnding": {
     "heading": "Put a camera over your line",
     "text": "Book a 30-minute demo and we'll walk through a deployment on a line like yours."

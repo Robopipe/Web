@@ -12,8 +12,9 @@ export const CatalogueFormComponent: React.FC<CatalogueFormBlock> = async ({ hea
   const { catalogue } = await getCatalogueSettings(locale)
   if (!catalogue?.file) return null
 
+  // scroll-mt: the floating catalogue box (#89) links here, below the sticky header.
   return (
-    <section className="container-site pb-16 lg:pb-24" id="catalogue">
+    <section className="container-site scroll-mt-24 pb-16 lg:pb-24" id="catalogue">
       <div className="grid gap-6 rounded-lg bg-white p-6 sm:p-8 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-12">
         <div>
           {heading && <h2 className="text-2xl leading-8 tracking-[-0.01em]">{heading}</h2>}

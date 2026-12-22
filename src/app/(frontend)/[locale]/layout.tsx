@@ -5,6 +5,7 @@ import { Barlow, Inter, Space_Grotesk } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { CatalogueCta } from '@/components/CatalogueCta'
 import { ConsentProvider } from '@/components/consent/ConsentProvider'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
@@ -15,7 +16,12 @@ import { routing, type Locale } from '@/i18n/routing'
 import { organizationLd, websiteLd } from '@/lib/jsonLd'
 import { verificationMeta } from '@/lib/meta'
 import { SERVER_URL } from '@/lib/paths'
-import { getGlobals, getLocaleSwitchPaths, getFooterSolutionPages } from '@/lib/queries'
+import {
+  getCatalogueSettings,
+  getFooterSolutionPages,
+  getGlobals,
+  getLocaleSwitchPaths,
+} from '@/lib/queries'
 import { LocaleSwitchProvider } from '@/lib/useLocaleHref'
 
 import '../styles.css'
@@ -74,10 +80,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
 
-  const [{ header, footer, settings }, solutions, switchPaths] = await Promise.all([
+  const [{ header, footer, settings }, solutions, switchPaths, { catalogue }] = await Promise.all([
     getGlobals(locale as Locale),
     getFooterSolutionPages(locale as Locale),
     getLocaleSwitchPaths(locale as Locale),
+    getCatalogueSettings(locale as Locale),
   ])
   const { googleAnalyticsId, googleAdsId } = settings.measurement ?? {}
 
@@ -94,6 +101,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                 {children}
               </main>
               <Footer footer={footer} settings={settings} solutions={solutions} />
+              <CatalogueCta enabled={Boolean(catalogue?.file)} />
               <LocaleSuggestion />
             </LocaleSwitchProvider>
           </ConsentProvider>

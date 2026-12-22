@@ -8,6 +8,7 @@ import React, { useActionState, useEffect, useId, useRef, useState } from 'react
 import { requestCatalogue, type CatalogueFormState } from '@/actions/requestCatalogue'
 import type { Locale } from '@/i18n/routing'
 import { sendAdsUserData, trackEvent } from '@/lib/analytics'
+import { browserStorage, closeCatalogueCta } from '@/lib/catalogueCta'
 import { EMAIL_MAX_LENGTH, isValidEmail } from '@/lib/emailAddress'
 import { appendPageSource } from '@/lib/leadSource'
 import { privacyPath } from '@/lib/paths'
@@ -60,6 +61,8 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
     trackedState.current = state
     trackEvent('catalogue_request', { form_location: pathname, form_variant: variant })
     if (state.adsUserData) sendAdsUserData(state.adsUserData)
+    // The visitor has the catalogue now: the floating box (#89) stops offering it.
+    closeCatalogueCta(browserStorage(), Date.now())
   }, [state, pathname, variant])
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
