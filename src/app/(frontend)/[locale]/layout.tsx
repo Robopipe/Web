@@ -38,11 +38,26 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
 })
 
-/** Headings (`font-heading`): 700 for h1 to h4, 600 for h5, h6 and small titles, 500 for quotes. */
+/**
+ * Headings (`font-heading`): 700 for h1 to h4, 600 for h5, h6 and small titles. Both are above
+ * the fold (h1, and the h2 of the consent banner on the first visit), so they are preloaded.
+ */
 const barlow = Barlow({
   subsets: ['latin', 'latin-ext'],
-  weight: ['500', '600', '700'],
+  weight: ['600', '700'],
   variable: '--font-barlow',
+})
+
+/**
+ * Quotes (`font-quote`): Barlow 500, only in TestimonialBar and the case-study list, always
+ * below the fold. Not preloaded (perf audit 2026-12-21, issue 4): 2 files and 25 kB less
+ * before the first paint.
+ */
+const barlowQuote = Barlow({
+  subsets: ['latin', 'latin-ext'],
+  weight: '500',
+  variable: '--font-barlow-quote',
+  preload: false,
 })
 
 /**
@@ -89,7 +104,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { googleAnalyticsId, googleAdsId } = settings.measurement ?? {}
 
   return (
-    <html lang={locale} className={`${spaceGrotesk.variable} ${barlow.variable} ${inter.variable}`}>
+    <html lang={locale} className={`${spaceGrotesk.variable} ${barlow.variable} ${barlowQuote.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col">
         <JsonLd data={[organizationLd(settings), websiteLd(settings, locale as Locale)]} />
         <NextIntlClientProvider>

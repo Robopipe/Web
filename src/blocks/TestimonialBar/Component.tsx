@@ -27,7 +27,7 @@ export const TestimonialBarComponent: React.FC<TestimonialBarBlock> = ({
         {single ? (
           <figure className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
             {eyebrow && <Chip>{eyebrow}</Chip>}
-            <blockquote className="font-heading text-[24px] leading-9 font-medium text-text-heading lg:text-[28px] lg:leading-10">
+            <blockquote className="font-quote text-[24px] leading-9 font-medium text-text-heading lg:text-[28px] lg:leading-10">
               {tCommon('quote', { text: items[0].quote })}
             </blockquote>
             <figcaption className="text-sm text-text-60">
