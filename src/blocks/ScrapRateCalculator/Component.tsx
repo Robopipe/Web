@@ -45,7 +45,13 @@ const Field: React.FC<FieldProps> = ({ id, label, hint, value, error, decimal, o
           {hint}
         </p>
       ) : (
-        <div className="mb-1.5" />
+        <>
+          {/* Keeps the input level with a neighbour that has a hint (two columns from sm up). */}
+          <p aria-hidden="true" className="invisible mt-0.5 mb-1.5 hidden text-sm sm:block">
+            &nbsp;
+          </p>
+          <div className="mb-1.5 sm:hidden" />
+        </>
       )}
       <input
         id={id}
