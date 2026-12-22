@@ -38,6 +38,11 @@ In that case `next build` did not run and the old container stays live.
   `seed-assets/vision`. The Docker build context includes these folders.
 - Uploads keep their file name. A changed picture needs a new file name.
 - Do not start Payload in dev mode against the production database. It writes a `dev` row.
+- The schema must not depend on environment variables. Coolify builds with `GCS_BUCKET`, which
+  turns on the storage plugin. `@payloadcms/storage-gcs` 3.97 then adds `media._objectKey`
+  (issue #102). Define such fields in the collection itself, so that a migration created
+  without the bucket has them too. `scripts/release/schema-env-check.sh` checks this. It runs
+  in the GitHub Action and in step 0 of the pre-merge check.
 
 ## Add a content migration
 
@@ -69,7 +74,9 @@ scripts/release/check.sh --base=origin/master --head=HEAD --fresh-backup --smoke
 - The base worktree migrates a new database at the production commit and restores the backup
   with the same IDs (`scripts/prod-copy/restore.ts`).
 - The Docker build of the head commit runs as in Coolify: `git archive`, BuildKit secrets,
-  `--network host`, no cache for the builder stage.
+  `--network host`, no cache for the builder stage, and `GCS_BUCKET=check-placeholder-bucket`
+  (storage plugin on, no credentials, no access to a bucket). With `--seed` the bucket is
+  empty, because content migrations would upload files. `CHECK_GCS_BUCKET` overrides it.
 - After the build, every schema and content migration of the head must be in the database.
 - `--smoke` starts the image and requests the main pages.
 - `scripts/prod-copy/compare.ts` compares the text of a copy with the live site.

@@ -31,6 +31,7 @@ import * as migration_20261211_190000_header_submenu_data from './20261211_19000
 import * as migration_20261213_232701_content_migrations from './20261213_232701_content_migrations';
 import * as migration_20261216_132704_plan_comparison_addon from './20261216_132704_plan_comparison_addon';
 import * as migration_20261222_113418_payload_3_97 from './20261222_113418_payload_3_97';
+import * as migration_20261222_122353_media_objectkey from './20261222_122353_media_objectkey';
 
 export const migrations = [
   {
@@ -196,6 +197,11 @@ export const migrations = [
   {
     up: migration_20261222_113418_payload_3_97.up,
     down: migration_20261222_113418_payload_3_97.down,
-    name: '20261222_113418_payload_3_97'
+    name: '20261222_113418_payload_3_97',
+  },
+  {
+    up: migration_20261222_122353_media_objectkey.up,
+    down: migration_20261222_122353_media_objectkey.down,
+    name: '20261222_122353_media_objectkey'
   },
 ];

@@ -21,6 +21,13 @@
 #   CHECK_DB_HOST       host of that Postgres as seen from the Docker build
 #                       (colima: 192.168.5.2, Docker Desktop: host.docker.internal, CI: localhost)
 #   DOCKER_CONTEXT      as usual (for example colima-build). The script never switches it.
+#   CHECK_GCS_BUCKET    bucket name for the build. Coolify builds with GCS_BUCKET, which turns on
+#                       the storage plugin and its media fields (issue #102), so the check does
+#                       the same with check-placeholder-bucket. The build only computes URLs from
+#                       the name and never connects to the bucket. A content migration that
+#                       uploads a file needs GCS_CREDENTIALS, so with --seed (every content
+#                       migration runs) the default is empty: plugin off. schema-env-check.sh
+#                       covers the schema in that case.
 set -euo pipefail
 
 BASE=origin/master HEAD_REF=HEAD BACKUP= FRESH=0 SEED=0 SMOKE=0 KEEP=0
@@ -68,6 +75,14 @@ cleanup() {
 trap cleanup EXIT
 
 say "base $BASE ($BASE_SHA), head $HEAD_REF ($HEAD_SHA), database $DB"
+
+# Schema in every build environment (issue #102). Needs node_modules of head in this checkout.
+if [ "$HEAD_SHA" = "$(git -C "$REPO" rev-parse HEAD)" ] && [ -d "$REPO/node_modules" ]; then
+  say "0/4 schema with and without GCS_BUCKET"
+  "$REPO/scripts/release/schema-env-check.sh"
+else
+  echo "[check] WARNING: schema-env-check skipped (head is not this checkout or no node_modules)"
+fi
 psql "$ADMIN_URL" -qc "create database $DB"
 
 say "1/4 production copy at base"
@@ -88,7 +103,9 @@ fi
 psql "$DB_URL_LOCAL" -qc "delete from payload_migrations where batch = -1"
 
 say "2/4 Docker build of head as in Coolify"
-export DATABASE_URL=$DB_URL_DOCKER GCS_BUCKET= CONTENT_MIGRATIONS_ALLOW_MISSING=$SEED
+DEFAULT_BUCKET=check-placeholder-bucket; [ $SEED = 0 ] || DEFAULT_BUCKET=
+export DATABASE_URL=$DB_URL_DOCKER GCS_BUCKET=${CHECK_GCS_BUCKET-$DEFAULT_BUCKET} CONTENT_MIGRATIONS_ALLOW_MISSING=$SEED
+[ -n "$GCS_BUCKET" ] || echo "[check] WARNING: build without GCS_BUCKET, unlike Coolify (storage plugin off)"
 [ $SEED = 1 ] || CONTENT_MIGRATIONS_ALLOW_MISSING=
 git -C "$REPO" archive --format=tar "$HEAD_SHA" | docker buildx build --progress=plain --network host \
   --secret id=DATABASE_URL,env=DATABASE_URL --secret id=PAYLOAD_SECRET,env=PAYLOAD_SECRET \

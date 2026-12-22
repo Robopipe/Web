@@ -47,6 +47,10 @@ jobs:
       - run: npm install -g pnpm@10.24.0
       - name: Schema migrations are SQL only
         run: node scripts/deploy/migrate.mjs --lint
+      - name: Install dependencies of head
+        run: pnpm install --frozen-lockfile
+      - name: Schema is the same with and without GCS_BUCKET (issue #102)
+        run: scripts/release/schema-env-check.sh
       - name: Coolify deploy on a production copy
         run: |
           if [ -n "$SEED_REMOTE_EMAIL" ]; then
