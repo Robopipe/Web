@@ -154,7 +154,7 @@
     "note": "Note"
   },
   "scrapCalculator": {
-    "title": "Scrap rate calculator",
+    "title": "Scrap rate and PPM calculator",
     "intro": "Enter the pieces produced and the scrap for the same period. Your browser does the calculation and sends nothing.",
     "produced": "Total pieces produced",
     "producedHint": "Good pieces and scrap",
@@ -174,6 +174,8 @@
     "empty": "Enter the pieces produced and the scrap.",
     "invalid": "Correct the input.",
     "costEmpty": "Enter the cost per scrap piece and the pieces per year.",
+    "inputs": "Inputs",
+    "webVersion": "The interactive calculator is in the web version of the article:",
     "errors": {
       "notNumber": "Enter a number.",
       "negative": "The number cannot be negative.",

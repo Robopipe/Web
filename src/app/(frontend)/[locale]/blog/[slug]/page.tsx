@@ -14,7 +14,7 @@ import { RichText } from '@/components/RichText'
 import { Chip } from '@/components/ui'
 import { locales, type Locale } from '@/i18n/routing'
 import { checkedParams } from '@/lib/checkedParams'
-import { blogPostingLd, breadcrumbLd } from '@/lib/jsonLd'
+import { blogPostingLd, breadcrumbLd, faqPageLd, faqsFromPostContent } from '@/lib/jsonLd'
 import { buildMeta } from '@/lib/meta'
 import { localizedPaths, pathFor } from '@/lib/paths'
 import {
@@ -111,6 +111,7 @@ export default async function PostPage({ params }: Props) {
       { name: tBlog('title'), path: `/${locale}/blog` },
       { name: post.title, path },
     ]),
+    faqPageLd(faqsFromPostContent(post.content)),
   ]
 
   return (

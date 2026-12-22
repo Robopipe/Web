@@ -1,3 +1,5 @@
+import cs from '@/i18n/messages/cs.json'
+import en from '@/i18n/messages/en.json'
 import type { Locale } from '@/i18n/routing'
 
 import { absoluteUrl, pathFor, type PreviewCollection } from '../paths'
@@ -6,6 +8,7 @@ import { absoluteUrl, pathFor, type PreviewCollection } from '../paths'
  * Lexical rich text to markdown for the markdown version of pages (issue #73).
  * Covers the nodes the site uses: paragraphs, headings, lists, quotes, links,
  * tables, uploads, line breaks and horizontal rules. Unknown nodes give their text.
+ * The scrap rate calculator block gives a short summary with its formulas.
  */
 type LexicalNode = {
   type?: string
@@ -73,7 +76,10 @@ const linkHref = (node: LexicalNode, locale: Locale): string | null => {
   return absoluteHref(fields.url ?? node.url)
 }
 
-type Ctx = { locale: Locale }
+/** `path` is the page of the rich text. Blocks that link to the web version use it. */
+type Ctx = { locale: Locale; path?: string | null }
+
+const MESSAGES = { cs, en } as const
 
 const inline = (nodes: LexicalNode[] | undefined, ctx: Ctx): string =>
   (nodes ?? []).map((node) => inlineNode(node, ctx)).join('')
@@ -152,6 +158,45 @@ const upload = (node: LexicalNode): string => {
   return media.mimeType?.startsWith('image/') ? `![${alt}](${url})` : `[${alt || url}](${url})`
 }
 
+/**
+ * The scrap rate calculator (issue #84) runs in the browser. The markdown version
+ * lists its inputs and its formulas (src/lib/scrapRate.ts) with the labels of the
+ * page language, and links to the web version (issue #93).
+ */
+const scrapRateCalculator = (ctx: Ctx): string => {
+  const t = MESSAGES[ctx.locale].scrapCalculator
+  const lower = (text: string) => text.charAt(0).toLocaleLowerCase(ctx.locale) + text.slice(1)
+  const million = new Intl.NumberFormat(ctx.locale).format(1_000_000)
+  const share = `${lower(t.scrap)} / ${lower(t.produced)}`
+  const inputs = [
+    `- ${t.produced}: ${lower(t.producedHint)}`,
+    `- ${t.scrap}: ${lower(t.scrapHint)}`,
+    `- ${t.costPerScrap}: ${lower(t.costPerScrapHint)}`,
+    `- ${t.annualPieces}`,
+  ]
+  const results = [
+    `- ${t.scrapRate} (%) = ${share} × 100`,
+    `- ${t.ppm} = ${share} × ${million}, ${lower(t.ppmHint)}`,
+    `- ${t.yield} (%) = 100 − ${lower(t.scrapRate)} (%), ${lower(t.yieldHint)}`,
+    `- ${t.annualCost} = ${lower(t.annualPieces)} × ${share} × ${lower(t.costPerScrap)}`,
+  ]
+  const href = ctx.path ? absoluteUrl(ctx.path) : null
+  return [
+    `### ${t.title}`,
+    `${t.inputs}:`,
+    inputs.join('\n'),
+    `${t.results}:`,
+    results.join('\n'),
+    href ? `${t.webVersion} [${href}](${href})` : t.webVersion.replace(/:$/, '.'),
+  ].join('\n\n')
+}
+
+/** Lexical blocks (`BlocksFeature`). Blocks without a markdown form give nothing. */
+const lexicalBlock = (node: LexicalNode, ctx: Ctx): string => {
+  const fields = node.fields as { blockType?: string } | null | undefined
+  return fields?.blockType === 'scrapRateCalculator' ? scrapRateCalculator(ctx) : ''
+}
+
 const block = (node: LexicalNode, ctx: Ctx): string => {
   switch (node.type) {
     case 'heading': {
@@ -174,6 +219,8 @@ const block = (node: LexicalNode, ctx: Ctx): string => {
       return table(node, ctx)
     case 'upload':
       return upload(node)
+    case 'block':
+      return lexicalBlock(node, ctx)
     default:
       return node.children ? blocks(node.children, ctx) : inlineNode(node, ctx).trim()
   }
@@ -185,8 +232,12 @@ const blocks = (nodes: LexicalNode[], ctx: Ctx): string =>
     .filter(Boolean)
     .join('\n\n')
 
-export const lexicalToMarkdown = (state: LexicalState | unknown, locale: Locale): string => {
+export const lexicalToMarkdown = (
+  state: LexicalState | unknown,
+  locale: Locale,
+  options: { path?: string | null } = {},
+): string => {
   const root = (state as LexicalState)?.root
   if (!root?.children) return ''
-  return blocks(root.children, { locale })
+  return blocks(root.children, { locale, path: options.path })
 }

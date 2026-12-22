@@ -1,5 +1,7 @@
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 
+import cs from '@/i18n/messages/cs.json'
+import en from '@/i18n/messages/en.json'
 import type { Locale } from '@/i18n/routing'
 import type {
   CaseStudy,
@@ -278,10 +280,10 @@ export const blogPostingLd = (post: Post, locale: Locale, path: string): JsonLdO
     '@context': CONTEXT,
     '@type': 'BlogPosting',
     headline: post.title,
-    description: post.excerpt,
+    description: post.seo?.description || post.excerpt,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
-    image: ogImageUrl(post.heroImage),
+    image: ogImageUrl(post.seo?.image) ?? ogImageUrl(post.heroImage),
     author: authors.map((author) => ({ '@type': 'Person', name: author.name })),
     publisher: organizationRef,
     inLanguage: IN_LANGUAGE[locale],
@@ -339,6 +341,60 @@ export const faqsFromLayout = (layout: Page['layout'] | null | undefined): FaqIt
     }
   }
   return [...seen.values()]
+}
+
+type LexicalNode = { type?: string; tag?: string; text?: string; children?: LexicalNode[] }
+
+const nodeText = (node: LexicalNode): string =>
+  (node.text ?? '') + (node.children ?? []).map(nodeText).join('')
+
+const headingLevel = (node: LexicalNode): number | null =>
+  node.type === 'heading' ? Number(String(node.tag ?? 'h2').replace('h', '')) || 2 : null
+
+/** h2 titles of the FAQ section of a post, compared in lower case without a final colon. */
+const FAQ_HEADINGS = new Set(
+  [cs.caseStudies.faq, en.caseStudies.faq, 'Často kladené otázky', 'FAQ', 'FAQs'].map((title) =>
+    title.toLowerCase(),
+  ),
+)
+const isFaqHeading = (node: LexicalNode): boolean =>
+  FAQ_HEADINGS.has(nodeText(node).trim().replace(/:$/, '').trim().toLowerCase())
+
+/**
+ * Questions of a blog post for FAQPage (issue #93). Posts have no FAQ field: the
+ * questions are the h3 headings in the h2 section "Časté otázky" / "Frequently asked
+ * questions", the answer is the text below each h3 up to the next h3 or h2.
+ * Blocks and uploads are not part of an answer. A question without text is left out.
+ */
+export const faqsFromPostContent = (content: Post['content'] | null | undefined): FaqItem[] => {
+  const nodes = ((content as { root?: LexicalNode } | null)?.root?.children ?? []) as LexicalNode[]
+  const faqs: FaqItem[] = []
+  let inFaq = false
+  let current: { question: string; nodes: LexicalNode[] } | null = null
+  const flush = () => {
+    if (!current) return
+    const answer = { root: { type: 'root', children: current.nodes } } as unknown as Faq['answer']
+    const text = current.nodes.map(nodeText).join('').trim()
+    if (current.question && text)
+      faqs.push({ id: faqs.length + 1, question: current.question, answer })
+    current = null
+  }
+  for (const node of nodes) {
+    const level = headingLevel(node)
+    if (level !== null && level <= 2) {
+      flush()
+      inFaq = level === 2 && isFaqHeading(node)
+    } else if (!inFaq) {
+      continue
+    } else if (level === 3) {
+      flush()
+      current = { question: nodeText(node).trim(), nodes: [] }
+    } else if (current && node.type !== 'block' && node.type !== 'upload') {
+      current.nodes.push(node)
+    }
+  }
+  flush()
+  return faqs
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
