@@ -96,6 +96,9 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   // No `X-Powered-By: Next.js, Payload` header (withPayload respects this flag too).
   poweredByHeader: false,
+  // Traefik (Coolify) compresses responses with brotli, zstd or gzip (compress middleware set
+  // 2026-12-22). Next.js must not gzip first, or the proxy passes gzip through unchanged.
+  compress: false,
   images: {
     // Keep optimised images for 30 days, not only for the source's max-age (issue #30).
     // A file replaced under the same name can show the old variant until then.
