@@ -100,6 +100,9 @@ const nextConfig: NextConfig = {
   // 2026-12-22). Next.js must not gzip first, or the proxy passes gzip through unchanged.
   compress: false,
   images: {
+    // AVIF first, WebP for browsers without AVIF (perf audit 2026-12-21, issue 5). AVIF costs
+    // more CPU on the first request of each size. The .next/cache volume keeps the result.
+    formats: ['image/avif', 'image/webp'],
     // Keep optimised images for 30 days, not only for the source's max-age (issue #30).
     // A file replaced under the same name can show the old variant until then.
     minimumCacheTTL: 60 * 60 * 24 * 30,
