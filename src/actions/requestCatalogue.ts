@@ -35,9 +35,9 @@ export type CatalogueFormState = {
 
 // Own limiter: catalogue requests do not use up the inquiry form limit.
 const isRateLimited = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 5 })
-// Second limit by recipient (issue #69, S2). A client can set `X-Forwarded-For` itself and so
-// get past the IP limit. This limit does not use the IP: one address gets at most 3 catalogue
-// emails in an hour, so nobody can flood a stranger's mailbox from web@robopipe.io.
+// Second limit by recipient (issue #69, S2). It does not use the IP: one address gets at most
+// 3 catalogue emails in an hour, so nobody can flood a stranger's mailbox from web@robopipe.io,
+// also not from many IP addresses.
 const isRecipientLimited = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 3 })
 
 /**

@@ -4,6 +4,8 @@ import createNextIntlPlugin from 'next-intl/plugin'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { securityHeaders } from './src/lib/securityHeaders'
+
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
@@ -92,6 +94,8 @@ const iconHeaders = iconPaths.map((source) => ({
 const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image (see Dockerfile).
   output: 'standalone',
+  // No `X-Powered-By: Next.js, Payload` header (withPayload respects this flag too).
+  poweredByHeader: false,
   images: {
     // Keep optimised images for 30 days, not only for the source's max-age (issue #30).
     // A file replaced under the same name can show the old variant until then.
@@ -121,7 +125,7 @@ const nextConfig: NextConfig = {
     { source: '/apple-touch-icon.png', destination: '/apple-icon.png' },
     { source: '/apple-touch-icon-precomposed.png', destination: '/apple-icon.png' },
   ],
-  headers: async () => iconHeaders,
+  headers: async () => [{ source: '/:path*', headers: securityHeaders }, ...iconHeaders],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

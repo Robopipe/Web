@@ -5,7 +5,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { LOCALE_COOKIE, routing } from './i18n/routing'
 import { localeFromAcceptLanguage } from './lib/acceptLanguage'
 import { blogPageRedirect } from './lib/blogPageRedirect'
+import { KNOWN_PATHS_ROUTE, type KnownPaths } from './lib/knownPaths'
 import { htmlPathOfMarkdown, prefersMarkdown } from './lib/markdown/negotiate'
+import { createNotFoundGate } from './lib/notFoundGate'
 
 // Locale detection order: an explicit path prefix always wins. On the root `/`,
 // a stored choice (NEXT_LOCALE, written only when the visitor picks a language
@@ -57,11 +59,45 @@ const markdownRewrite = (request: NextRequest): NextResponse | undefined => {
   return NextResponse.rewrite(url)
 }
 
-export default function proxy(request: NextRequest) {
+const notFoundGate = createNotFoundGate()
+// Next.js sets this cookie in draft mode. Drafts are not in the index of known paths.
+const DRAFT_COOKIE = '__prerender_bypass'
+const KNOWN_PATHS_TIMEOUT_MS = 2_000
+
+/**
+ * Unknown document path (audit 2026-12-21): rewrite to the one shared 404 path, so the page
+ * runs no per-slug queries and the cache gets no new entry. See `src/lib/knownPaths.ts`.
+ */
+const notFoundRewriteOf = async (request: NextRequest): Promise<NextResponse | undefined> => {
+  const { pathname } = request.nextUrl
+  if (!/^\/(?:cs|en)\/./.test(pathname) || request.cookies.has(DRAFT_COOKIE)) return undefined
+  // The app itself serves the index. In the Docker image PORT is set and the server listens
+  // on all interfaces, so the request does not leave the container.
+  const origin = process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : request.nextUrl.origin
+  const load = async (): Promise<KnownPaths> => {
+    const res = await fetch(`${origin}${KNOWN_PATHS_ROUTE}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(KNOWN_PATHS_TIMEOUT_MS),
+    })
+    if (!res.ok) throw new Error(`known paths: HTTP ${res.status}`)
+    return (await res.json()) as KnownPaths
+  }
+  const target = await notFoundGate(pathname, load)
+  if (!target) return undefined
+  const url = request.nextUrl.clone()
+  url.pathname = target
+  return NextResponse.rewrite(url)
+}
+
+export default async function proxy(request: NextRequest) {
   const markdown = markdownRewrite(request)
   if (markdown) return markdown
 
-  const response = rootRedirect(request) ?? blogPageRedirect(request) ?? intlMiddleware(request)
+  const response =
+    (await notFoundRewriteOf(request)) ??
+    rootRedirect(request) ??
+    blogPageRedirect(request) ??
+    intlMiddleware(request)
 
   const country = request.headers.get(GEO_HEADER)
   const isNewCountry = country && request.cookies.get(GEO_COOKIE)?.value !== country

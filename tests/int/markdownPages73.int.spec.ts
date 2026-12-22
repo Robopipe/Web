@@ -63,21 +63,21 @@ describe('proxy', () => {
       }),
     )
 
-  it('rewrites /cs/cenik.md to the markdown route', () => {
-    const res = run('/cs/cenik.md')
+  it('rewrites /cs/cenik.md to the markdown route', async () => {
+    const res = await run('/cs/cenik.md')
     expect(res.headers.get('x-middleware-rewrite')).toBe('http://localhost/markdown/cs/cenik')
   })
 
-  it('rewrites a page with Accept: text/markdown and keeps HTML for browsers', () => {
-    expect(run('/en/pricing', 'text/markdown').headers.get('x-middleware-rewrite')).toBe(
+  it('rewrites a page with Accept: text/markdown and keeps HTML for browsers', async () => {
+    expect((await run('/en/pricing', 'text/markdown')).headers.get('x-middleware-rewrite')).toBe(
       'http://localhost/markdown/en/pricing',
     )
-    const html = run('/en/pricing', 'text/html,*/*;q=0.8')
+    const html = await run('/en/pricing', 'text/html,*/*;q=0.8')
     expect(html.headers.get('x-middleware-rewrite')).toBeNull()
   })
 
-  it('does not send a markdown request for / to markdown, the root redirect stays', () => {
-    const res = run('/', 'text/markdown')
+  it('does not send a markdown request for / to markdown, the root redirect stays', async () => {
+    const res = await run('/', 'text/markdown')
     expect(res.headers.get('x-middleware-rewrite')).toBeNull()
   })
 })
