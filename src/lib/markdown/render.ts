@@ -387,7 +387,9 @@ export const postMarkdown = (post: Post, locale: Locale): string => {
     heading(1, post.title),
     byline ? `_${byline}_` : null,
     post.excerpt,
-    lexicalToMarkdown(post.content, locale),
+    lexicalToMarkdown(post.content, locale, {
+      path: post.slug ? pathFor('posts', post.slug, locale) : null,
+    }),
   )
 }
 

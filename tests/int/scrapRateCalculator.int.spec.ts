@@ -211,13 +211,15 @@ describe('calculator block in rich text', () => {
   it('renders the calculator between the paragraphs, in the language of the page', () => {
     const csHtml = render('cs')
     expect(csHtml).toContain('data-scrap-calculator')
-    expect(csHtml).toContain('Kalkulačka zmetkovitosti')
-    expect(csHtml).toContain('Náklad na jeden zmetek (Kč)')
+    expect(csHtml).toContain('Kalkulačka zmetkovitosti a PPM')
+    expect(csHtml).toContain('Náklady na jeden zmetek (Kč)')
+    expect(csHtml).toContain('Výtěžnost')
+    expect(csHtml).not.toContain('>Dobré kusy<')
     expect(csHtml.indexOf('Before.')).toBeLessThan(csHtml.indexOf('data-scrap-calculator'))
     expect(csHtml.indexOf('data-scrap-calculator')).toBeLessThan(csHtml.indexOf('After.'))
 
     const enHtml = render('en')
-    expect(enHtml).toContain('Scrap rate calculator')
+    expect(enHtml).toContain('Scrap rate and PPM calculator')
     expect(enHtml).toContain('Cost per scrap piece (EUR)')
   })
 
@@ -229,7 +231,32 @@ describe('calculator block in rich text', () => {
     expect(html).toContain('aria-live="polite"')
   })
 
-  it('leaves the block out of the markdown version of the post', () => {
-    expect(lexicalToMarkdown(state, 'cs')).toBe('Before.\n\nAfter.')
+  it('lists the calculator in the markdown version of the post (issue #93)', () => {
+    const md = lexicalToMarkdown(state, 'cs', { path: '/cs/blog/clanek' })
+    expect(md.startsWith('Before.\n\n### Kalkulačka zmetkovitosti a PPM\n\n')).toBe(true)
+    expect(md.endsWith('\n\nAfter.')).toBe(true)
+    expect(md).toContain('- Vyrobené kusy celkem: dobré kusy i zmetky')
+    expect(md).toContain('- Zmetkovitost (%) = zmetky / vyrobené kusy celkem × 100')
+    expect(md).toContain(`- PPM = zmetky / vyrobené kusy celkem × 1${NBSP}000${NBSP}000`)
+    expect(md).toContain('- Výtěžnost (%) = 100 − zmetkovitost (%), podíl dobrých kusů')
+    expect(md).toContain(
+      '- Roční náklady na zmetky = vyrobené kusy za rok × zmetky / vyrobené kusy celkem × náklady na jeden zmetek (Kč)',
+    )
+    expect(md).toMatch(
+      /Interaktivní kalkulačka je ve webové verzi článku: \[https?:\/\/[^\]]+\/cs\/blog\/clanek\]\(https?:\/\/[^)]+\/cs\/blog\/clanek\)/,
+    )
+
+    const enMd = lexicalToMarkdown(state, 'en', { path: '/en/blog/post' })
+    expect(enMd).toContain('### Scrap rate and PPM calculator')
+    expect(enMd).toContain('- Scrap rate (%) = scrap pieces / total pieces produced × 100')
+    expect(enMd).toContain('- PPM = scrap pieces / total pieces produced × 1,000,000')
+    expect(enMd).toContain('- Yield (%) = 100 − scrap rate (%), share of good pieces')
+    expect(enMd).toMatch(/The interactive calculator is in the web version of the article: \[/)
+  })
+
+  it('ends the markdown summary with a sentence when the page path is unknown', () => {
+    const md = lexicalToMarkdown(state, 'cs')
+    expect(md).toContain('Interaktivní kalkulačka je ve webové verzi článku.')
+    expect(md).not.toContain('](')
   })
 })
