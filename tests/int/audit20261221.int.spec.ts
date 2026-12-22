@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 import { NextRequest } from 'next/server'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -144,6 +145,7 @@ describe('notFoundRewrite', () => {
       '/cs/home',
       `/cs/${NOT_FOUND_SLUG}`,
       '/cs/blog/page/2',
+      '/cs/blog/rss.xml',
       '/cs/a/b',
       '/cs/a/b/c',
       '/de/foo',
@@ -227,11 +229,14 @@ describe('proxy with the known-path index', () => {
       new Response(JSON.stringify(KNOWN), { headers: { 'content-type': 'application/json' } }),
   )
   let proxy: (request: NextRequest) => Promise<Response>
+  let proxyConfig: { matcher: string[] }
 
   beforeAll(async () => {
     vi.stubGlobal('fetch', fetchMock)
     vi.resetModules()
-    proxy = (await import('@/proxy')).default
+    const proxyModule = await import('@/proxy')
+    proxy = proxyModule.default
+    proxyConfig = proxyModule.config
   })
   afterAll(() => {
     vi.unstubAllGlobals()
@@ -259,5 +264,39 @@ describe('proxy with the known-path index', () => {
   it('does not check paths in draft mode (drafts are not in the index)', async () => {
     const res = await run('/cs/koncept-stranky', '__prerender_bypass=1')
     expect(res.headers.get('x-middleware-rewrite')).toBeNull()
+  })
+
+  it('sends unknown paths with a dot to the shared 404 path too', async () => {
+    for (const path of ['/en/.env.bak', '/cs/wp-login.php', '/cs/blog/x.php']) {
+      const res = await run(path)
+      expect(res.headers.get('x-middleware-rewrite'), path).toMatch(
+        new RegExp(`/(cs|en)/${NOT_FOUND_SLUG}$`),
+      )
+    }
+  })
+
+  it('lets the RSS route and markdown versions through as before', async () => {
+    const rss = await run('/cs/blog/rss.xml')
+    expect(rss.headers.get('x-middleware-rewrite')).toBeNull()
+    expect(rss.headers.get('x-middleware-next')).toBe('1')
+    const md = await run('/cs/cenik.md')
+    expect(md.headers.get('x-middleware-rewrite')).toBe('http://localhost/markdown/cs/cenik')
+    const unknownMd = await run('/cs/neznama.md')
+    expect(unknownMd.headers.get('x-middleware-rewrite')).toBe(
+      'http://localhost/markdown/cs/neznama',
+    )
+  })
+
+  it('the matcher sends document paths with a dot to the proxy, static files not', () => {
+    const matches = (url: string) => unstable_doesMiddlewareMatch({ config: proxyConfig, url })
+    expect(matches('/en/.env.bak')).toBe(true)
+    expect(matches('/cs/wp-login.php')).toBe(true)
+    expect(matches('/cs/blog/x.php')).toBe(true)
+    expect(matches('/cs/cenik')).toBe(true)
+    expect(matches('/logo.svg')).toBe(false)
+    expect(matches('/api/known-paths')).toBe(false)
+    expect(matches('/admin')).toBe(false)
+    expect(matches('/_next/static/chunks/a.js')).toBe(false)
+    expect(matches('/cs/a/b.c')).toBe(false)
   })
 })

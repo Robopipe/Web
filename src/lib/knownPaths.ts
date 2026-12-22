@@ -82,6 +82,8 @@ export const notFoundRewrite = (pathname: string, index: KnownPathsIndex): strin
   const slug = decode(rawSlug)
   if (!slug) return null
   if (section === 'blog') {
+    // /{locale}/blog/rss.xml is a route of its own.
+    if (slug === 'rss.xml') return null
     return index.posts.has(slug) ? null : shared
   }
   if (section === 'case-studies') {

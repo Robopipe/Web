@@ -63,6 +63,8 @@ const notFoundGate = createNotFoundGate()
 // Next.js sets this cookie in draft mode. Drafts are not in the index of known paths.
 const DRAFT_COOKIE = '__prerender_bypass'
 const KNOWN_PATHS_TIMEOUT_MS = 2_000
+/** Last segment has a dot: `/en/.env.bak`, `/cs/wp-login.php`, `/cs/blog/rss.xml`. */
+const DOTTED_PATH = /\.[^/]*$/
 
 /**
  * Unknown document path (audit 2026-12-21): rewrite to the one shared 404 path, so the page
@@ -70,7 +72,8 @@ const KNOWN_PATHS_TIMEOUT_MS = 2_000
  */
 const notFoundRewriteOf = async (request: NextRequest): Promise<NextResponse | undefined> => {
   const { pathname } = request.nextUrl
-  if (!/^\/(?:cs|en)\/./.test(pathname) || request.cookies.has(DRAFT_COOKIE)) return undefined
+  if (!/^\/(?:cs|en)\/./.test(pathname) || pathname.endsWith('.md')) return undefined
+  if (request.cookies.has(DRAFT_COOKIE)) return undefined
   // The app itself serves the index. In the Docker image PORT is set and the server listens
   // on all interfaces, so the request does not leave the container.
   const origin = process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : request.nextUrl.origin
@@ -93,11 +96,13 @@ export default async function proxy(request: NextRequest) {
   const markdown = markdownRewrite(request)
   if (markdown) return markdown
 
-  const response =
-    (await notFoundRewriteOf(request)) ??
-    rootRedirect(request) ??
-    blogPageRedirect(request) ??
-    intlMiddleware(request)
+  const notFound = await notFoundRewriteOf(request)
+  if (notFound) return notFound
+  // A path with a dot reaches the proxy only for the check above (third matcher entry).
+  // Otherwise it runs as before, without the locale middleware.
+  if (DOTTED_PATH.test(request.nextUrl.pathname)) return NextResponse.next()
+
+  const response = rootRedirect(request) ?? blogPageRedirect(request) ?? intlMiddleware(request)
 
   const country = request.headers.get(GEO_HEADER)
   const isNewCountry = country && request.cookies.get(GEO_COOKIE)?.value !== country
@@ -112,5 +117,11 @@ export default async function proxy(request: NextRequest) {
 export const config = {
   // Exclude Payload admin/API, Next internals, draft-preview routes (/next/*),
   // media files and static assets. The `.md` paths are the markdown versions of pages.
-  matcher: ['/((?!api|admin|next|_next|media|.*\\..*).*)', '/((?:cs|en)(?:/[^.]*)?\\.md)'],
+  // The third entry lets the 404 check see document paths with a dot (bot scans such as
+  // /en/.env.bak), which would otherwise each render the page and add a cache entry.
+  matcher: [
+    '/((?!api|admin|next|_next|media|.*\\..*).*)',
+    '/((?:cs|en)(?:/[^.]*)?\\.md)',
+    '/((?:cs|en)/(?:(?:blog|case-studies)/)?[^/]*\\.[^/]*)',
+  ],
 }
