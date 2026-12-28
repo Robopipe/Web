@@ -212,7 +212,7 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
         ref={panelRef}
         id={entry.id}
         hidden={!open}
-        className="absolute left-0 top-full z-50 mt-3.5 w-[min(760px,calc(100vw-2rem))] rounded-md bg-white p-6 shadow-popup before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:content-['']"
+        className="absolute left-0 top-full z-50 mt-3.5 w-[min(760px,calc(100vw-2rem))] rounded-md border border-border-12 bg-white p-6 before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:content-['']"
       >
         <div className="flex gap-8">
           {entry.groups.map((group, g) => {

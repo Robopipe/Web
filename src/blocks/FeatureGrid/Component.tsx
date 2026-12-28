@@ -72,7 +72,7 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
                       sizes={columnSizes[columns ?? '3']}
                       className={
                         framed
-                          ? 'max-h-full w-auto max-w-full rounded-[6px] shadow-lift sm:max-w-[90%]'
+                          ? 'max-h-full w-auto max-w-full rounded-sm sm:max-w-[90%]'
                           : 'h-full w-full object-cover'
                       }
                     />

@@ -14,7 +14,7 @@ import { privacyPath } from '@/lib/paths'
 const initialState: LeadFormState = { status: 'idle' }
 
 const inputClasses =
-  'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-brand-tint'
+  'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint'
 
 const labelClasses = 'mb-1.5 block text-sm font-medium text-text-heading'
 

@@ -21,7 +21,7 @@ const styles = {
     field: '',
     label: 'mb-1.5 block text-sm font-medium text-text-heading',
     input:
-      'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-brand-tint',
+      'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint',
     check: 'text-sm text-text-90',
     notice: 'text-[13px] text-text-55',
     link: 'text-brand-fg underline hover:text-brand-fg-hover',

@@ -17,8 +17,8 @@ type Props = {
 const switchClasses =
   'relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-surface-12 transition-colors ' +
   'before:absolute before:top-0.5 before:left-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white ' +
-  'before:shadow-card before:transition-transform checked:bg-brand checked:before:translate-x-5 ' +
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-tint focus-visible:ring-offset-2 ' +
+  'before:border before:border-border-12 before:transition-transform checked:bg-brand checked:before:translate-x-5 ' +
+  'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-tint ' +
   'disabled:cursor-not-allowed disabled:opacity-60'
 
 type RowProps = {
@@ -74,7 +74,7 @@ export const CookieSettingsDialog: React.FC<Props> = ({ choice, onSave, onAccept
       ref={dialogRef}
       aria-labelledby="cookie-settings-title"
       onClose={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-md bg-white p-6 text-text-90 shadow-popup backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-md border border-border-12 bg-white p-6 text-text-90 backdrop:bg-black/40"
     >
       <h2 id="cookie-settings-title" className="text-xl leading-7 font-semibold text-text-heading">
         {t('dialogTitle')}

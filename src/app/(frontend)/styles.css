@@ -45,7 +45,15 @@
 
   /* Borders */
   --color-border-5: rgba(0, 0, 0, 0.05);
-  --color-border-12: rgba(0, 0, 0, 0.12);
+  /*
+   * The border grey of cards, fields, tables and floating boxes (issue #106). It also separates
+   * a box from the page, because the site has no shadows. Contrast on white:
+   *   A lighter #ebebeb 1.19:1, B neutral #d6d6d6 1.45:1 (chosen), C darker #bdbdbd 1.88:1.
+   * Before #106: rgba(0, 0, 0, 0.12), about #e0e0e0 on white, 1.32:1.
+   */
+  --color-border-12: #d6d6d6;
+  /* Card border under the pointer: the hover feedback without a shadow. 3.23:1 on white. */
+  --color-border-hover: #8f8f8f;
   --color-border-invert-12: rgba(255, 255, 255, 0.12);
   --color-border-focus: #3f6b00;
 
@@ -55,17 +63,25 @@
   --color-success: rgb(34, 197, 94);
   --color-warning: rgb(188, 178, 18);
 
-  /* Radii */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /*
+   * Radii: half of the design system values (issue #106, a flatter look). The only scale of
+   * the site: Tailwind's default radii (2xl and up) are off. rounded-full stays round.
+   */
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 
-  /* Shadows */
-  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.05);
-  --shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05);
-  --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.1);
+  /*
+   * No shadows (issue #106). The resets also switch off Tailwind's default shadow-*,
+   * drop-shadow-* and inset-shadow-* classes. A box that must stand out from the page gets a
+   * 1 px border (border-border-12), a keyboard focus gets an outline.
+   */
+  --shadow-*: initial;
+  --drop-shadow-*: initial;
+  --inset-shadow-*: initial;
 
   /* Fonts */
   --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
