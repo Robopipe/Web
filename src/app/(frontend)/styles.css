@@ -52,7 +52,11 @@
    */
   --color-text-60: #555555;
   /* 4.7:1 on white, above the WCAG AA 4.5:1 for small text (issue #40). */
-  --color-text-55: rgba(0, 0, 0, 0.55);
+  /*
+   * Small grey text. 0.58 (issue #109, before 0.55): 5.3:1 on white and 5.2:1 on the card
+   * fill #f5f5f5, so small text in a grey card stays above 4.5:1.
+   */
+  --color-text-55: rgba(0, 0, 0, 0.58);
   --color-text-heading: rgb(19, 16, 30);
   --color-text-invert: rgba(255, 255, 255, 0.9);
   --color-text-invert-60: rgba(255, 255, 255, 0.6);

@@ -525,6 +525,16 @@ describe('Code-side details of findings 12 and 13', () => {
     expect((1 + 0.05) / (linear + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('keeps small grey text at 4.5:1 or more on the grey card fill (issue #109)', () => {
+    const css = read('src/app/(frontend)/styles.css')
+    const alpha = Number(css.match(/--color-text-55: rgba\(0, 0, 0, ([\d.]+)\)/)?.[1])
+    const fill = parseInt(css.match(/--color-surface-card: #([0-9a-f]{2})/)?.[1] ?? '', 16)
+    const toLinear = (c: number) => ((c / 255 + 0.055) / 1.055) ** 2.4
+    const text = toLinear((1 - alpha) * fill)
+    const background = toLinear(fill)
+    expect((background + 0.05) / (text + 0.05)).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('answers /apple-touch-icon.png and caches the icons for a day', () => {
     const config = read('next.config.ts')
     expect(config).toContain("{ source: '/apple-touch-icon.png', destination: '/apple-icon.png' }")
