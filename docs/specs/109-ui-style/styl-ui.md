@@ -65,3 +65,38 @@ Surová data: `mereni/ui-com-home.json`, `mereni/ui-com-3-stranky.json`, `mereni
 | 11 | čáry #e5e5e5, časté otázky jako řádky s čarou | |
 | hlavička, patička | hlavička s čarou #e5e5e5, patička zůstává tmavá | tmavá patička je barva značky |
 | focus | viditelný obrys focusu zůstává | ui.com focus nezobrazuje, to je chyba přístupnosti |
+
+## 2. kolo (28. 12. 2026, 23:40)
+
+Filip k 1. kolu: „moc se to netrefilo, pouzivaji tam tenkou sedou linku hodne a vyrazne stiny, chtel bych toho vic prevzit“.
+1. kolo měřilo hlavně obchod store.ui.com. 2. kolo měří produktové stránky ui.com podle šesti Filipových snímků (f1 až f6).
+Měřeno v Chrome (Playwright, `getComputedStyle`), šířka 1440 px. Surová data: `output/robopipe-web/vzhled-ui-2026-12-28/kolo2/mereni/`.
+
+### Naměřené hodnoty
+
+| Prvek | Stránka | ui.com |
+|---|---|---|
+| f1 tabulka parametrů | ui.com/switching | buňka: `border-bottom` a `border-left` 1 px #eef0f1, poslední buňka i `border-right`. První sloupec bez levé linky. Vnitřní okraj buňky 16 × 8 px (první sloupec 16 16 16 8). Hodnota 14 / 16,8 px, #50565e, prostrkání −0,28 px, na střed. Název řádku 14 px / 700 #50565e, ikona 30 × 30 px #212327, mezera 8 px. Zaškrtnutí a pomlčka jsou ikony |
+| f2 dlaždice | ui.com/switching, ui.com/integrations | bílé, radius 8 px, stín `rgba(0,0,0,0.1) 0 0 10px 0`, bez okraje, vnitřní okraj 20 12 24 24 px, výška 240 px, mezera mřížky 20 px (řádky 16 px). Ikona 50 × 50 px, #3b3f45. Název 18 až 21 px / 700, #3b3f45 až #50565e. Kulaté tlačítko 22 × 22 px, radius 50 %, pozadí #3b3f45, bílá šipka 4 × 8 px, 12 px od pravého a dolního okraje |
+| f3 mega menu | ui.com/switching, najetí na „Start Here“ | panel `nav` přes celou šířku (1440 px), bílý, okraj 20 × 16 px, bez stínu. Levý seznam 179 px, položka 16 px / 700, 39 px vysoká, barva #36373c, vybraná #006fff. Linka u vybrané položky 2 px #006fff na pravém okraji seznamu. Svislá dělicí linka 1 px #dee0e3, vpravo okraj 40 px. Karta 182 px, obrázek, název 16 px / 700 #212327, odkaz „Learn More ›“ 13 / 16 px #006fff. Ztmavení `rgba(0,0,0,0.4)`, `backdrop-filter: blur(20px)`, `position: fixed` pod hlavičkou 48 px. Aktivní položka hlavičky: pozadí #f4f5f6, radius 6 px, okraj 7 × 10 px, 14 px, barva #006fff |
+| f4 segmentový přepínač | ui.com/wifi | pruh #f4f5f6, radius 8 px, okraj 2 px. Položka radius 6 px, okraj 4 × 12 px, mezera 6 px, 14 / 20 px / 400. Vybraná: bílá, #006fff. Ostatní #676f79. Stín vybrané položky v computed style není (na snímku je jemný okraj bílé pilulky) |
+| f5 časté otázky | ui.com/camera-security | řádek 60 px, okraj 18 px nahoře a dole, 0 vlevo a vpravo. Otázka h3 18 / 24 px / 700, #212327. Dělicí `hr`: `border-top 1px solid rgba(33,35,39,0.07)`. Šipka dolů 20 × 20 px, #808893. Odpověď 16 / 24 px, #808893 |
+| f6 velký panel | ui.com/integrations | pozadí #f9fafa, radius 16 px, bez okraje. Textový sloupec 400 px, okraj 48 8 8 48 px, mezera 24 px. Štítek: pozadí #dee0e3, radius 4 px, okraj 4 × 6 px, 10 px, #50565e. Nadpis h3 30 px / 700 #212327. Linka pod nadpisem 1 px #dee0e3. Popis 16 / 20 px #676f79. Rámeček parametrů: #f4f5f6, okraj 1 px #e8e8e8, radius 4 px, okraj 8 × 16 px, ikona 32 px, název 14 px / 700 #3b3f45, svislá linka 1 px #dee0e3, hodnoty 14 / 20 px #676f79. Odkaz 14 / 20 px #006fff se šipkou 18 px. Přechod přes fotku: `linear-gradient(to left, rgba(0,0,0,0), #f9f9fa)` a pět vrstev `backdrop-filter: blur(1 až 16px)` s maskou |
+| Hlavička | všechny | 48 px, místo čáry vnitřní stín `rgba(0,0,0,0.05) 0 -1px 0 0 inset` |
+| Šipky karuselu | ui.com/integrations | 44 px, radius 50 %, `rgba(255,255,255,0.8)`, stín `rgba(0,0,0,0.25) 0 0 10px` |
+| Cookie lišta | ui.com | bílá, radius 2,5 px, stín `rgba(0,0,0,0.2) 0 0 18px` |
+
+### Přenos do Robopipe (2. kolo)
+
+| Prvek | Robopipe | Převzato | Jinak a proč |
+|---|---|---|---|
+| Linky | `--color-border-12` #dee0e3, `--color-line` #eef0f1, `--color-border-card` #e6e7e9 | barvy linek ui.com | #e6e7e9 u dlaždice: ui.com dlaždice okraj nemá, linku dělá stín. Filip chce linku vidět |
+| Stíny | `--shadow-tile` `0 0 10px rgba(0,0,0,0.1)` v klidu, `--shadow-float` po najetí a u plovoucích prvků, `--shadow-seg` u vybrané položky přepínače | stín dlaždic ui.com | |
+| f2 dlaždice | `surface-card` (všechny karty), `surface-card-hover`, `tile-arrow` a komponenta `TileArrow` | bílá, radius 8 px, stín, linka, kulaté tlačítko #3b3f45 se šipkou, šedá poznámka vlevo dole, ikona nahoře bez výplně | tlačítko 24 px místo 22 px |
+| f1 tabulka | `spec-table` (srovnání tarifů na ceníku, doplňky pod ním), tabulky v článcích | linky mezi řádky i sloupci, okraj buňky 16 × 8 px, hodnoty 14 px na střed, tučný název řádku, zaškrtnutí a pomlčka jako ikony | ikony u názvů řádků nejsou: Robopipe je u řádků nemá |
+| f3 mega menu | rozbalovací menu „Řešení“ (`Header.tsx`) | panel přes šířku, levý seznam úloh tučně, linka 2 px v barvě značky u vybrané položky, svislá linka #dee0e3, vpravo karty oborů s obrázkem, tučným názvem a šipkou, ztmavení `rgba(0,0,0,0.4)` s `blur(20px)`, otevřená položka hlavičky #f4f5f6 radius 6 px | bez textu „Learn More“ (nový obsah), jen šipka. Odkaz „Všechny obory ›“ pod kartami |
+| f4 přepínač | `seg`, `seg-item`: výběr tarifu nad srovnáním tarifů na telefonu (`TierPicker`, pod 768 px), stránkování blogu | pruh #f4f5f6, radius 8 px, okraj 2 px, bílá pilulka radius 6 px, barva značky | Robopipe neměl žádný přepínač záložek ani variant. Výběr tarifu je nové chování jen na telefonu (místo posunu tabulky do strany). Stránkování se ukáže až při více stránkách blogu. Stín vybrané položky `--shadow-seg` navíc (Filipův snímek ukazuje jemný okraj) |
+| f5 FAQ | `faq-row` (`FAQList`) | řádky s linkou #eef0f1, otázka 18 / 24 px / 700, šipka dolů 20 px #808893, bez rámečků | odpověď v #555555 místo #808893 (kontrast 4,5:1) |
+| f6 panel | `surface-panel`, `panel-rule`, `panel-fade-left/right`, `label-tag` (blok TextMedia vedle obrázku, IndustrySection na /obory, úvodní blok Hero s rozložením vedle sebe, formulář katalogu) | radius 16 px, šedý přechod, linka pod nadpisem, štítek, rámeček s čísly a svislými linkami, odkaz v barvě značky se šipkou, fotka přechází do šedé | stín `--shadow-tile` navíc (Filip chce výrazné stíny). Snímek aplikace v okně se nepřekrývá přechodem |
+| Štítky | `Chip` = `label-tag` | šedý štítek s linkou | 12 px místo 10 px (čitelnost) |
+| Vedlejší tlačítko | obrys 1 px #dee0e3, bílé, po najetí #8f8f8f | tenká šedá linka | |

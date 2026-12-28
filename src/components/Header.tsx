@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/i18n/routing'
 import { isActiveHref, menuLinks, type HeaderNav, type NavEntry, type NavGroup } from '@/lib/nav'
@@ -12,20 +12,26 @@ import { isActiveHref, menuLinks, type HeaderNav, type NavEntry, type NavGroup }
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { MobileNav } from './MobileNav'
 import { Chevron, currentAttr, MenuImage, NavAnchor } from './NavParts'
-import { buttonClasses } from './ui'
+import { buttonClasses, ChevronRight } from './ui'
 
 type Props = {
   nav: HeaderNav
 }
 
 const itemClasses = (active: boolean) =>
-  `flex h-11 items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-[15px] nav-hover xl:px-3 ${
+  `flex h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[15px] nav-hover xl:px-3 ${
     active ? 'font-semibold text-brand-fg' : 'text-text-90'
   }`
 
-const groupTitleClasses = 'mb-2 text-xs font-medium uppercase tracking-[0.08em] text-text-55'
+/** Open item of the header: light fill, radius 6 px, brand colour (ui.com #f4f5f6). */
+const openItemClasses = 'bg-surface-chip text-brand-fg!'
 
-/** Industries: two columns of cards with an image and a name. */
+const groupTitleClasses = 'mb-3 text-xs font-medium uppercase tracking-[0.08em] text-text-55'
+
+/**
+ * Industries: one row of cards with an image, a bold name and a chevron, as the right side of
+ * the mega menu of ui.com (f3, issue #109 round 2).
+ */
 const CardGroup: React.FC<{ group: NavGroup; labelId: string; showImages: boolean }> = ({
   group,
   labelId,
@@ -34,7 +40,7 @@ const CardGroup: React.FC<{ group: NavGroup; labelId: string; showImages: boolea
   const locale = useLocale() as Locale
   const pathname = usePathname()
   return (
-    <ul aria-labelledby={labelId} className="grid grid-cols-2 gap-x-3 gap-y-2">
+    <ul aria-labelledby={labelId} className="grid grid-cols-4 gap-4">
       {group.links.map((link) => {
         const current = currentAttr(link.href, pathname, locale)
         return (
@@ -42,17 +48,21 @@ const CardGroup: React.FC<{ group: NavGroup; labelId: string; showImages: boolea
             <NavAnchor
               link={link}
               current={current}
-              className={`-mx-1.5 flex flex-col gap-2 rounded-sm p-1.5 text-[15px] font-medium leading-snug nav-hover ${
-                current ? 'text-brand-fg' : 'text-text-90'
+              className={`group/card flex flex-col items-center gap-3 rounded-md p-1.5 text-center text-[15px] leading-snug font-bold nav-hover ${
+                current ? 'text-brand-fg' : 'text-text-heading'
               }`}
             >
               <MenuImage
                 image={link.image}
                 show={showImages}
-                sizes="200px"
+                sizes="240px"
                 className="aspect-[16/10] w-full"
               />
-              <span className="flex min-h-6 items-center">{link.label}</span>
+              {/* The chevron stays inline, so it follows the last word of a two-line name. */}
+              <span className="min-h-6">
+                {link.label}
+                <ChevronRight className="ml-0.5 inline-block h-3.5 w-3.5 align-[-2px] text-brand-fg" />
+              </span>
             </NavAnchor>
           </li>
         )
@@ -61,7 +71,10 @@ const CardGroup: React.FC<{ group: NavGroup; labelId: string; showImages: boolea
   )
 }
 
-/** Tasks: a list of plain links. */
+/**
+ * Tasks: the left list of the mega menu (ui.com f3). Bold links. The current link and the link
+ * under the pointer get the brand colour and a 2 px brand line on the dividing line.
+ */
 const ListGroup: React.FC<{ group: NavGroup; labelId: string }> = ({ group, labelId }) => {
   const locale = useLocale() as Locale
   const pathname = usePathname()
@@ -70,12 +83,12 @@ const ListGroup: React.FC<{ group: NavGroup; labelId: string }> = ({ group, labe
       {group.links.map((link) => {
         const current = currentAttr(link.href, pathname, locale)
         return (
-          <li key={link.href} className="border-b border-border-5 last:border-b-0">
+          <li key={link.href}>
             <NavAnchor
               link={link}
               current={current}
-              className={`-mx-2 flex min-h-11 items-center rounded-sm px-2 text-[15px] font-medium nav-hover ${
-                current ? 'text-brand-fg' : 'text-text-90'
+              className={`-mr-px flex min-h-11 items-center border-r-2 py-2 pr-8 text-[15px] leading-snug font-bold transition-colors hover:border-brand-fg hover:text-brand-fg ${
+                current ? 'border-brand-fg text-brand-fg' : 'border-transparent text-text-heading'
               }`}
             />
           </li>
@@ -87,9 +100,6 @@ const ListGroup: React.FC<{ group: NavGroup; labelId: string }> = ({ group, labe
 
 /** Delay before a hover-opened panel closes, so the pointer can cross the gap to the panel. */
 const HOVER_CLOSE_DELAY_MS = 200
-/** Smallest distance between the panel and the edge of the window. */
-const PANEL_EDGE_PX = 16
-
 /** Only a real mouse on a device with hover opens the panel on hover. Touch keeps the click. */
 const isHoverPointer = (event: React.PointerEvent) =>
   event.pointerType === 'mouse' && window.matchMedia('(hover: hover)').matches
@@ -107,7 +117,6 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
   const [opened, setOpened] = useState(false)
   const itemRef = useRef<HTMLLIElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
   /** True when a click or a key opened the panel: then leaving with the mouse does not close it. */
   const pinned = useRef(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -132,24 +141,6 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
   }
 
   useEffect(() => () => clearTimeout(closeTimer.current), [])
-
-  // The panel starts at the left edge of the item. Near the right edge of the window it moves
-  // left so it does not overflow (the centred bar leaves less room on narrow screens).
-  useLayoutEffect(() => {
-    const item = itemRef.current
-    const panel = panelRef.current
-    if (!open || !item || !panel) return
-    const place = () => {
-      const left = item.getBoundingClientRect().left
-      const room = document.documentElement.clientWidth - PANEL_EDGE_PX - left
-      const overflow = panel.offsetWidth - room
-      const shift = overflow > 0 ? Math.min(overflow, left - PANEL_EDGE_PX) : 0
-      panel.style.left = `${-Math.max(shift, 0)}px`
-    }
-    place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -176,7 +167,6 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
   return (
     <li
       ref={itemRef}
-      className="relative"
       onBlur={(event) => {
         const next = event.relatedTarget as Node | null
         if (next && !itemRef.current?.contains(next)) hide()
@@ -202,52 +192,73 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
           if (open && pinned.current) hide()
           else show(true)
         }}
-        className={`${itemClasses(active)} ${open ? 'text-brand-fg!' : ''}`}
+        className={`${itemClasses(active)} ${open ? openItemClasses : ''}`}
       >
         {entry.label}
         <Chevron open={open} />
       </button>
-      {/* The ::before strip covers the gap under the button, so hover does not drop there. */}
+      {/*
+        Mega menu after ui.com (f3, issue #109 round 2): a white panel over the full width
+        under the header (the sticky header is its containing block). Left the list of tasks
+        with a vertical dividing line, right the industry cards. The page under it is blurred
+        and dimmed. The dimming lets the pointer through, so a click on the page closes the
+        menu and leaving the item with the mouse closes it too. The ::before strip covers the
+        gap between the button and the panel.
+      */}
+      {open && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-full z-40 h-screen bg-black/40 backdrop-blur-[20px]"
+          data-menu-backdrop=""
+        />
+      )}
       <div
-        ref={panelRef}
         id={entry.id}
         hidden={!open}
-        className="absolute left-0 top-full z-50 mt-3.5 w-[min(760px,calc(100vw-2rem))] surface-float p-6 before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:content-['']"
+        className="absolute inset-x-0 top-full z-50 border-t border-border-12 bg-white before:absolute before:inset-x-0 before:bottom-full before:h-4 before:content-['']"
       >
-        <div className="flex gap-8">
-          {entry.groups.map((group, g) => {
-            const labelId = `${entry.id}-g${g}`
-            return (
-              <div
-                key={g}
-                className={`min-w-0 ${group.layout === 'cards' ? 'flex-[3]' : 'flex-[2]'}`}
-              >
-                <p id={labelId} className={groupTitleClasses}>
-                  {group.title}
-                </p>
-                {group.layout === 'cards' ? (
-                  <CardGroup group={group} labelId={labelId} showImages={opened} />
-                ) : (
+        <div className="container-site flex py-6">
+          {entry.groups
+            .filter((group) => group.layout === 'list')
+            .map((group) => {
+              const labelId = `${entry.id}-g${entry.groups.indexOf(group)}`
+              return (
+                <div key={labelId} className="w-64 shrink-0 border-r border-border-12">
+                  <p id={labelId} className={groupTitleClasses}>
+                    {group.title}
+                  </p>
                   <ListGroup group={group} labelId={labelId} />
-                )}
-              </div>
-            )
-          })}
-        </div>
-        {more && (
-          <div className="mt-4 border-t border-border-5 pt-2">
-            <NavAnchor
-              link={more}
-              current={moreCurrent}
-              className={`-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2 text-[15px] font-semibold nav-hover ${
-                moreCurrent ? 'text-brand-fg' : 'text-text-90'
-              }`}
-            >
-              {more.label}
-              <span aria-hidden="true">→</span>
-            </NavAnchor>
+                </div>
+              )
+            })}
+          <div className="min-w-0 flex-1 pl-10">
+            {entry.groups
+              .filter((group) => group.layout === 'cards')
+              .map((group) => {
+                const labelId = `${entry.id}-g${entry.groups.indexOf(group)}`
+                return (
+                  <div key={labelId}>
+                    <p id={labelId} className={groupTitleClasses}>
+                      {group.title}
+                    </p>
+                    <CardGroup group={group} labelId={labelId} showImages={opened} />
+                  </div>
+                )
+              })}
+            {more && (
+              <NavAnchor
+                link={more}
+                current={moreCurrent}
+                className={`mt-3 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium hover:text-brand-fg-hover ${
+                  moreCurrent ? 'text-brand-fg-hover' : 'text-brand-fg'
+                }`}
+              >
+                {more.label}
+                <ChevronRight className="h-4 w-4" />
+              </NavAnchor>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </li>
   )

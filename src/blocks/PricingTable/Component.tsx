@@ -47,7 +47,7 @@ const PricingTiers: React.FC<
               key={i}
               className={
                 dark
-                  ? 'relative @container min-w-0 rounded-lg bg-surface-dark p-8 text-text-invert'
+                  ? 'relative @container min-w-0 rounded-lg bg-surface-dark p-8 text-text-invert shadow-tile'
                   : '@container surface-card min-w-0 p-8'
               }
             >

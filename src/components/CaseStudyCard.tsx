@@ -4,7 +4,7 @@ import React from 'react'
 
 import { CaseStudyMetrics } from '@/components/CaseStudyMetrics'
 import { Media } from '@/components/Media'
-import { Chip } from '@/components/ui'
+import { Chip, TileArrow } from '@/components/ui'
 import { pathFor } from '@/lib/paths'
 import type { CaseStudy } from '@/payload-types'
 
@@ -73,6 +73,7 @@ export const CaseStudyCard: React.FC<{
             <p className="text-[15px] leading-relaxed text-text-60">{caseStudy.excerpt}</p>
           )}
           {metrics}
+          {href && <TileArrow className="mt-auto self-end group-hover:bg-black" />}
         </div>
       </article>,
     )
@@ -94,6 +95,7 @@ export const CaseStudyCard: React.FC<{
           <p className="text-sm leading-[21px] text-text-60">{caseStudy.excerpt}</p>
         )}
         {metrics}
+        {href && <TileArrow className="mt-3 self-end group-hover:bg-black" />}
       </div>
     </article>,
   )

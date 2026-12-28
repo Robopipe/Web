@@ -535,6 +535,31 @@ describe('Code-side details of findings 12 and 13', () => {
     expect((background + 0.05) / (text + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('keeps text on the round-2 fills of ui.com at 4.5:1 or more (issue #109)', () => {
+    const css = read('src/app/(frontend)/styles.css')
+    const hex = (name: string) => {
+      const value = css.match(new RegExp(`--color-${name}: #([0-9a-f]{6})`))?.[1]
+      if (!value) throw new Error(`no colour ${name}`)
+      return [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16))
+    }
+    const luminance = ([r, g, b]: number[]) => {
+      const lin = (c: number) =>
+        c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4
+      return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    }
+    const ratio = (a: number[], b: number[]) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+      return (hi + 0.05) / (lo + 0.05)
+    }
+    // Grey text on the panel gradient start and on the label and switch strip.
+    expect(ratio(hex('text-60'), hex('surface-panel-start'))).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(hex('text-60'), hex('surface-chip'))).toBeGreaterThanOrEqual(4.5)
+    // Brand text of the open header item on its light fill.
+    expect(ratio(hex('brand-fg'), hex('surface-chip'))).toBeGreaterThanOrEqual(4.5)
+    // White chevron in the round arrow button of a tile.
+    expect(ratio(hex('white'), hex('tile-arrow'))).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('answers /apple-touch-icon.png and caches the icons for a day', () => {
     const config = read('next.config.ts')
     expect(config).toContain("{ source: '/apple-touch-icon.png', destination: '/apple-icon.png' }")

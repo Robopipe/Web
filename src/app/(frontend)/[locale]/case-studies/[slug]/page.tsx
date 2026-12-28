@@ -150,7 +150,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <Media
               media={caseStudy.heroImage}
               size="hero"
-              className="h-[280px] w-full rounded-lg object-cover sm:h-[420px]"
+              className="h-[280px] w-full rounded-lg object-cover shadow-tile sm:h-[420px]"
               priority
             />
           </div>

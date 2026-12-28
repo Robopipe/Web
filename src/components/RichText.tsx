@@ -92,7 +92,7 @@ export const tableConverters: JSXConverters<
     return (
       <div
         className={[
-          'not-prose my-8 max-w-full overflow-x-auto rounded-md border border-border-12 lg:table-breakout',
+          'not-prose my-8 max-w-full overflow-x-auto rounded-md border border-line lg:table-breakout',
           wide ? '[--table-frame-width:max-content]' : '',
         ].join(' ')}
         role="region"
@@ -108,9 +108,8 @@ export const tableConverters: JSXConverters<
     )
   },
   tablerow: ({ node, nodesToJSX }) => (
-    <tr className="border-b border-border-12 last:border-b-0 even:bg-surface-3">
-      {nodesToJSX({ nodes: node.children })}
-    </tr>
+    // Lines between rows and columns, no stripes (ui.com spec table, #109 round 2).
+    <tr className="border-b border-line last:border-b-0">{nodesToJSX({ nodes: node.children })}</tr>
   ),
   tablecell: ({ node, nodesToJSX }) => {
     const header = (node.headerState ?? 0) > 0
@@ -123,10 +122,10 @@ export const tableConverters: JSXConverters<
         colSpan={node.colSpan && node.colSpan > 1 ? node.colSpan : undefined}
         rowSpan={node.rowSpan && node.rowSpan > 1 ? node.rowSpan : undefined}
         className={[
-          'px-4 py-2.5 align-top in-data-wide:px-3 [&_p]:m-0',
+          'border-l border-line px-4 py-3 align-top first:border-l-0 in-data-wide:px-3 [&_p]:m-0',
           header
             ? [
-                'bg-surface-5 font-heading font-semibold text-balance text-text-heading',
+                'bg-surface-chip font-heading font-semibold text-balance text-text-heading',
                 // On small screens the table scrolls anyway: a long header
                 // keeps a width for two lines, not one word per line.
                 plain.trim().length > 12 ? 'max-lg:min-w-[7.5rem]' : '',

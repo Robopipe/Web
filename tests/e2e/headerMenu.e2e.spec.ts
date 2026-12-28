@@ -68,10 +68,11 @@ test.describe('desktop', () => {
     await button.click()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     await expect(panel.getByRole('list')).toHaveCount(2)
-    await expect(panel.locator('p')).toHaveText(['Podle oboru', 'Podle úlohy'])
+    // Mega menu (#109 round 2): the tasks are the left list, the industry cards the right side.
+    await expect(panel.locator('p')).toHaveText(['Podle úlohy', 'Podle oboru'])
     await expect(panel.getByRole('listitem')).toHaveText([
-      ...INDUSTRIES_CS.map(([name]) => name),
       ...TASKS_CS,
+      ...INDUSTRIES_CS.map(([name]) => name),
     ])
 
     await page.keyboard.press('Escape')
@@ -279,9 +280,9 @@ test.describe('desktop', () => {
     await page.keyboard.press('Enter')
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     await page.keyboard.press('Tab')
-    await expect(mainNav(page).getByRole('link', { name: 'Potravinářství' })).toBeFocused()
+    await expect(mainNav(page).getByRole('link', { name: TASKS_CS[0] })).toBeFocused()
 
-    // 4 cards, 5 tasks, "Všechny obory": Tab past the last one closes the submenu.
+    // 5 tasks, 4 cards, "Všechny obory": Tab past the last one closes the submenu.
     for (let i = 0; i < 9; i++) await page.keyboard.press('Tab')
     await expect(mainNav(page).getByRole('link', { name: 'Všechny obory' })).toBeFocused()
     await page.keyboard.press('Tab')

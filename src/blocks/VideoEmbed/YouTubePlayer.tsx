@@ -28,7 +28,7 @@ export const YouTubePlayer: React.FC<Props> = ({ embedUrl, title, playLabel, pos
   }, [playing])
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-lg bg-surface-darkest">
+    <div className="relative aspect-video overflow-hidden rounded-lg bg-surface-darkest shadow-tile">
       {playing ? (
         <iframe
           ref={frame}

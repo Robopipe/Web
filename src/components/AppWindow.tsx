@@ -6,7 +6,7 @@ export const AppWindow: React.FC<{ children: React.ReactNode; className?: string
   className = '',
 }) => (
   <div
-    className={`overflow-hidden rounded-lg border border-border-12 bg-white ${className}`}
+    className={`overflow-hidden rounded-lg border border-border-12 bg-white shadow-tile ${className}`}
     data-frame="window"
   >
     <div className="flex h-6 items-center gap-1.5 border-b border-border-12 bg-surface-3 px-3 sm:h-7">
