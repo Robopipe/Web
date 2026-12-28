@@ -19,7 +19,7 @@ type Props = {
 }
 
 const itemClasses = (active: boolean) =>
-  `flex h-11 items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-[15px] transition-colors hover:bg-surface-3 xl:px-3 ${
+  `flex h-11 items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-[15px] nav-hover xl:px-3 ${
     active ? 'font-semibold text-brand-fg' : 'text-text-90'
   }`
 
@@ -42,7 +42,7 @@ const CardGroup: React.FC<{ group: NavGroup; labelId: string; showImages: boolea
             <NavAnchor
               link={link}
               current={current}
-              className={`-mx-1.5 flex flex-col gap-2 rounded-sm p-1.5 text-[15px] font-medium leading-snug transition-colors hover:bg-surface-3 ${
+              className={`-mx-1.5 flex flex-col gap-2 rounded-sm p-1.5 text-[15px] font-medium leading-snug nav-hover ${
                 current ? 'text-brand-fg' : 'text-text-90'
               }`}
             >
@@ -74,7 +74,7 @@ const ListGroup: React.FC<{ group: NavGroup; labelId: string }> = ({ group, labe
             <NavAnchor
               link={link}
               current={current}
-              className={`-mx-2 flex min-h-11 items-center rounded-sm px-2 text-[15px] font-medium transition-colors hover:bg-surface-3 ${
+              className={`-mx-2 flex min-h-11 items-center rounded-sm px-2 text-[15px] font-medium nav-hover ${
                 current ? 'text-brand-fg' : 'text-text-90'
               }`}
             />
@@ -202,7 +202,7 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
           if (open && pinned.current) hide()
           else show(true)
         }}
-        className={`${itemClasses(active)} ${open ? 'bg-surface-5' : ''}`}
+        className={`${itemClasses(active)} ${open ? 'text-brand-fg!' : ''}`}
       >
         {entry.label}
         <Chevron open={open} />
@@ -212,7 +212,7 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
         ref={panelRef}
         id={entry.id}
         hidden={!open}
-        className="absolute left-0 top-full z-50 mt-3.5 w-[min(760px,calc(100vw-2rem))] rounded-md border border-border-12 bg-white p-6 before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:content-['']"
+        className="absolute left-0 top-full z-50 mt-3.5 w-[min(760px,calc(100vw-2rem))] surface-float p-6 before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:content-['']"
       >
         <div className="flex gap-8">
           {entry.groups.map((group, g) => {
@@ -239,7 +239,7 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
             <NavAnchor
               link={more}
               current={moreCurrent}
-              className={`-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2 text-[15px] font-semibold transition-colors hover:bg-surface-3 ${
+              className={`-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2 text-[15px] font-semibold nav-hover ${
                 moreCurrent ? 'text-brand-fg' : 'text-text-90'
               }`}
             >
@@ -324,7 +324,7 @@ export const Header: React.FC<Props> = ({ nav }) => {
             {secondary && (
               <NavAnchor
                 link={secondary}
-                className="hidden h-11 items-center whitespace-nowrap rounded-sm px-2.5 text-[15px] font-medium text-text-90 transition-colors hover:bg-surface-3 lg:flex xl:px-3"
+                className="hidden h-11 items-center whitespace-nowrap rounded-sm px-2.5 text-[15px] font-medium text-text-90 nav-hover lg:flex xl:px-3"
               />
             )}
             {cta && (

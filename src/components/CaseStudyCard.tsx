@@ -49,7 +49,7 @@ export const CaseStudyCard: React.FC<{
     'group block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
   const wrap = (card: React.ReactElement) =>
     href ? (
-      <Link href={href} className={`${linkClasses} ${featured ? 'rounded-xl' : ''}`}>
+      <Link href={href} className={linkClasses}>
         {card}
       </Link>
     ) : (
@@ -58,7 +58,7 @@ export const CaseStudyCard: React.FC<{
 
   if (featured) {
     return wrap(
-      <article className="grid h-full overflow-hidden rounded-xl border border-border-12 bg-white lg:grid-cols-[1.1fr_1fr]">
+      <article className="surface-card surface-card-hover grid h-full overflow-hidden lg:grid-cols-[1.1fr_1fr]">
         {caseStudy.heroImage && typeof caseStudy.heroImage !== 'number' && (
           <div className="min-h-[240px] lg:min-h-[340px]">
             <Media media={caseStudy.heroImage} size="card" className="h-full w-full object-cover" />
@@ -79,7 +79,7 @@ export const CaseStudyCard: React.FC<{
   }
 
   return wrap(
-    <article className="flex h-full flex-col overflow-hidden rounded-lg border border-border-12 bg-white">
+    <article className="surface-card surface-card-hover flex h-full flex-col overflow-hidden">
       {caseStudy.heroImage && typeof caseStudy.heroImage !== 'number' && (
         <div className="aspect-video overflow-hidden">
           <Media media={caseStudy.heroImage} size="card" className="h-full w-full object-cover" />

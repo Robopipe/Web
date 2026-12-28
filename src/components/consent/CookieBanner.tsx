@@ -38,7 +38,7 @@ export const CookieBanner: React.FC<Props> = ({
       ref={ref}
       role="region"
       aria-labelledby="cookie-banner-title"
-      className="fixed inset-x-0 bottom-0 z-50 max-h-[50vh] overflow-y-auto border-t border-border-12 bg-white"
+      className="fixed inset-x-0 bottom-0 z-50 max-h-[50vh] overflow-y-auto bg-white shadow-float"
     >
       {/* DOM order: text, reject, accept, settings, privacy link. Tab reaches "reject" first.
           Below `sm` the buttons sit in two columns (reject | accept, settings | link) to keep

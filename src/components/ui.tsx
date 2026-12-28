@@ -7,7 +7,7 @@ import React from 'react'
 
 type ButtonOptions = {
   variant?: 'filled' | 'outlined' | 'outlined-dark'
-  /** `nav`: 44 px tall, for the header (issue #70). */
+  /** `nav`: 40 px tall, for the header (issue #70, #109). */
   size?: 'md' | 'lg' | 'nav'
   className?: string
 }
@@ -18,15 +18,15 @@ export const buttonClasses = ({
   className,
 }: ButtonOptions = {}): string => {
   const base =
-    'inline-flex items-center justify-center rounded-sm font-semibold transition-colors whitespace-nowrap'
+    'inline-flex items-center justify-center rounded-sm font-medium transition-colors whitespace-nowrap'
   const sizes = {
-    md: 'h-10 px-5 text-[15px]',
-    lg: 'h-12 px-6 text-base',
-    nav: 'h-11 px-4 text-[15px] xl:px-5',
+    md: 'h-10 px-4 text-sm',
+    lg: 'h-11 px-5 text-[15px]',
+    nav: 'h-10 px-4 text-sm xl:px-5',
   }
   const variants = {
     filled: 'bg-brand text-brand-ink hover:bg-brand-hover',
-    outlined: 'border border-border-12 text-text-90 hover:bg-surface-3',
+    outlined: 'border border-border-hover text-text-90 hover:bg-surface-3',
     'outlined-dark': 'border border-border-invert-12 text-text-invert hover:bg-white/10',
   }
   return [base, sizes[size], variants[variant], className].filter(Boolean).join(' ')

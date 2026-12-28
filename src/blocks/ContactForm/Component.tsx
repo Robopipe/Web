@@ -26,7 +26,7 @@ export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
   const intro = !sidebar && Boolean(text)
 
   const card = (
-    <div className="rounded-lg border border-border-12 bg-white p-6 sm:p-8">
+    <div className="surface-card p-6 sm:p-8">
       {heading && !intro && (
         <h2 className="mb-6 text-2xl leading-8 tracking-[-0.01em]">{heading}</h2>
       )}
@@ -61,7 +61,7 @@ export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
         <div className="flex flex-col gap-8">
           {card}
           {sidebar && contact?.mapImage && typeof contact.mapImage !== 'number' && (
-            <div className="relative h-[260px] overflow-hidden rounded-lg border border-border-12 lg:h-auto lg:min-h-[260px] lg:flex-1">
+            <div className="relative h-[260px] overflow-hidden rounded-lg lg:h-auto lg:min-h-[260px] lg:flex-1">
               <Media
                 media={contact.mapImage}
                 fill
@@ -75,7 +75,7 @@ export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
         {sidebar && (
           <div className="flex flex-col gap-8">
             {contact?.bookingUrl && (
-              <div className="rounded-lg border border-border-12 bg-white p-6 sm:p-8">
+              <div className="surface-card p-6 sm:p-8">
                 <div className="flex items-start gap-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-brand-tint text-brand-fg">
                     <Icon name="IcoCalendar" size={20} />
@@ -98,7 +98,7 @@ export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
                 </a>
               </div>
             )}
-            <div className="flex flex-col gap-6 rounded-lg border border-border-12 bg-white p-6 sm:p-8">
+            <div className="surface-card flex flex-col gap-6 p-6 sm:p-8">
               {settings.contactEmail && (
                 <div className="flex items-start gap-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-brand-tint text-brand-fg">
@@ -147,7 +147,7 @@ export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
               )}
             </div>
             {company?.companyId && (
-              <div className="flex items-start gap-4 rounded-lg border border-border-12 bg-white p-6 sm:p-8">
+              <div className="surface-card flex items-start gap-4 p-6 sm:p-8">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-brand-tint text-brand-fg">
                   <Icon name="IcoNote" size={20} />
                 </span>

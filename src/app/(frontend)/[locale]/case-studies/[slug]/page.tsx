@@ -173,7 +173,7 @@ export default async function CaseStudyPage({ params }: Props) {
                 {common.sections.map((item) => (
                   <div
                     key={item.id ?? item.heading}
-                    className="rounded-lg border border-border-12 bg-white p-6"
+                    className="surface-card p-6"
                     data-case-study-common=""
                   >
                     <h2 className="text-xl leading-7 font-semibold tracking-normal">

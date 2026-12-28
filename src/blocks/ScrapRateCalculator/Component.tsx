@@ -13,8 +13,7 @@ import {
   type ScrapRateInputs,
 } from '@/lib/scrapRate'
 
-const inputClasses =
-  'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-base text-text-90 tabular-nums placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint aria-invalid:border-danger'
+const inputClasses = 'field tabular-nums aria-invalid:border-danger'
 
 const labelClasses = 'block text-sm font-medium text-text-heading'
 
@@ -112,7 +111,7 @@ export const ScrapRateCalculator: React.FC = () => {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="not-prose my-10 rounded-lg border border-border-12 bg-surface-3 p-4 sm:p-8"
+      className="not-prose surface-card my-10 p-4 sm:p-8"
       data-scrap-calculator=""
     >
       <h3 id={`${id}-title`} className="font-heading text-2xl leading-8 text-text-heading">

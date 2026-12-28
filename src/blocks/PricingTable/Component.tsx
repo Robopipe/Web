@@ -48,7 +48,7 @@ const PricingTiers: React.FC<
               className={
                 dark
                   ? 'relative @container min-w-0 rounded-lg bg-surface-dark p-8 text-text-invert'
-                  : '@container min-w-0 rounded-lg border border-border-12 bg-white p-8'
+                  : '@container surface-card min-w-0 p-8'
               }
             >
               <div className="flex items-center justify-between gap-3">

@@ -48,14 +48,7 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
             }`
 
             return (
-              <div
-                key={i}
-                className={
-                  dark
-                    ? 'rounded-lg p-2'
-                    : 'overflow-hidden rounded-lg border border-border-12 bg-white'
-                }
-              >
+              <div key={i} className={dark ? 'rounded-lg p-2' : 'surface-card overflow-hidden'}>
                 {hasImage && (
                   <div
                     className={

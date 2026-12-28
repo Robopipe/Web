@@ -23,14 +23,10 @@ type FAQListProps = {
 
 /** The bare card list — reused by SplitSection's FAQ column. */
 export const FAQList: React.FC<FAQListProps> = ({ items }) => (
-  <div className="flex flex-col gap-3">
+  <div className="flex flex-col border-t border-border-12">
     {items.map((faq, i) => (
-      <details
-        key={faq.id}
-        open={i === 0}
-        className="group rounded-md border border-border-12 bg-white open:bg-surface-3"
-      >
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-left font-semibold text-text-heading hover:bg-surface-3 group-open:hover:bg-transparent [&::-webkit-details-marker]:hidden">
+      <details key={faq.id} open={i === 0} className="group border-b border-border-12">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-2 py-5 text-left font-semibold text-text-heading nav-hover [&::-webkit-details-marker]:hidden">
           {faq.question}
           <svg
             className="h-5 w-5 shrink-0 text-text-55 transition-transform duration-150 group-open:rotate-45"
@@ -46,7 +42,7 @@ export const FAQList: React.FC<FAQListProps> = ({ items }) => (
             />
           </svg>
         </summary>
-        <div className="px-6 pb-5">
+        <div className="px-2 pb-6">
           <RichText
             data={faq.answer}
             className="prose prose-sm max-w-none text-text-60 prose-a:text-brand-fg"

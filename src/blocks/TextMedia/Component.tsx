@@ -29,7 +29,7 @@ const Picture: React.FC<{
   if (frame === 'window') return <AppWindow>{image}</AppWindow>
   // The stored value keeps its name. Since issue #106 the site has no shadows: a 1 px border.
   if (frame === 'shadow') {
-    return <div className="overflow-hidden rounded-lg border border-border-12">{image}</div>
+    return <div className="overflow-hidden rounded-lg">{image}</div>
   }
   return image
 }
@@ -164,12 +164,9 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
         {cards.length > 0 && (
           <List className={`mt-12 grid gap-6 ${gridClasses[columns]}`} data-items={itemsStyle}>
             {cards.map((item, i) => (
-              <li
-                key={item.id ?? i}
-                className="flex flex-col overflow-hidden rounded-lg border border-border-12 bg-white"
-              >
+              <li key={item.id ?? i} className="surface-card flex flex-col overflow-hidden">
                 {hasMedia(item.image) && (
-                  <div className="border-b border-border-12 bg-surface-3">
+                  <div>
                     <Media
                       media={item.image}
                       size="card"

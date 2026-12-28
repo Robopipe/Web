@@ -198,10 +198,10 @@ test.describe('desktop', () => {
     await expect(current).toHaveText('CS')
     await expect(current).toHaveCSS('text-decoration-line', 'none')
     await expect(current).toHaveCSS('color', 'rgba(0, 0, 0, 0.9)')
-    // The other language: 60 % black on white is 5.7:1, AA for small text.
+    // The other language: text-60 #555555 on white is 7.5:1, AA for small text (issue #109).
     await expect(lang.getByRole('link', { name: 'EN', exact: true })).toHaveCSS(
       'color',
-      'rgba(0, 0, 0, 0.6)',
+      'rgb(85, 85, 85)',
     )
   })
 

@@ -44,7 +44,7 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
 
   if (variant === 'featured') {
     return (
-      <article className="overflow-hidden rounded-xl border border-border-12 bg-white transition-colors hover:border-border-hover">
+      <article className="surface-card surface-card-hover overflow-hidden">
         <Link href={href} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           {post.heroImage && typeof post.heroImage !== 'number' && (
             // The photo fills a 16:9 box (object-cover) and never sets the card
@@ -88,7 +88,7 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
 
   if (variant === 'horizontal') {
     return (
-      <article className="overflow-hidden rounded-lg border border-border-12 bg-white transition-colors hover:border-border-hover">
+      <article className="surface-card surface-card-hover overflow-hidden">
         <Link href={href} className="flex">
           {post.heroImage && typeof post.heroImage !== 'number' && (
             <div className="h-auto w-28 shrink-0 sm:w-40">
@@ -112,7 +112,7 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
   }
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg border border-border-12 bg-white transition-colors hover:border-border-hover">
+    <article className="surface-card surface-card-hover flex flex-col overflow-hidden">
       <Link href={href} className="flex flex-1 flex-col">
         {post.heroImage && typeof post.heroImage !== 'number' && (
           <div className="aspect-video overflow-hidden">

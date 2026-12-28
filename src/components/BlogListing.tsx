@@ -19,7 +19,7 @@ type Props = {
 }
 
 const paginationLinkClasses =
-  'rounded-sm border border-border-12 px-4 py-2 font-medium text-text-90 hover:bg-surface-3'
+  'rounded-sm border border-border-hover px-4 py-2 font-medium text-text-90 hover:bg-surface-3'
 
 /** One page of the blog listing: /blog and /blog/page/<n> (issue #40). */
 export const BlogListing = async ({ locale, page, posts }: Props) => {
@@ -44,9 +44,7 @@ export const BlogListing = async ({ locale, page, posts }: Props) => {
       <div className="container-site pt-16 pb-16 lg:pt-20">
         <header className="mx-auto mb-12 flex max-w-2xl flex-col items-center gap-5 text-center">
           <Chip>{t('title')}</Chip>
-          <h1 className="text-[44px] leading-[54px] lg:text-[52px] lg:leading-[62px]">
-            {t('headline')}
-          </h1>
+          <h1>{t('headline')}</h1>
           <p className="max-w-xl text-lg leading-8 text-text-60 lg:text-xl">{t('description')}</p>
         </header>
 
