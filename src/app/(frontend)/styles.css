@@ -48,10 +48,10 @@
   /*
    * The border grey of cards, fields, tables and floating boxes (issue #106). It also separates
    * a box from the page, because the site has no shadows. Contrast on white:
-   *   A lighter #ebebeb 1.19:1, B neutral #d6d6d6 1.45:1 (chosen), C darker #bdbdbd 1.88:1.
+   *   A lighter #ebebeb 1.19:1, B neutral #d6d6d6 1.45:1, C darker #bdbdbd 1.88:1 (chosen).
    * Before #106: rgba(0, 0, 0, 0.12), about #e0e0e0 on white, 1.32:1.
    */
-  --color-border-12: #d6d6d6;
+  --color-border-12: #bdbdbd;
   /* Card border under the pointer: the hover feedback without a shadow. 3.23:1 on white. */
   --color-border-hover: #8f8f8f;
   --color-border-invert-12: rgba(255, 255, 255, 0.12);
