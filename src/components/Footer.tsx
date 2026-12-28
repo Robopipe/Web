@@ -168,6 +168,9 @@ export const Footer: React.FC<Props> = ({ footer, settings, solutions }) => {
           </div>
         </div>
       </div>
+      {/* Space for a fixed box at the bottom of the screen (cookie banner, catalogue offer),
+          in the footer colour. Zero height without a box (issue #106). */}
+      <div aria-hidden="true" data-testid="footer-reserved-space" className="h-(--reserved-bottom)" />
     </footer>
   )
 }

@@ -2,9 +2,10 @@
 
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import React, { useEffect, useRef } from 'react'
+import React, { useRef } from 'react'
 
 import { buttonClasses } from '@/components/ui'
+import { useReservedSpaceBelow } from '@/lib/useReservedSpaceBelow'
 
 type Props = {
   privacyHref: string
@@ -20,31 +21,6 @@ export const choiceButtonClasses = buttonClasses({
   className: 'w-full sm:w-auto sm:min-w-40',
 })
 
-/**
- * Gives the page as much space at its end as the banner covers, so the visitor can scroll
- * the footer (with the only language switch) above the banner. The scroll padding keeps
- * elements that get focus with Tab out from under the banner.
- */
-const useReservedSpaceBelow = (ref: React.RefObject<HTMLElement | null>) => {
-  useEffect(() => {
-    const banner = ref.current
-    if (!banner) return
-    const reserve = () => {
-      const height = `${banner.getBoundingClientRect().height}px`
-      document.body.style.paddingBottom = height
-      document.documentElement.style.scrollPaddingBottom = height
-    }
-    reserve()
-    const observer = new ResizeObserver(reserve)
-    observer.observe(banner)
-    return () => {
-      observer.disconnect()
-      document.body.style.paddingBottom = ''
-      document.documentElement.style.scrollPaddingBottom = ''
-    }
-  }, [ref])
-}
-
 /** Not modal: it takes no focus and the page stays usable behind it. */
 export const CookieBanner: React.FC<Props> = ({
   privacyHref,
@@ -54,14 +30,15 @@ export const CookieBanner: React.FC<Props> = ({
 }) => {
   const t = useTranslations('consent')
   const ref = useRef<HTMLElement>(null)
-  useReservedSpaceBelow(ref)
+  // The visitor can scroll the footer (with the only language switch) above the banner.
+  useReservedSpaceBelow(ref, 'cookie-banner')
 
   return (
     <section
       ref={ref}
       role="region"
       aria-labelledby="cookie-banner-title"
-      className="fixed inset-x-0 bottom-0 z-50 max-h-[50vh] overflow-y-auto bg-white shadow-popup"
+      className="fixed inset-x-0 bottom-0 z-50 max-h-[50vh] overflow-y-auto border-t border-border-12 bg-white"
     >
       {/* DOM order: text, reject, accept, settings, privacy link. Tab reaches "reject" first.
           Below `sm` the buttons sit in two columns (reject | accept, settings | link) to keep

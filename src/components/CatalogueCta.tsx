@@ -18,6 +18,7 @@ import {
   isCatalogueCtaExcluded,
 } from '@/lib/catalogueCta'
 import { isLocaleSuggestionSuppressed, suggestedLocale } from '@/lib/localeSuggestion'
+import { useReservedSpaceBelow } from '@/lib/useReservedSpaceBelow'
 
 /** The language suggestion uses the same corner. The box waits until it is gone. */
 const localeSuggestionPending = (locale: Locale): boolean => {
@@ -27,33 +28,12 @@ const localeSuggestionPending = (locale: Locale): boolean => {
 }
 
 /**
- * Gives the page as much space at its end as the box covers, so the footer can scroll
- * above it, as the cookie banner does. The space is at the end of the page, so nothing
- * above it moves (no layout shift).
+ * The height the box covers. offsetHeight ignores the slide-in transform. The card keeps the
+ * same gap above as below it (`bottom`), the bar on phones has none.
  */
-const useReservedSpaceBelow = (ref: React.RefObject<HTMLElement | null>, active: boolean) => {
-  useEffect(() => {
-    const box = ref.current
-    if (!active || !box) return
-    const reserve = () => {
-      // offsetHeight ignores the slide-in transform. The card keeps the same gap above as
-      // below it (`bottom`), the bar on phones has none.
-      const gap = parseFloat(getComputedStyle(box).bottom) || 0
-      const height = `${box.offsetHeight + 2 * gap}px`
-      document.body.style.paddingBottom = height
-      document.documentElement.style.scrollPaddingBottom = height
-    }
-    reserve()
-    const observer = new ResizeObserver(reserve)
-    observer.observe(box)
-    window.addEventListener('resize', reserve)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', reserve)
-      document.body.style.paddingBottom = ''
-      document.documentElement.style.scrollPaddingBottom = ''
-    }
-  }, [ref, active])
+const coveredHeight = (box: HTMLElement): number => {
+  const gap = parseFloat(getComputedStyle(box).bottom) || 0
+  return box.offsetHeight + 2 * gap
 }
 
 type Props = {
@@ -107,7 +87,8 @@ export const CatalogueCta: React.FC<Props> = ({ enabled }) => {
   }, [closed, excluded, bannerOpen, locale, pathname])
 
   const visible = ready && !closed && !excluded && !bannerOpen
-  useReservedSpaceBelow(ref, visible)
+  // The space is at the end of the footer, so nothing above it moves (no layout shift).
+  useReservedSpaceBelow(ref, 'catalogue-cta', visible, coveredHeight)
 
   if (!visible) return null
 
@@ -124,7 +105,7 @@ export const CatalogueCta: React.FC<Props> = ({ enabled }) => {
       ref={ref}
       aria-labelledby="catalogue-cta-title"
       data-testid="catalogue-cta"
-      className="fixed inset-x-0 bottom-0 z-40 bg-surface-dark text-text-invert shadow-popup transition-[opacity,translate] duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none xl:inset-x-auto xl:right-4 xl:bottom-4 xl:w-80 xl:rounded-md"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border-invert-12 bg-surface-dark text-text-invert transition-[opacity,translate] duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none xl:inset-x-auto xl:right-4 xl:bottom-4 xl:w-80 xl:rounded-md xl:border"
     >
       <div className="flex items-center gap-3 py-3 pr-2 pl-4 xl:block xl:p-5 xl:pr-5">
         <div className="min-w-0 flex-1 xl:pr-8">

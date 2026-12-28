@@ -501,8 +501,9 @@ for (const viewport of [
       await expect(banner(page)).toBeVisible()
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
       const bannerTop = (await banner(page).boundingBox())!.y
-      const footerBottom = (await page.locator('footer').boundingBox())!
-      expect(footerBottom.y + footerBottom.height).toBeLessThanOrEqual(bannerTop + 1)
+      // The footer content ends above the banner. The space below it is part of the footer (#106).
+      const contentEnd = (await page.getByTestId('footer-reserved-space').boundingBox())!.y
+      expect(contentEnd).toBeLessThanOrEqual(bannerTop + 1)
       await page.locator('footer a[data-locale-switch="en"]').click({ timeout: 5_000 })
       await expect(page).toHaveURL(/\/en$/)
       await expect(banner(page)).toBeVisible()

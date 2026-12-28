@@ -78,6 +78,16 @@
 }
 
 @layer base {
+  /*
+   * Height that a fixed box covers at the bottom of the screen (cookie banner, catalogue
+   * offer, src/lib/useReservedSpaceBelow.ts). The footer ends with a spacer of this height,
+   * and the scroll padding keeps a focused element above the box (issue #106).
+   */
+  html {
+    --reserved-bottom: max(var(--reserved-cookie-banner, 0px), var(--reserved-catalogue-cta, 0px));
+    scroll-padding-bottom: var(--reserved-bottom);
+  }
+
   body {
     @apply bg-surface-page font-sans text-[16px] leading-6 text-text-90 antialiased;
   }
