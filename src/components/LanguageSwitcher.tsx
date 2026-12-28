@@ -28,7 +28,7 @@ const styles = {
     nav: 'flex h-11 shrink-0 items-center text-[13px] font-medium',
     separator: 'text-text-60/50',
     current: 'flex h-full min-w-11 items-center justify-center px-1.5 text-text-90',
-    link: 'flex h-full min-w-11 items-center justify-center rounded-control px-1.5 text-text-60 transition-colors hover:text-text-90',
+    link: 'flex h-full min-w-11 items-center justify-center rounded-sm px-1.5 text-text-60 transition-colors hover:text-text-90',
   },
 }
 

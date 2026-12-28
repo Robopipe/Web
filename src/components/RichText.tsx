@@ -24,13 +24,11 @@ type Props = {
 }
 
 /**
- * Boxes inside the prose. Blockquotes render as the design system's lime callout box —
+ * Blockquotes render as the design system's lime callout box —
  * post bodies use them exclusively for callouts, never as plain quotes.
  */
-const proseBoxClasses = [
+const calloutClasses = [
   'prose-blockquote:rounded-md',
-  // Code blocks: the typography plugin sets its own radius, this one follows the theme scale.
-  'prose-pre:rounded-md',
   'prose-blockquote:border-0',
   'prose-blockquote:bg-brand-tint',
   'prose-blockquote:px-6',
@@ -196,7 +194,7 @@ export const RichText: React.FC<Props> = ({ data, className, sectionHeadings = f
       converters={converters}
       className={
         className ??
-        `prose max-w-none text-[17px] leading-[29px] text-text-90 prose-headings:font-heading prose-headings:text-text-heading prose-h2:text-[28px] prose-h2:leading-9 prose-a:text-brand-fg hover:prose-a:text-brand-fg-hover ${proseBoxClasses}${sectionHeadings ? ' section-headings' : ''}`
+        `prose max-w-none text-[17px] leading-[29px] text-text-90 prose-headings:font-heading prose-headings:text-text-heading prose-h2:text-[28px] prose-h2:leading-9 prose-a:text-brand-fg hover:prose-a:text-brand-fg-hover ${calloutClasses}${sectionHeadings ? ' section-headings' : ''}`
       }
     />
   )

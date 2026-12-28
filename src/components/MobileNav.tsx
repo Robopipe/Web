@@ -86,7 +86,7 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
         aria-controls={PANEL_ID}
         aria-label={open ? t('closeMenu') : t('menu')}
         onClick={() => onOpenChange(!open)}
-        className="flex h-11 w-11 items-center justify-center rounded-control border border-border-12 text-text-90 hover:bg-surface-3"
+        className="flex h-11 w-11 items-center justify-center rounded-sm border border-border-12 text-text-90 hover:bg-surface-3"
       >
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
           {open ? (
@@ -193,7 +193,7 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
               {secondary && (
                 <NavAnchor
                   link={secondary}
-                  className="flex h-11 items-center gap-1 rounded-control px-2 text-[15px] font-medium text-text-90 hover:bg-surface-3"
+                  className="flex h-11 items-center gap-1 rounded-sm px-2 text-[15px] font-medium text-text-90 hover:bg-surface-3"
                 >
                   {secondary.label}
                   <span aria-hidden="true">→</span>
