@@ -132,7 +132,7 @@ export const CatalogueCta: React.FC<Props> = ({ enabled }) => {
           type="button"
           onClick={close}
           aria-label={t('close')}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-text-invert-60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-brand xl:absolute xl:top-2 xl:right-2"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-text-invert-60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-brand xl:absolute xl:top-2 xl:right-2"
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none">
             <path
