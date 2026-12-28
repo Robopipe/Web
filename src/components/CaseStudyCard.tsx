@@ -46,7 +46,7 @@ export const CaseStudyCard: React.FC<{
   )
 
   const linkClasses =
-    'group block h-full rounded-lg transition-shadow hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+    'group block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
   const wrap = (card: React.ReactElement) =>
     href ? (
       <Link href={href} className={`${linkClasses} ${featured ? 'rounded-xl' : ''}`}>

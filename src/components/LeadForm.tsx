@@ -14,7 +14,7 @@ import { privacyPath } from '@/lib/paths'
 const initialState: LeadFormState = { status: 'idle' }
 
 const inputClasses =
-  'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-brand-tint'
+  'h-12 w-full rounded-control border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint'
 
 const labelClasses = 'mb-1.5 block text-sm font-medium text-text-heading'
 
@@ -262,7 +262,7 @@ export const LeadForm: React.FC<Props> = ({ microcopy }) => {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 items-center justify-center rounded-sm bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60"
+          className="inline-flex h-12 items-center justify-center rounded-control bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60"
         >
           {pending ? t('submitting') : t('submit')}
         </button>

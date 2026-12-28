@@ -19,7 +19,7 @@ type Props = {
 }
 
 const paginationLinkClasses =
-  'rounded-sm border border-border-12 px-4 py-2 font-medium text-text-90 hover:bg-surface-3'
+  'rounded-control border border-border-12 px-4 py-2 font-medium text-text-90 hover:bg-surface-3'
 
 /** One page of the blog listing: /blog and /blog/page/<n> (issue #40). */
 export const BlogListing = async ({ locale, page, posts }: Props) => {

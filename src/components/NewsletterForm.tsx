@@ -49,12 +49,12 @@ export const NewsletterForm: React.FC = () => {
         required
         maxLength={320}
         placeholder={t('emailPlaceholder')}
-        className="h-12 rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 sm:flex-1 focus:border-border-focus focus:ring-2 focus:ring-brand-tint focus:outline-none"
+        className="h-12 rounded-control border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 sm:flex-1 focus:border-border-focus focus:outline-2 focus:outline-brand-tint"
       />
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-12 items-center justify-center rounded-sm bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60"
+        className="inline-flex h-12 items-center justify-center rounded-control bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60"
       >
         {pending ? t('submitting') : t('subscribe')}
       </button>

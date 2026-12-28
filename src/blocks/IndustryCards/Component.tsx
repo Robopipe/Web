@@ -135,9 +135,9 @@ export const CardGrid: React.FC<CardGridProps> = ({ heading, text, cards, testId
             </>
           )
           const cardClasses =
-            'flex flex-col overflow-hidden rounded-lg border border-border-12 bg-white transition-shadow'
+            'flex flex-col overflow-hidden rounded-lg border border-border-12 bg-white transition-colors'
           return card.href ? (
-            <Link key={i} href={card.href} className={`${cardClasses} hover:shadow-lift`}>
+            <Link key={i} href={card.href} className={`${cardClasses} hover:border-border-hover`}>
               {body}
             </Link>
           ) : (

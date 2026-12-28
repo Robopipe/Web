@@ -27,8 +27,9 @@ const Picture: React.FC<{
 }> = ({ media, frame, sizes }) => {
   const image = <Media media={media} size="hero" sizes={sizes} className="block h-auto w-full" />
   if (frame === 'window') return <AppWindow>{image}</AppWindow>
+  // The stored value keeps its name. Since issue #106 the site has no shadows: a 1 px border.
   if (frame === 'shadow') {
-    return <div className="overflow-hidden rounded-lg shadow-lift">{image}</div>
+    return <div className="overflow-hidden rounded-lg border border-border-12">{image}</div>
   }
   return image
 }

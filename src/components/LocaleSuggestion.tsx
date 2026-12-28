@@ -65,7 +65,7 @@ export const LocaleSuggestion: React.FC = () => {
     <div
       role="dialog"
       aria-labelledby="locale-suggestion-headline"
-      className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm rounded-md border border-border-12 bg-white p-4 shadow-popup sm:inset-x-auto sm:right-4 sm:left-auto"
+      className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm rounded-md border border-border-12 bg-white p-4 sm:inset-x-auto sm:right-4 sm:left-auto"
     >
       <p id="locale-suggestion-headline" className="text-sm text-text-90">
         {copy.headline}
@@ -74,7 +74,7 @@ export const LocaleSuggestion: React.FC = () => {
         <Link
           href={hrefFor(suggestion)}
           onClick={accept}
-          className="rounded-sm bg-brand px-3 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-hover"
+          className="rounded-control bg-brand px-3 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-hover"
         >
           {copy.accept}
         </Link>

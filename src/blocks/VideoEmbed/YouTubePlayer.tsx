@@ -49,7 +49,7 @@ export const YouTubePlayer: React.FC<Props> = ({ embedUrl, title, playLabel, pos
           {poster}
           <span
             aria-hidden="true"
-            className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-brand-ink shadow-lg transition-transform duration-150 group-hover:scale-110 sm:h-20 sm:w-20"
+            className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-brand-ink transition-transform duration-150 group-hover:scale-110 sm:h-20 sm:w-20"
           >
             <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 sm:h-8 sm:w-8" fill="currentColor">
               <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />

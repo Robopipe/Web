@@ -156,7 +156,7 @@ export default async function PostPage({ params }: Props) {
                 <Media
                   media={post.heroImage}
                   size="hero"
-                  className="max-h-full w-auto max-w-[85%] rounded-[6px] shadow-lift"
+                  className="max-h-full w-auto max-w-[85%] rounded-sm"
                   priority
                 />
               </div>

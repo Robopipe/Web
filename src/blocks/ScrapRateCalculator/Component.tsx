@@ -14,7 +14,7 @@ import {
 } from '@/lib/scrapRate'
 
 const inputClasses =
-  'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-base text-text-90 tabular-nums placeholder:text-text-55 focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-brand-tint aria-invalid:border-danger'
+  'h-12 w-full rounded-control border border-border-12 bg-white px-3.5 text-base text-text-90 tabular-nums placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint aria-invalid:border-danger'
 
 const labelClasses = 'block text-sm font-medium text-text-heading'
 
@@ -140,7 +140,7 @@ export const ScrapRateCalculator: React.FC = () => {
       </div>
 
       <details className="group mt-5 rounded-md border border-border-12 bg-white">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-4 py-3 text-sm font-medium text-text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-4 py-3 text-sm font-medium text-text-heading focus-visible:outline-2 focus-visible:outline-border-focus [&::-webkit-details-marker]:hidden">
           {t('costToggle')}
           <svg
             viewBox="0 0 20 20"

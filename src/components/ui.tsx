@@ -18,7 +18,7 @@ export const buttonClasses = ({
   className,
 }: ButtonOptions = {}): string => {
   const base =
-    'inline-flex items-center justify-center rounded-sm font-semibold transition-colors whitespace-nowrap'
+    'inline-flex items-center justify-center rounded-control font-semibold transition-colors whitespace-nowrap'
   const sizes = {
     md: 'h-10 px-5 text-[15px]',
     lg: 'h-12 px-6 text-base',

@@ -49,12 +49,20 @@ for (const width of [375, 1440]) {
       await expect(link).toHaveAttribute('href', '/cs/cenik#catalogue')
       await expect(box(page).getByRole('button', { name: 'Zavřít nabídku katalogu' })).toBeVisible()
 
-      // The page reserves the space of the box at its end: the footer ends above it.
+      // The footer reserves the space of the box at its end, in its own colour (issue #106):
+      // the footer content ends above the box and nothing white follows the footer.
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
       await page.waitForTimeout(300)
-      const footer = await page.locator('footer').last().boundingBox()
+      const space = await page.getByTestId('footer-reserved-space').boundingBox()
       const cta = await box(page).boundingBox()
-      expect(footer && cta && footer.y + footer.height <= cta.y + 1).toBe(true)
+      expect(space && cta && space.y <= cta.y + 1).toBe(true)
+      expect(space && space.height > 0).toBe(true)
+      const gapBelowFooter = await page.evaluate(
+        () =>
+          document.documentElement.scrollHeight -
+          (document.querySelector('footer')!.getBoundingClientRect().bottom + window.scrollY),
+      )
+      expect(Math.abs(gapBelowFooter)).toBeLessThanOrEqual(1)
 
       await link.click()
       await page.waitForURL('**/cs/cenik#catalogue')
