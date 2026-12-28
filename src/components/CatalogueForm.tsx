@@ -21,7 +21,7 @@ const styles = {
     field: '',
     label: 'mb-1.5 block text-sm font-medium text-text-heading',
     input:
-      'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint',
+      'h-12 w-full rounded-control border border-border-12 bg-white px-3.5 text-sm text-text-90 placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint',
     check: 'text-sm text-text-90',
     notice: 'text-[13px] text-text-55',
     link: 'text-brand-fg underline hover:text-brand-fg-hover',
@@ -136,7 +136,7 @@ export const CatalogueForm: React.FC<Props> = ({ consentText, variant = 'card' }
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-sm bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
+      className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-control bg-brand px-6 text-base font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
     >
       {pending ? t('submitting') : t('submit')}
     </button>

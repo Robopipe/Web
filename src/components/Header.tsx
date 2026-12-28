@@ -19,7 +19,7 @@ type Props = {
 }
 
 const itemClasses = (active: boolean) =>
-  `flex h-11 items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-[15px] transition-colors hover:bg-surface-3 xl:px-3 ${
+  `flex h-11 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-[15px] transition-colors hover:bg-surface-3 xl:px-3 ${
     active ? 'font-semibold text-brand-fg' : 'text-text-90'
   }`
 
@@ -42,7 +42,7 @@ const CardGroup: React.FC<{ group: NavGroup; labelId: string; showImages: boolea
             <NavAnchor
               link={link}
               current={current}
-              className={`-mx-1.5 flex flex-col gap-2 rounded-sm p-1.5 text-[15px] font-medium leading-snug transition-colors hover:bg-surface-3 ${
+              className={`-mx-1.5 flex flex-col gap-2 rounded-control p-1.5 text-[15px] font-medium leading-snug transition-colors hover:bg-surface-3 ${
                 current ? 'text-brand-fg' : 'text-text-90'
               }`}
             >
@@ -74,7 +74,7 @@ const ListGroup: React.FC<{ group: NavGroup; labelId: string }> = ({ group, labe
             <NavAnchor
               link={link}
               current={current}
-              className={`-mx-2 flex min-h-11 items-center rounded-sm px-2 text-[15px] font-medium transition-colors hover:bg-surface-3 ${
+              className={`-mx-2 flex min-h-11 items-center rounded-control px-2 text-[15px] font-medium transition-colors hover:bg-surface-3 ${
                 current ? 'text-brand-fg' : 'text-text-90'
               }`}
             />
@@ -239,7 +239,7 @@ const DesktopMenu: React.FC<{ entry: Extract<NavEntry, { kind: 'menu' }> }> = ({
             <NavAnchor
               link={more}
               current={moreCurrent}
-              className={`-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2 text-[15px] font-semibold transition-colors hover:bg-surface-3 ${
+              className={`-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-[15px] font-semibold transition-colors hover:bg-surface-3 ${
                 moreCurrent ? 'text-brand-fg' : 'text-text-90'
               }`}
             >
@@ -271,7 +271,7 @@ export const Header: React.FC<Props> = ({ nav }) => {
     <>
       <a
         href="#main"
-        className="sr-only z-[60] rounded-sm bg-brand px-4 py-3 font-semibold text-brand-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[60] rounded-control bg-brand px-4 py-3 font-semibold text-brand-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         {t('common.skipToContent')}
       </a>
@@ -324,7 +324,7 @@ export const Header: React.FC<Props> = ({ nav }) => {
             {secondary && (
               <NavAnchor
                 link={secondary}
-                className="hidden h-11 items-center whitespace-nowrap rounded-sm px-2.5 text-[15px] font-medium text-text-90 transition-colors hover:bg-surface-3 lg:flex xl:px-3"
+                className="hidden h-11 items-center whitespace-nowrap rounded-control px-2.5 text-[15px] font-medium text-text-90 transition-colors hover:bg-surface-3 lg:flex xl:px-3"
               />
             )}
             {cta && (

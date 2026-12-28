@@ -74,7 +74,7 @@ export const LocaleSuggestion: React.FC = () => {
         <Link
           href={hrefFor(suggestion)}
           onClick={accept}
-          className="rounded-sm bg-brand px-3 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-hover"
+          className="rounded-control bg-brand px-3 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-hover"
         >
           {copy.accept}
         </Link>

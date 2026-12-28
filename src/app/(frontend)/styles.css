@@ -64,15 +64,25 @@
   --color-warning: rgb(188, 178, 18);
 
   /*
-   * Radii: half of the design system values (issue #106, a flatter look). The only scale of
-   * the site: Tailwind's default radii (2xl and up) are off. rounded-full stays round.
+   * Radii: square surfaces, rounded controls (issue #106, variant "square cards").
+   * Rule:
+   *   - Controls use rounded-control: buttons and links that look like buttons, form fields
+   *     (input, select, textarea), menu and language links with a hover background, the
+   *     close button of a box. 4 px, half of the design system value.
+   *   - Surfaces keep the scale rounded-xs ... rounded-xl, and the scale is 0: cards, panels,
+   *     tables, images and videos, dropdowns, dialogs, the catalogue offer, the cookie banner,
+   *     code blocks, callouts, the calculator frame, icon tiles. To round the surfaces again,
+   *     set the scale back (xs 2, sm 4, md 6, lg 8, xl 12 px). Do not touch the classes.
+   *   - rounded-full stays round: dots, switches, the video play button, pills, step numbers.
+   * Tailwind's default radii (2xl and up) are off.
    */
   --radius-*: initial;
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-control: 4px;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
 
   /*
    * No shadows (issue #106). The resets also switch off Tailwind's default shadow-*,

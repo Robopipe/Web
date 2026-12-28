@@ -14,7 +14,7 @@ import {
 } from '@/lib/scrapRate'
 
 const inputClasses =
-  'h-12 w-full rounded-sm border border-border-12 bg-white px-3.5 text-base text-text-90 tabular-nums placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint aria-invalid:border-danger'
+  'h-12 w-full rounded-control border border-border-12 bg-white px-3.5 text-base text-text-90 tabular-nums placeholder:text-text-55 focus:border-border-focus focus:outline-2 focus:outline-brand-tint aria-invalid:border-danger'
 
 const labelClasses = 'block text-sm font-medium text-text-heading'
 
