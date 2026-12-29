@@ -4,13 +4,17 @@ import React from 'react'
 
 import { CaseStudyMetrics } from '@/components/CaseStudyMetrics'
 import { Media } from '@/components/Media'
-import { Chip, TileArrow } from '@/components/ui'
+import { Chip, TileFooter } from '@/components/ui'
 import { pathFor } from '@/lib/paths'
 import type { CaseStudy } from '@/payload-types'
 
 /**
- * Listing card (logo, industry chip, title, excerpt, metrics). The whole card
+ * Listing card (logo, industry chip, title, excerpt, metrics, "read more"). The whole card
  * links to the case study detail page.
+ *
+ * The small card takes four rows of the grid it stands in: the content, the values, the
+ * labels and the "read more" line. The cards of one row share these rows (subgrid), so the
+ * results line up however long the texts are (#111).
  */
 export const CaseStudyCard: React.FC<{
   caseStudy: CaseStudy
@@ -19,6 +23,7 @@ export const CaseStudyCard: React.FC<{
   headingLevel?: 'h2' | 'h3'
 }> = ({ caseStudy, featured, headingLevel: Heading = 'h3' }) => {
   const t = useTranslations('industries')
+  const tCommon = useTranslations('common')
   const locale = useLocale()
   const href = caseStudy.slug ? pathFor('case-studies', caseStudy.slug, locale) : undefined
   const industryLabel = caseStudy.industry ? t(caseStudy.industry) : null
@@ -41,12 +46,14 @@ export const CaseStudyCard: React.FC<{
       metrics={caseStudy.metrics}
       size={featured ? 'large' : 'default'}
       listing
-      className={featured ? 'mt-2' : 'mt-auto'}
+      className={featured ? 'mt-2' : 'mx-5'}
     />
   )
 
-  const linkClasses =
-    'group block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+  const sharedRows = 'row-span-4 grid grid-cols-1 grid-rows-subgrid gap-y-0'
+  const linkClasses = `group ${
+    featured ? 'block h-full' : sharedRows
+  } rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`
   const wrap = (card: React.ReactElement) =>
     href ? (
       <Link href={href} className={linkClasses}>
@@ -73,30 +80,32 @@ export const CaseStudyCard: React.FC<{
             <p className="text-[15px] leading-relaxed text-text-60">{caseStudy.excerpt}</p>
           )}
           {metrics}
-          {href && <TileArrow className="mt-auto self-end group-hover:bg-black" />}
+          {href && <TileFooter label={tCommon('readMore')} className="mt-auto" />}
         </div>
       </article>,
     )
   }
 
   return wrap(
-    <article className="surface-card surface-card-hover flex h-full flex-col overflow-hidden">
-      {caseStudy.heroImage && typeof caseStudy.heroImage !== 'number' && (
-        <div className="aspect-video overflow-hidden">
-          <Media media={caseStudy.heroImage} size="card" className="h-full w-full object-cover" />
-        </div>
-      )}
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        {meta}
-        <Heading className="text-[19px] leading-[25px] tracking-[-0.01em] group-hover:text-brand-fg">
-          {caseStudy.title}
-        </Heading>
-        {caseStudy.excerpt && (
-          <p className="text-sm leading-[21px] text-text-60">{caseStudy.excerpt}</p>
+    <article className={`surface-card surface-card-hover overflow-hidden ${sharedRows}`}>
+      <div>
+        {caseStudy.heroImage && typeof caseStudy.heroImage !== 'number' && (
+          <div className="aspect-video overflow-hidden">
+            <Media media={caseStudy.heroImage} size="card" className="h-full w-full object-cover" />
+          </div>
         )}
-        {metrics}
-        {href && <TileArrow className="mt-3 self-end group-hover:bg-black" />}
+        <div className="flex flex-col gap-3 p-5 pb-4">
+          {meta}
+          <Heading className="text-[19px] leading-[25px] tracking-[-0.01em] group-hover:text-brand-fg">
+            {caseStudy.title}
+          </Heading>
+          {caseStudy.excerpt && (
+            <p className="text-sm leading-[21px] text-text-60">{caseStudy.excerpt}</p>
+          )}
+        </div>
       </div>
+      {metrics}
+      {href && <TileFooter label={tCommon('readMore')} className="row-start-4 px-5 pt-5 pb-5" />}
     </article>,
   )
 }

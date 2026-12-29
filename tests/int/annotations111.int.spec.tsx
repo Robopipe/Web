@@ -1,9 +1,13 @@
+import { NextIntlClientProvider } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { FeatureGridComponent } from '@/blocks/FeatureGrid/Component'
 import { iconData } from '@/components/icons'
+import { CaseStudyCard } from '@/components/CaseStudyCard'
 import { CaseStudyMetrics } from '@/components/CaseStudyMetrics'
+import cs from '@/i18n/messages/cs.json'
+import en from '@/i18n/messages/en.json'
 import type { CaseStudy, FeatureGridBlock, Media } from '@/payload-types'
 
 /** Filip's web annotations of 29. 12. 2026 (issue #111). */
@@ -60,5 +64,41 @@ describe('case study results', () => {
 
   it('the detail page keeps the left alignment', () => {
     expect(listClass(false)).not.toContain('text-center')
+  })
+})
+
+describe('case study card', () => {
+  const caseStudy = {
+    id: 1,
+    slug: 'wolfberry',
+    title: 'Capsules counted',
+    metrics: [{ value: '100%', label: 'of fills checked' }],
+  } as CaseStudy
+  const card = (locale: 'cs' | 'en', featured: boolean, study = caseStudy) => {
+    const el = document.createElement('div')
+    el.innerHTML = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={{ cs, en }[locale]} timeZone="UTC">
+        <CaseStudyCard caseStudy={study} featured={featured} />
+      </NextIntlClientProvider>,
+    )
+    return el
+  }
+
+  it.each([
+    ['cs', false, 'Číst dál'],
+    ['cs', true, 'Číst dál'],
+    ['en', false, 'Read more'],
+    ['en', true, 'Read more'],
+  ] as const)('%s, featured %s: one link with the title and "%s"', (locale, featured, label) => {
+    const links = card(locale, featured).querySelectorAll('a')
+    expect(links).toHaveLength(1)
+    expect(links[0]!.textContent).toContain(caseStudy.title)
+    expect(links[0]!.textContent!.endsWith(label)).toBe(true)
+  })
+
+  it('a card without a page has no "read more" line', () => {
+    const el = card('cs', false, { ...caseStudy, slug: '' })
+    expect(el.querySelector('a')).toBeNull()
+    expect(el.textContent).not.toContain('Číst dál')
   })
 })
