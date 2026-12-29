@@ -3,7 +3,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { Media } from '@/components/Media'
-import { Chip } from '@/components/ui'
+import { Chip, TileArrow } from '@/components/ui'
 import type { Locale } from '@/i18n/routing'
 import { pathFor } from '@/lib/paths'
 import type { Post } from '@/payload-types'
@@ -44,8 +44,11 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
 
   if (variant === 'featured') {
     return (
-      <article className="overflow-hidden rounded-xl border border-border-12 bg-white transition-colors hover:border-border-hover">
-        <Link href={href} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <article className="surface-card surface-card-hover overflow-hidden">
+        <Link
+          href={href}
+          className="group grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+        >
           {post.heroImage && typeof post.heroImage !== 'number' && (
             // The photo fills a 16:9 box (object-cover) and never sets the card
             // height, so a portrait photo cannot stretch the card. On desktop the
@@ -76,10 +79,13 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
                 {post.excerpt}
               </p>
             )}
-            <p className="mt-auto pt-3 text-[13px] text-text-55">
-              {date}
-              {post.readingTime ? ` · ${t('minRead', { minutes: post.readingTime })}` : ''}
-            </p>
+            <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+              <p className="text-[13px] text-text-55">
+                {date}
+                {post.readingTime ? ` · ${t('minRead', { minutes: post.readingTime })}` : ''}
+              </p>
+              <TileArrow className="group-hover:bg-black" />
+            </div>
           </div>
         </Link>
       </article>
@@ -88,8 +94,8 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
 
   if (variant === 'horizontal') {
     return (
-      <article className="overflow-hidden rounded-lg border border-border-12 bg-white transition-colors hover:border-border-hover">
-        <Link href={href} className="flex">
+      <article className="surface-card surface-card-hover overflow-hidden">
+        <Link href={href} className="group flex">
           {post.heroImage && typeof post.heroImage !== 'number' && (
             <div className="h-auto w-28 shrink-0 sm:w-40">
               <Media media={post.heroImage} size="card" className="h-full w-full object-cover" />
@@ -104,7 +110,10 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
             <Heading className="text-base leading-snug font-bold tracking-normal break-words">
               {post.title}
             </Heading>
-            <p className="mt-auto text-xs text-text-55">{date}</p>
+            <div className="mt-auto flex items-end justify-between gap-3">
+              <p className="text-xs text-text-55">{date}</p>
+              <TileArrow className="group-hover:bg-black" />
+            </div>
           </div>
         </Link>
       </article>
@@ -112,8 +121,8 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
   }
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg border border-border-12 bg-white transition-colors hover:border-border-hover">
-      <Link href={href} className="flex flex-1 flex-col">
+    <article className="surface-card surface-card-hover flex flex-col overflow-hidden">
+      <Link href={href} className="group flex flex-1 flex-col">
         {post.heroImage && typeof post.heroImage !== 'number' && (
           <div className="aspect-video overflow-hidden">
             <Media media={post.heroImage} size="card" className="h-full w-full object-cover" />
@@ -131,7 +140,10 @@ export const PostCard: React.FC<Props> = ({ post, variant = 'default', headingLe
           {post.excerpt && (
             <p className="line-clamp-3 text-sm leading-5 text-text-60">{post.excerpt}</p>
           )}
-          <p className="mt-auto pt-2 text-xs text-text-55">{date}</p>
+          <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+            <p className="text-xs text-text-55">{date}</p>
+            <TileArrow className="group-hover:bg-black" />
+          </div>
         </div>
       </Link>
     </article>

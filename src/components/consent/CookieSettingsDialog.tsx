@@ -74,7 +74,7 @@ export const CookieSettingsDialog: React.FC<Props> = ({ choice, onSave, onAccept
       ref={dialogRef}
       aria-labelledby="cookie-settings-title"
       onClose={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-md border border-border-12 bg-white p-6 text-text-90 backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg surface-float p-6 text-text-90 backdrop:bg-black/40"
     >
       <h2 id="cookie-settings-title" className="text-xl leading-7 font-semibold text-text-heading">
         {t('dialogTitle')}

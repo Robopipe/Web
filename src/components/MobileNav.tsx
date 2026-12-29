@@ -9,7 +9,7 @@ import { isActiveHref, menuLinks, type HeaderNav } from '@/lib/nav'
 
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Chevron, currentAttr, MenuImage, NavAnchor } from './NavParts'
-import { buttonClasses } from './ui'
+import { buttonClasses, ChevronRight } from './ui'
 
 type Props = {
   nav: HeaderNav
@@ -47,7 +47,10 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
       }
       if (event.key !== 'Tab' || !panelRef.current || !buttonRef.current) return
       // Focus loop: the toggle button, then the menu, then back to the button.
-      const stops = [buttonRef.current, ...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
+      const stops = [
+        buttonRef.current,
+        ...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
+      ]
       const first = stops[0]
       const last = stops[stops.length - 1]
       if (event.shiftKey && document.activeElement === first) {
@@ -73,9 +76,9 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
 
   const { items, secondary, cta } = nav
   const rowClasses = (active: boolean) =>
-    `flex min-h-13 w-full items-center justify-between px-4 text-[17px] font-semibold transition-colors hover:bg-surface-3 sm:px-6 ${
+    `flex min-h-13 w-full items-center justify-between px-4 text-[17px] font-semibold transition-colors hover:bg-surface-chip sm:px-6 ${
       active ? 'text-brand-fg' : 'text-text-90'
-    }`
+    } aria-expanded:bg-surface-chip`
 
   return (
     <div className="lg:hidden">
@@ -86,7 +89,7 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
         aria-controls={PANEL_ID}
         aria-label={open ? t('closeMenu') : t('menu')}
         onClick={() => onOpenChange(!open)}
-        className="flex h-11 w-11 items-center justify-center rounded-sm border border-border-12 text-text-90 hover:bg-surface-3"
+        className="flex h-11 w-11 items-center justify-center rounded-md border border-border-12 text-text-90 hover:bg-surface-chip"
       >
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
           {open ? (
@@ -110,7 +113,7 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
                 if (entry.kind === 'link') {
                   const current = currentAttr(entry.href, pathname, locale)
                   return (
-                    <li key={entry.href} className="border-b border-border-12">
+                    <li key={entry.href} className="border-b border-line">
                       <NavAnchor link={entry} current={current} className={rowClasses(!!current)} />
                     </li>
                   )
@@ -121,7 +124,7 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
                 )
                 const subId = `${entry.id}-mobile`
                 return (
-                  <li key={entry.id} className="border-b border-border-12">
+                  <li key={entry.id} className="border-b border-line">
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -132,7 +135,7 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
                       {entry.label}
                       <Chevron open={isOpen} />
                     </button>
-                    <div id={subId} hidden={!isOpen} className="bg-surface-3 pb-2">
+                    <div id={subId} hidden={!isOpen} className="border-t border-line pb-2">
                       {entry.groups.map((group, g) => (
                         <div key={g}>
                           <p
@@ -149,8 +152,12 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
                                   <NavAnchor
                                     link={link}
                                     current={current}
-                                    className={`flex min-h-12 items-center gap-3 px-8 py-1 text-base transition-colors hover:bg-surface-5 sm:px-10 ${
-                                      current ? 'font-semibold text-brand-fg' : 'text-text-90'
+                                    // Same look as the left list of the desktop mega menu
+                                    // (#109 round 2): bold, a 2 px brand line at the current link.
+                                    className={`flex min-h-12 items-center gap-3 border-l-2 px-8 py-1 text-base font-bold transition-colors hover:text-brand-fg sm:px-10 ${
+                                      current
+                                        ? 'border-brand-fg text-brand-fg'
+                                        : 'border-transparent text-text-heading'
                                     }`}
                                   >
                                     {group.layout === 'cards' && (
@@ -174,10 +181,10 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
                         <NavAnchor
                           link={entry.more}
                           current={currentAttr(entry.more.href, pathname, locale)}
-                          className="mt-1 flex min-h-12 items-center gap-1.5 border-t border-border-12 px-8 text-base font-semibold text-text-90 transition-colors hover:bg-surface-5 sm:px-10"
+                          className="mt-1 flex min-h-12 items-center gap-1 border-t border-line px-8 text-base font-medium text-brand-fg transition-colors hover:text-brand-fg-hover sm:px-10"
                         >
                           {entry.more.label}
-                          <span aria-hidden="true">→</span>
+                          <ChevronRight className="h-4 w-4" />
                         </NavAnchor>
                       )}
                     </div>
@@ -201,7 +208,10 @@ export const MobileNav: React.FC<Props> = ({ nav, open, onOpenChange }) => {
               )}
             </div>
             {cta && (
-              <NavAnchor link={cta} className={buttonClasses({ size: 'lg', className: 'w-full' })} />
+              <NavAnchor
+                link={cta}
+                className={buttonClasses({ size: 'lg', className: 'w-full' })}
+              />
             )}
           </div>
         </div>

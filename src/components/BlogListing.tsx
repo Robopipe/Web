@@ -18,8 +18,11 @@ type Props = {
   posts: Awaited<ReturnType<typeof getPosts>>
 }
 
-const paginationLinkClasses =
-  'rounded-sm border border-border-12 px-4 py-2 font-medium text-text-90 hover:bg-surface-3'
+/**
+ * Pagination as the segmented switch of ui.com (f4, issue #109 round 2): a grey strip, the
+ * current page is the white pill. The site has no other tab or variant switch.
+ */
+const paginationLinkClasses = 'seg-item'
 
 /** One page of the blog listing: /blog and /blog/page/<n> (issue #40). */
 export const BlogListing = async ({ locale, page, posts }: Props) => {
@@ -44,9 +47,7 @@ export const BlogListing = async ({ locale, page, posts }: Props) => {
       <div className="container-site pt-16 pb-16 lg:pt-20">
         <header className="mx-auto mb-12 flex max-w-2xl flex-col items-center gap-5 text-center">
           <Chip>{t('title')}</Chip>
-          <h1 className="text-[44px] leading-[54px] lg:text-[52px] lg:leading-[62px]">
-            {t('headline')}
-          </h1>
+          <h1>{t('headline')}</h1>
           <p className="max-w-xl text-lg leading-8 text-text-60 lg:text-xl">{t('description')}</p>
         </header>
 
@@ -66,23 +67,22 @@ export const BlogListing = async ({ locale, page, posts }: Props) => {
         )}
 
         {posts.totalPages > 1 && (
-          <nav
-            className="mt-12 flex items-center justify-center gap-4 text-sm"
-            aria-label="Pagination"
-          >
-            {posts.hasPrevPage && (
-              <Link href={blogPagePath(locale, page - 1)} className={paginationLinkClasses}>
-                ← {tPagination('previous')}
-              </Link>
-            )}
-            <span className="text-text-60">
-              {tPagination('page', { page, total: posts.totalPages })}
-            </span>
-            {posts.hasNextPage && (
-              <Link href={blogPagePath(locale, page + 1)} className={paginationLinkClasses}>
-                {tPagination('next')} →
-              </Link>
-            )}
+          <nav className="mt-12 flex justify-center" aria-label="Pagination">
+            <div className="seg">
+              {posts.hasPrevPage && (
+                <Link href={blogPagePath(locale, page - 1)} className={paginationLinkClasses}>
+                  ← {tPagination('previous')}
+                </Link>
+              )}
+              <span className="seg-item" aria-current="page">
+                {tPagination('page', { page, total: posts.totalPages })}
+              </span>
+              {posts.hasNextPage && (
+                <Link href={blogPagePath(locale, page + 1)} className={paginationLinkClasses}>
+                  {tPagination('next')} →
+                </Link>
+              )}
+            </div>
           </nav>
         )}
       </div>

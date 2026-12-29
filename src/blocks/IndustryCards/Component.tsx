@@ -7,7 +7,7 @@ import { Media } from '@/components/Media'
 import type { Locale } from '@/i18n/routing'
 import { gridSizes } from '@/lib/imageSizes'
 import { getSolutionPages, type SolutionPage } from '@/lib/queries'
-import { SectionHeading } from '@/components/ui'
+import { SectionHeading, TileArrow } from '@/components/ui'
 import type { IndustryCardsBlock, Media as MediaType } from '@/payload-types'
 
 export type Card = {
@@ -77,67 +77,51 @@ export const CardGrid: React.FC<CardGridProps> = ({ heading, text, cards, testId
   return (
     <section className="container-site py-16 lg:py-24" data-testid={testId}>
       <SectionHeading heading={heading} text={text} />
-      <div
-        className={`grid sm:grid-cols-2 ${columnClasses} ${cards.every(isIllustration) ? 'mx-auto max-w-80 gap-x-7 gap-y-14 sm:max-w-none' : 'gap-5'}`}
-      >
+      {/*
+        Tiles after ui.com/switching (f2, issue #109 round 2): white, a thin line, a soft
+        shadow, the picture on top, the title, a small note left and a round dark arrow right
+        when the tile is a link. Line illustrations stand on white without a frame inside.
+      */}
+      <div className={`grid gap-5 sm:grid-cols-2 ${columnClasses}`}>
         {cards.map((card, i) => {
-          if (isIllustration(card)) {
-            const illustration = (
-              <>
-                <div className="relative aspect-280/184 w-full">
-                  <Media media={card.image} fill sizes="320px" className="object-contain" />
-                </div>
-                <h3 className="mt-5 text-lg leading-6 font-bold tracking-normal">{card.title}</h3>
-                {card.text && (
-                  <p className="mt-2 max-w-65 text-[13px] leading-relaxed text-text-60">
-                    {card.text}
-                  </p>
-                )}
-                {card.href && card.linkLabel && (
-                  <span className="mt-3 text-sm font-medium text-brand-fg">{card.linkLabel} →</span>
-                )}
-              </>
-            )
-            const illustrationClasses = 'flex flex-col items-center text-center'
-            return card.href ? (
-              <Link key={i} href={card.href} className={illustrationClasses}>
-                {illustration}
-              </Link>
-            ) : (
-              <div key={i} className={illustrationClasses}>
-                {illustration}
-              </div>
-            )
-          }
+          const illustration = isIllustration(card)
+          const footer = card.href && (
+            <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+              <span className="text-[13px] leading-5 text-text-55">{card.linkLabel}</span>
+              <TileArrow className="group-hover:bg-black" />
+            </div>
+          )
           const body = (
             <>
-              {card.image && (
-                <div className="aspect-4/3 overflow-hidden">
-                  <Media
-                    media={card.image}
-                    size="card"
-                    sizes={gridSizes(cards.length === 5 ? 3 : lgColumns, 20)}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              )}
-              <div className="flex flex-1 flex-col gap-2 p-5">
-                <h3 className="text-lg leading-6 font-bold tracking-normal">{card.title}</h3>
+              {card.image &&
+                (illustration ? (
+                  <div className="px-6 pt-6">
+                    <div className="relative aspect-280/184 w-full">
+                      <Media media={card.image} fill sizes="320px" className="object-contain" />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="aspect-4/3 overflow-hidden">
+                    <Media
+                      media={card.image}
+                      size="card"
+                      sizes={gridSizes(cards.length === 5 ? 3 : lgColumns, 20)}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+              <div className="flex flex-1 flex-col gap-2 px-6 pt-5 pb-5">
+                <h3 className="text-lg leading-6 font-bold tracking-[-0.01em]">{card.title}</h3>
                 {card.text && (
                   <p className="text-[13px] leading-relaxed text-text-60">{card.text}</p>
                 )}
-                {card.href && card.linkLabel && (
-                  <span className="mt-auto pt-2 text-sm font-medium text-brand-fg">
-                    {card.linkLabel} →
-                  </span>
-                )}
+                {footer}
               </div>
             </>
           )
-          const cardClasses =
-            'flex flex-col overflow-hidden rounded-lg border border-border-12 bg-white transition-colors'
+          const cardClasses = 'surface-card flex flex-col overflow-hidden'
           return card.href ? (
-            <Link key={i} href={card.href} className={`${cardClasses} hover:border-border-hover`}>
+            <Link key={i} href={card.href} className={`group ${cardClasses} surface-card-hover`}>
               {body}
             </Link>
           ) : (

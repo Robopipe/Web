@@ -4,7 +4,7 @@ import { AppWindow } from '@/components/AppWindow'
 import { CMSLink } from '@/components/CMSLink'
 import { Media } from '@/components/Media'
 import { RichText } from '@/components/RichText'
-import { buttonClasses, SectionHeading } from '@/components/ui'
+import { buttonClasses, ChevronRight, SectionHeading } from '@/components/ui'
 import { DEFAULT_SIZES, gridSizes, HALF_SIZES } from '@/lib/imageSizes'
 import type { Media as MediaType, TextMediaBlock } from '@/payload-types'
 
@@ -29,7 +29,7 @@ const Picture: React.FC<{
   if (frame === 'window') return <AppWindow>{image}</AppWindow>
   // The stored value keeps its name. Since issue #106 the site has no shadows: a 1 px border.
   if (frame === 'shadow') {
-    return <div className="overflow-hidden rounded-lg border border-border-12">{image}</div>
+    return <div className="overflow-hidden rounded-lg">{image}</div>
   }
   return image
 }
@@ -48,7 +48,7 @@ const isSingleParagraph = (content: TextMediaBlock['content']): boolean => {
  * the layouts. The text uses the full container width, like every other section (Filip 11. 12.).
  * The section heading stands centred above the content, except beside a picture.
  */
-export const TextMediaComponent: React.FC<TextMediaBlock> = ({
+export const TextMediaComponent: React.FC<TextMediaBlock & { flat?: boolean }> = ({
   heading,
   content,
   links,
@@ -59,6 +59,7 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
   items,
   itemsStyle,
   background,
+  flat = false,
 }) => {
   const picture = hasMedia(media)
   const position = picture ? (mediaPosition ?? 'right') : null
@@ -90,24 +91,89 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
 
   let top: React.ReactNode
   if (beside) {
-    top = (
-      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className={position === 'right' ? 'lg:order-1' : 'lg:order-2'}>
-          {heading && (
-            <h2 className="text-[28px] leading-9 tracking-[-0.01em] lg:text-[32px] lg:leading-10">
+    // Large panel after ui.com/integrations (f6, issue #109 round 2): a light grey gradient,
+    // the heading with a thin rule under it, grey text, the first link as the lime button and
+    // further links as brand-coloured text links with a chevron. A photo fills the outer half
+    // and fades into the grey. A screenshot or a drawing keeps its whole frame.
+    const photo = mediaStyle === 'shadow'
+    const textOrder = position === 'right' ? 'lg:order-1' : 'lg:order-2'
+    const mediaOrder = position === 'right' ? 'lg:order-2' : 'lg:order-1'
+    const text = (
+      <>
+        {heading && (
+          <>
+            <h2 className="text-[28px] leading-9 tracking-[-0.02em] lg:text-[30px] lg:leading-10">
               {heading}
             </h2>
-          )}
-          {content && (
-            // The first paragraph or list starts at the top of its column.
-            <div className={`[&>div>:first-child]:mt-0 ${heading ? 'mt-6' : ''}`}>
-              <RichText data={content} />
+            <hr className="panel-rule my-6" />
+          </>
+        )}
+        {content && (
+          // The first paragraph or list starts at the top of its column.
+          <div className="text-text-60 [&>div>:first-child]:mt-0">
+            <RichText data={content} />
+          </div>
+        )}
+        {!!links?.length && (
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {links.map((row, i) =>
+              i === 0 ? (
+                <CMSLink key={row.id ?? i} link={row.link} className={linkStyles[0]} />
+              ) : (
+                <CMSLink
+                  key={row.id ?? i}
+                  link={row.link}
+                  className="inline-flex items-center gap-1 text-[15px] font-medium text-brand-fg hover:text-brand-fg-hover"
+                >
+                  {row.link.label}
+                  <ChevronRight className="h-4 w-4" />
+                </CMSLink>
+              ),
+            )}
+          </div>
+        )}
+      </>
+    )
+    top = flat ? (
+      // Flat variant (panel rule, issue #109 round 3): the same grid on the white page, no
+      // frame, no shadow, no gradient. The picture has the panel radius of 16 px.
+      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16" data-flat="">
+        <div className={textOrder}>{text}</div>
+        <div className={mediaOrder}>
+          {mediaStyle === 'window' ? (
+            <Picture media={media} frame={mediaStyle} sizes={HALF_SIZES} />
+          ) : (
+            <div className="overflow-hidden rounded-xl">
+              <Picture media={media} frame="plain" sizes={HALF_SIZES} />
             </div>
           )}
-          {linkRow}
         </div>
-        <div className={position === 'right' ? 'lg:order-2' : 'lg:order-1'}>
-          <Picture media={media} frame={mediaStyle} sizes={HALF_SIZES} />
+      </div>
+    ) : (
+      <div className="surface-panel overflow-hidden" data-panel="">
+        <div className="grid lg:grid-cols-2">
+          <div className={`relative z-10 p-8 sm:p-12 ${textOrder}`}>{text}</div>
+          {photo ? (
+            <div className={`relative min-h-72 ${mediaOrder}`}>
+              <Media media={media} size="hero" fill sizes={HALF_SIZES} className="object-cover" />
+              <div
+                aria-hidden="true"
+                className={`absolute inset-0 hidden lg:block ${
+                  position === 'right' ? 'panel-fade-left' : 'panel-fade-right'
+                }`}
+              />
+            </div>
+          ) : (
+            <div
+              className={`flex items-center px-8 pb-8 sm:px-12 sm:pb-12 lg:py-12 ${
+                position === 'right' ? 'lg:pl-0' : 'lg:pr-0'
+              } ${mediaOrder}`}
+            >
+              <div className="w-full">
+                <Picture media={media} frame={mediaStyle} sizes={HALF_SIZES} />
+              </div>
+            </div>
+          )}
         </div>
       </div>
     )
@@ -135,7 +201,9 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
 
   return (
     <section
-      className={background === 'tinted' ? 'bg-surface-3' : 'bg-surface-page'}
+      // Panel rule (issue #109 round 3): a section beside a picture is a panel or flat. Both
+      // stay on the white page, never on the grey strip.
+      className={background === 'tinted' && !beside ? 'bg-surface-3' : 'bg-surface-page'}
       data-block="text-media"
     >
       <div className="container-site py-16 lg:py-20">
@@ -164,12 +232,9 @@ export const TextMediaComponent: React.FC<TextMediaBlock> = ({
         {cards.length > 0 && (
           <List className={`mt-12 grid gap-6 ${gridClasses[columns]}`} data-items={itemsStyle}>
             {cards.map((item, i) => (
-              <li
-                key={item.id ?? i}
-                className="flex flex-col overflow-hidden rounded-lg border border-border-12 bg-white"
-              >
+              <li key={item.id ?? i} className="surface-card flex flex-col overflow-hidden">
                 {hasMedia(item.image) && (
-                  <div className="border-b border-border-12 bg-surface-3">
+                  <div>
                     <Media
                       media={item.image}
                       size="card"

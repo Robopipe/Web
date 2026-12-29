@@ -65,7 +65,7 @@ export const LocaleSuggestion: React.FC = () => {
     <div
       role="dialog"
       aria-labelledby="locale-suggestion-headline"
-      className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm rounded-md border border-border-12 bg-white p-4 sm:inset-x-auto sm:right-4 sm:left-auto"
+      className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm surface-float p-4 sm:inset-x-auto sm:right-4 sm:left-auto"
     >
       <p id="locale-suggestion-headline" className="text-sm text-text-90">
         {copy.headline}

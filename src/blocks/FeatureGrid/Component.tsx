@@ -48,14 +48,7 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
             }`
 
             return (
-              <div
-                key={i}
-                className={
-                  dark
-                    ? 'rounded-lg p-2'
-                    : 'overflow-hidden rounded-lg border border-border-12 bg-white'
-                }
-              >
+              <div key={i} className={dark ? 'rounded-lg p-2' : 'surface-card overflow-hidden'}>
                 {hasImage && (
                   <div
                     className={
@@ -79,17 +72,14 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
                   </div>
                 )}
                 <div className={hasImage ? 'p-6' : dark ? '' : 'p-6'}>
+                  {/* Large line icon on top of the tile, without a fill (ui.com, #109 round 2). */}
                   {icon && (
-                    <div
-                      className={`mb-4 flex h-10 w-10 items-center justify-center rounded-sm bg-brand-tint ${
-                        dark ? 'text-brand' : 'text-brand-fg'
-                      }`}
-                    >
-                      <Icon name={icon} size={22} />
+                    <div className={`mb-5 ${dark ? 'text-brand' : 'text-tile-arrow'}`}>
+                      <Icon name={icon} size={40} />
                     </div>
                   )}
                   <FeatureHeading
-                    className={`text-xl leading-7 font-semibold tracking-normal ${dark ? 'text-text-invert' : ''}`}
+                    className={`text-xl leading-7 font-bold tracking-[-0.01em] ${dark ? 'text-text-invert' : ''}`}
                   >
                     {feature.title}
                   </FeatureHeading>

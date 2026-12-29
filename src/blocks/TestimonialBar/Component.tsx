@@ -47,10 +47,7 @@ export const TestimonialBarComponent: React.FC<TestimonialBarBlock> = ({
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
             {items.map((testimonial) => (
-              <figure
-                key={testimonial.id}
-                className="rounded-lg border border-border-12 bg-white p-8"
-              >
+              <figure key={testimonial.id} className="surface-card p-8">
                 <blockquote className="text-lg leading-relaxed text-text-90">
                   {tCommon('quote', { text: testimonial.quote })}
                 </blockquote>
