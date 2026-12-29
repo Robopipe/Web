@@ -32,7 +32,7 @@ export const ContactFormComponent: React.FC<ContactFormBlock> = async ({
       )}
       {text && !intro && <p className="-mt-3 mb-6 text-base text-text-60">{text}</p>}
       <Suspense>
-        <LeadForm microcopy={microcopy} />
+        <LeadForm microcopy={microcopy} compact={!sidebar} />
       </Suspense>
     </div>
   )

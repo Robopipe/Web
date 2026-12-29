@@ -60,7 +60,9 @@ export const FeatureGrid: Block = {
           name: 'icon',
           type: 'select',
           options: iconOptions,
-          admin: { description: 'Design-system glyph shown in a lime-tint square.' },
+          admin: {
+            description: 'Line icon above the title. A card with an image does not show it.',
+          },
         },
         {
           name: 'title',

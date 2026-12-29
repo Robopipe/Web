@@ -247,10 +247,32 @@ test('a lead from a case study keeps the case study path as its source page', as
   await expect(page.locator('#lead-name')).toHaveValue('')
 })
 
+test('the quick form at the end of a page is compact, the contact page keeps the full form (#111)', async ({
+  page,
+}) => {
+  const privacyLink = 'form a[href$="/ochrana-osobnich-udaju"]'
+  for (const path of ['/cs/cenik', '/cs/kontrola-etiket', '/cs/case-studies', '/cs/blog']) {
+    await page.goto(path)
+    const section = page.locator('section#contact')
+    await expect(section.locator('#lead-name'), path).toHaveCount(1)
+    await expect(section.locator('#lead-industry'), path).toHaveCount(0)
+    await expect(section.locator(privacyLink), path).toHaveCount(0)
+    // The policy stays one click away, in the footer.
+    await expect(
+      page.locator('footer a[href$="/ochrana-osobnich-udaju"]').first(),
+      path,
+    ).toBeVisible()
+  }
+  await page.goto('/cs/kontakt')
+  await expect(page.locator('section#contact #lead-industry')).toHaveCount(1)
+  await expect(page.locator(`section#contact ${privacyLink}`)).toHaveCount(1)
+})
+
 test('the industry select has its own arrow at the text inset, vertically centred', async ({
   page,
 }) => {
-  await page.goto('/cs/kontrola-etiket')
+  // Only the full form of the contact page has the industry (#111).
+  await page.goto('/cs/kontakt')
   const select = page.locator('#lead-industry')
   const chevron = page.getByTestId('lead-industry-chevron')
   await expect(select).toHaveCSS('appearance', 'none')

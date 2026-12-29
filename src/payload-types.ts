@@ -350,7 +350,7 @@ export interface FeatureGridBlock {
     image?: (number | null) | Media;
     imageStyle?: ('cover' | 'framed') | null;
     /**
-     * Design-system glyph shown in a lime-tint square.
+     * Line icon above the title. A card with an image does not show it.
      */
     icon?:
       | (

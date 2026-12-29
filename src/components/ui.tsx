@@ -67,6 +67,20 @@ export const TileArrow: React.FC<{ className?: string }> = ({ className }) => (
   </span>
 )
 
+/**
+ * Last row of a link tile: a small note left ("Read more"), the round arrow right. The tile
+ * needs the class `group`, so that the arrow darkens under the pointer.
+ */
+export const TileFooter: React.FC<{ label?: string | null; className?: string }> = ({
+  label,
+  className,
+}) => (
+  <div className={['flex items-end justify-between gap-3', className].filter(Boolean).join(' ')}>
+    <span className="text-[13px] leading-5 text-text-55">{label}</span>
+    <TileArrow className="group-hover:bg-black" />
+  </div>
+)
+
 /** Small uppercase label above logo strips and similar rows. */
 export const Eyebrow: React.FC<ChipProps> = ({ children, className }) => (
   <p

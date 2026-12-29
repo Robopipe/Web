@@ -7,7 +7,7 @@ import { Media } from '@/components/Media'
 import type { Locale } from '@/i18n/routing'
 import { gridSizes } from '@/lib/imageSizes'
 import { getSolutionPages, type SolutionPage } from '@/lib/queries'
-import { SectionHeading, TileArrow } from '@/components/ui'
+import { SectionHeading, TileFooter } from '@/components/ui'
 import type { IndustryCardsBlock, Media as MediaType } from '@/payload-types'
 
 export type Card = {
@@ -85,12 +85,7 @@ export const CardGrid: React.FC<CardGridProps> = ({ heading, text, cards, testId
       <div className={`grid gap-5 sm:grid-cols-2 ${columnClasses}`}>
         {cards.map((card, i) => {
           const illustration = isIllustration(card)
-          const footer = card.href && (
-            <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-              <span className="text-[13px] leading-5 text-text-55">{card.linkLabel}</span>
-              <TileArrow className="group-hover:bg-black" />
-            </div>
-          )
+          const footer = card.href && <TileFooter label={card.linkLabel} className="mt-auto pt-4" />
           const body = (
             <>
               {card.image &&
