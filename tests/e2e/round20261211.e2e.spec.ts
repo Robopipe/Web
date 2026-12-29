@@ -296,11 +296,9 @@ test.describe('7. all five tasks in the Solutions menu', () => {
       await page.goto(`/${locale}`)
       const nav = page.locator('header nav').first()
       await nav.getByRole('button', { name: BUTTON[locale] }).click()
-      const group = nav
-        .locator('div, section')
-        .filter({ hasText: TITLE[locale] })
-        .locator('ul')
-        .last()
+      // The mega menu of #109 puts the task list first and the industry cards last, so find
+      // the list by its group title (aria-labelledby), not by its position.
+      const group = nav.getByRole('list', { name: TITLE[locale] })
       await expect(group.getByRole('link')).toHaveText(TASKS[locale])
     })
 
