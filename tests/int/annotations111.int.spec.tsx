@@ -72,6 +72,7 @@ describe('case study card', () => {
     id: 1,
     slug: 'wolfberry',
     title: 'Capsules counted',
+    excerpt: 'A camera counts every capsule.',
     metrics: [{ value: '100%', label: 'of fills checked' }],
   } as CaseStudy
   const card = (locale: 'cs' | 'en', featured: boolean, study = caseStudy) => {
@@ -95,6 +96,14 @@ describe('case study card', () => {
     expect(links[0]!.textContent).toContain(caseStudy.title)
     expect(links[0]!.textContent!.endsWith(label)).toBe(true)
     expect(links[0]!.getAttribute('aria-label')).toBe(`${caseStudy.title}: ${label}`)
+  })
+
+  it.each([false, true])('featured %s: title, results, excerpt, "read more"', (featured) => {
+    const text = card('en', featured).textContent!
+    const order = [caseStudy.title, '100%', 'of fills checked', caseStudy.excerpt!, 'Read more']
+    const positions = order.map((part) => text.indexOf(part))
+    expect(positions).not.toContain(-1)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
   })
 
   it('a card without a page has no "read more" line', () => {

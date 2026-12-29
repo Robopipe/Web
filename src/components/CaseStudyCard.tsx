@@ -9,12 +9,12 @@ import { pathFor } from '@/lib/paths'
 import type { CaseStudy } from '@/payload-types'
 
 /**
- * Listing card (logo, industry chip, title, excerpt, metrics, "read more"). The whole card
+ * Listing card (logo, industry chip, title, metrics, excerpt, "read more"). The whole card
  * links to the case study detail page.
  *
- * The small card takes four rows of the grid it stands in: the content, the values, the
- * labels and the "read more" line. The cards of one row share these rows (subgrid), so the
- * results line up however long the texts are (#111).
+ * The small card takes five rows of the grid it stands in: the title, the values, the labels,
+ * the excerpt and the "read more" line. The cards of one row share these rows (subgrid), so
+ * the results and the excerpts line up however long the titles are (#111).
  */
 export const CaseStudyCard: React.FC<{
   caseStudy: CaseStudy
@@ -46,11 +46,11 @@ export const CaseStudyCard: React.FC<{
       metrics={caseStudy.metrics}
       size={featured ? 'large' : 'default'}
       listing
-      className={featured ? 'mt-2' : 'mx-5'}
+      className={featured ? 'mb-1' : 'mx-5'}
     />
   )
 
-  const sharedRows = 'row-span-4 grid grid-cols-1 grid-rows-subgrid gap-y-0'
+  const sharedRows = 'row-span-5 grid grid-cols-1 grid-rows-subgrid gap-y-0'
   const linkClasses = `group ${
     featured ? 'block h-full' : sharedRows
   } rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`
@@ -81,10 +81,10 @@ export const CaseStudyCard: React.FC<{
           <Heading className="text-[26px] leading-[34px] tracking-[-0.01em] group-hover:text-brand-fg">
             {caseStudy.title}
           </Heading>
+          {metrics}
           {caseStudy.excerpt && (
             <p className="text-[15px] leading-relaxed text-text-60">{caseStudy.excerpt}</p>
           )}
-          {metrics}
           {href && <TileFooter label={tCommon('readMore')} className="mt-auto" />}
         </div>
       </article>,
@@ -104,13 +104,15 @@ export const CaseStudyCard: React.FC<{
           <Heading className="text-[19px] leading-[25px] tracking-[-0.01em] group-hover:text-brand-fg">
             {caseStudy.title}
           </Heading>
-          {caseStudy.excerpt && (
-            <p className="text-sm leading-[21px] text-text-60">{caseStudy.excerpt}</p>
-          )}
         </div>
       </div>
       {metrics}
-      {href && <TileFooter label={tCommon('readMore')} className="row-start-4 px-5 pt-5 pb-5" />}
+      {caseStudy.excerpt && (
+        <p className="row-start-4 px-5 pt-5 text-sm leading-[21px] text-text-60">
+          {caseStudy.excerpt}
+        </p>
+      )}
+      {href && <TileFooter label={tCommon('readMore')} className="row-start-5 px-5 pt-5 pb-5" />}
     </article>,
   )
 }

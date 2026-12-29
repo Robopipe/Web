@@ -42,8 +42,9 @@ for (const width of [1440, 1024, 768]) {
 }
 
 /**
- * #111, round 2: the line, the values and the labels of the results line up across the cards
- * of one row, also when the texts differ in length. The longer texts are in the DOM only.
+ * #111, rounds 2 and 3: the line, the values and the labels of the results, the excerpt under
+ * them and the arrow line up across the cards of one row, also when the texts differ in
+ * length. The longer texts are in the DOM only.
  */
 for (const path of ['/cs/case-studies', '/en/case-studies']) {
   for (const width of [1440, 1024, 768]) {
@@ -60,7 +61,7 @@ for (const path of ['/cs/case-studies', '/en/case-studies']) {
             rows.set(top, [...(rows.get(top) ?? []), a])
           }
           return [...rows.values()].flatMap((row) =>
-            ['dl', 'dd', 'dt', '.tile-arrow'].map((selector) => {
+            ['dl', 'dd', 'dt', 'p', '.tile-arrow'].map((selector) => {
               const tops = row.flatMap((a) =>
                 [...a.querySelectorAll(selector)].map((el) => el.getBoundingClientRect().top),
               )
@@ -74,6 +75,7 @@ for (const path of ['/cs/case-studies', '/en/case-studies']) {
         article.querySelector('h2')!.textContent = 'A much longer title of a case study '.repeat(4)
         article.querySelector('dd')!.textContent = '1 000 000 000 000 000'
         article.querySelector('dt')!.textContent = 'a label that wraps to many lines '.repeat(3)
+        article.querySelector('p')!.textContent = 'A longer excerpt of a case study. '.repeat(12)
       })
       for (const difference of await spread()) expect(difference).toBeLessThan(1)
     })
