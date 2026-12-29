@@ -94,6 +94,7 @@ describe('case study card', () => {
     expect(links).toHaveLength(1)
     expect(links[0]!.textContent).toContain(caseStudy.title)
     expect(links[0]!.textContent!.endsWith(label)).toBe(true)
+    expect(links[0]!.getAttribute('aria-label')).toBe(`${caseStudy.title}: ${label}`)
   })
 
   it('a card without a page has no "read more" line', () => {

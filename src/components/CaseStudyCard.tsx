@@ -56,7 +56,12 @@ export const CaseStudyCard: React.FC<{
   } rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`
   const wrap = (card: React.ReactElement) =>
     href ? (
-      <Link href={href} className={linkClasses}>
+      // An article inside a link gives the link no name, so the link names itself.
+      <Link
+        href={href}
+        aria-label={`${caseStudy.title}: ${tCommon('readMore')}`}
+        className={linkClasses}
+      >
         {card}
       </Link>
     ) : (
