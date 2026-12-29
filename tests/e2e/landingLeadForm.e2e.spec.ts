@@ -258,7 +258,10 @@ test('the quick form at the end of a page is compact, the contact page keeps the
     await expect(section.locator('#lead-industry'), path).toHaveCount(0)
     await expect(section.locator(privacyLink), path).toHaveCount(0)
     // The policy stays one click away, in the footer.
-    await expect(page.locator('footer a[href$="/ochrana-osobnich-udaju"]'), path).toHaveCount(1)
+    await expect(
+      page.locator('footer a[href$="/ochrana-osobnich-udaju"]').first(),
+      path,
+    ).toBeVisible()
   }
   await page.goto('/cs/kontakt')
   await expect(page.locator('section#contact #lead-industry')).toHaveCount(1)
