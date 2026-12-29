@@ -3,6 +3,7 @@ import {
   request as playwrightRequest,
   test,
   type APIRequestContext,
+  type Locator,
   type Page,
 } from '@playwright/test'
 
@@ -142,6 +143,22 @@ const declineCookies = async (page: Page) => {
     await button.first().click()
 }
 
+/**
+ * Text of each cell. Since #109 (round 2) a dash or a tick is an icon with an aria-label
+ * ("–", "✓") and no text, so take the label of the icon when the cell has no text.
+ */
+const cellTexts = (cells: Locator) =>
+  cells.evaluateAll((els) =>
+    els.map(
+      (el) =>
+        el.textContent?.trim() ||
+        el.querySelector('[role="img"]')?.getAttribute('aria-label') ||
+        '',
+    ),
+  )
+const visionRow = (row: readonly (string | RegExp)[]) =>
+  row.map((v) => (v instanceof RegExp ? expect.stringMatching(v) : v))
+
 test.describe.configure({ mode: 'serial' })
 
 test.beforeAll(async () => {
@@ -201,7 +218,7 @@ for (const locale of ['cs', 'en'] as const) {
       'href',
       p.vision.href,
     )
-    await expect(row.locator('td')).toHaveText([...p.vision.row])
+    await expect.poll(() => cellTexts(row.locator('td'))).toEqual(visionRow(p.vision.row))
     const tableBox = await table.boundingBox()
     const addonBox = await addon.boundingBox()
     expect(addonBox!.y).toBeGreaterThan(tableBox!.y + tableBox!.height)
@@ -209,7 +226,7 @@ for (const locale of ['cs', 'en'] as const) {
     // Phone: the add-on is a list of tier and price, without a sideways scroll.
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(addon.locator('table')).toBeHidden()
-    await expect(addon.locator('dd')).toHaveText([...p.vision.row])
+    await expect.poll(() => cellTexts(addon.locator('dd'))).toEqual(visionRow(p.vision.row))
     const box = await addon.boundingBox()
     expect(box!.x + box!.width).toBeLessThanOrEqual(390)
     await expect(addon.getByRole('link', { name: 'Robopipe Vision' }).last()).toBeVisible()
