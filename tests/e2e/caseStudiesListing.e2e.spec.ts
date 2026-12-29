@@ -59,9 +59,12 @@ for (const [locale, p] of Object.entries(PAGE)) {
       await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto(p.path)
       const values = page.locator('main dl', { hasText: p.listed }).locator('dd')
-      // The case studies v2 (9. 12.) give the AI tagging card three results.
-      await expect(values).toHaveCount(3)
-      const boxes = await Promise.all([0, 1, 2].map((i) => values.nth(i).boundingBox()))
+      // The number of results is content: 3 in the seed, 2 on production since 29. 12.
+      const count = await values.count()
+      expect(count).toBeGreaterThan(1)
+      const boxes = await Promise.all(
+        [...Array(count).keys()].map((i) => values.nth(i).boundingBox()),
+      )
       for (const box of boxes) expect(box!.y).toBe(boxes[0]!.y)
     })
 

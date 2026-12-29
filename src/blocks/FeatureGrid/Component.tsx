@@ -37,10 +37,13 @@ export const FeatureGridComponent: React.FC<FeatureGridBlock> = ({
         <SectionHeading heading={heading} text={text} dark={dark} />
         <div className={`grid gap-6 ${columnClasses[columns ?? '3']}`}>
           {(features ?? []).map((feature, i) => {
-            const icon =
-              feature.icon && feature.icon in iconData ? (feature.icon as IconName) : null
             const framed = feature.imageStyle === 'framed'
             const hasImage = feature.image && typeof feature.image !== 'number'
+            // A card with an image never shows the icon (#111).
+            const icon =
+              !hasImage && feature.icon && feature.icon in iconData
+                ? (feature.icon as IconName)
+                : null
             const points = feature.points ?? []
             const hasPoints = points.length > 0
             const linkClasses = `underline underline-offset-2 wrap-anywhere ${

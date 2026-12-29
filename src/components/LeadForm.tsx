@@ -21,9 +21,14 @@ const INDUSTRIES = ['food', 'pharma', 'retail', 'logistics', 'other'] as const
 
 type Props = {
   microcopy?: string | null
+  /**
+   * The quick form at the end of pages (#111): no industry, no privacy line (the footer links the
+   * policy) and a lower message field. The contact page keeps the full form.
+   */
+  compact?: boolean
 }
 
-export const LeadForm: React.FC<Props> = ({ microcopy }) => {
+export const LeadForm: React.FC<Props> = ({ microcopy, compact = false }) => {
   const t = useTranslations('contact')
   const tIndustries = useTranslations('industries')
   const tForms = useTranslations('forms')
@@ -104,8 +109,16 @@ export const LeadForm: React.FC<Props> = ({ microcopy }) => {
     )
   }
 
+  // The rows keep the vertical gap of the form when their fields stack on a phone.
+  const rowClasses = `grid gap-x-4 sm:grid-cols-2 ${compact ? 'gap-y-3' : 'gap-y-4'}`
+
   return (
-    <form action={submit} onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form
+      action={submit}
+      onSubmit={handleSubmit}
+      className={compact ? 'space-y-3' : 'space-y-4'}
+      noValidate
+    >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="sourcePage" value={pathname} />
       {searchParams.get('tier') && (
@@ -119,7 +132,7 @@ export const LeadForm: React.FC<Props> = ({ microcopy }) => {
         </label>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={rowClasses}>
         <div>
           <label htmlFor="lead-name" className={labelClasses}>
             {t('name')} *
@@ -154,7 +167,7 @@ export const LeadForm: React.FC<Props> = ({ microcopy }) => {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={rowClasses}>
         <div>
           <label htmlFor="lead-email" className={labelClasses}>
             {t('email')} *
@@ -191,43 +204,45 @@ export const LeadForm: React.FC<Props> = ({ microcopy }) => {
         </div>
       </div>
 
-      <div>
-        <label htmlFor="lead-industry" className={labelClasses}>
-          {t('industry')}
-        </label>
-        {/* The native arrow sits on the edge and differs per browser. The own arrow keeps
-            the right inset of the field text (3.5) and stays vertically centred. */}
-        <div className="relative">
-          <select
-            id="lead-industry"
-            name="industry"
-            defaultValue=""
-            className={`${inputClasses} appearance-none pr-10`}
-          >
-            <option value="" />
-            {INDUSTRIES.map((value) => (
-              <option key={value} value={value}>
-                {tIndustries(value)}
-              </option>
-            ))}
-          </select>
-          <svg
-            data-testid="lead-industry-chevron"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-text-55"
-          >
-            <path
-              d="M4 6l4 4 4-4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+      {!compact && (
+        <div>
+          <label htmlFor="lead-industry" className={labelClasses}>
+            {t('industry')}
+          </label>
+          {/* The native arrow sits on the edge and differs per browser. The own arrow keeps
+              the right inset of the field text (3.5) and stays vertically centred. */}
+          <div className="relative">
+            <select
+              id="lead-industry"
+              name="industry"
+              defaultValue=""
+              className={`${inputClasses} appearance-none pr-10`}
+            >
+              <option value="" />
+              {INDUSTRIES.map((value) => (
+                <option key={value} value={value}>
+                  {tIndustries(value)}
+                </option>
+              ))}
+            </select>
+            <svg
+              data-testid="lead-industry-chevron"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-text-55"
+            >
+              <path
+                d="M4 6l4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
         </div>
-      </div>
+      )}
 
       <div>
         <label htmlFor="lead-message" className={labelClasses}>
@@ -237,7 +252,7 @@ export const LeadForm: React.FC<Props> = ({ microcopy }) => {
           id="lead-message"
           name="message"
           required
-          rows={4}
+          rows={compact ? 2 : 4}
           maxLength={5000}
           placeholder={t('messagePlaceholder')}
           className={`${inputClasses} h-auto! py-3`}
@@ -267,18 +282,20 @@ export const LeadForm: React.FC<Props> = ({ microcopy }) => {
         </button>
         {microcopy && <p className="text-[13px] text-text-55">{microcopy}</p>}
       </div>
-      <p className="text-[13px] text-text-55">
-        {tForms.rich('privacyNotice', {
-          link: (chunks) => (
-            <Link
-              href={privacyPath(locale)}
-              className="text-brand-fg underline hover:text-brand-fg-hover"
-            >
-              {chunks}
-            </Link>
-          ),
-        })}
-      </p>
+      {!compact && (
+        <p className="text-[13px] text-text-55">
+          {tForms.rich('privacyNotice', {
+            link: (chunks) => (
+              <Link
+                href={privacyPath(locale)}
+                className="text-brand-fg underline hover:text-brand-fg-hover"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+      )}
     </form>
   )
 }

@@ -4,9 +4,9 @@ import type { CaseStudy } from '@/payload-types'
 
 /**
  * Headline results of a case study. Shared by the listing card and the detail page.
- * On a listing card (`listing`) the results share one row in equal columns from
- * `sm` up. Long labels wrap in their column, also inside a long word, so two
- * results never drop below each other and no text is cut off.
+ * On a listing card (`listing`) the results share one row in equal columns, centred
+ * in their column (#111). Long labels wrap in their column, also inside a long word,
+ * so two results never drop below each other and no text is cut off.
  */
 export const CaseStudyMetrics: React.FC<{
   metrics: CaseStudy['metrics']
@@ -16,7 +16,7 @@ export const CaseStudyMetrics: React.FC<{
 }> = ({ metrics, size = 'default', listing = false, className = '' }) => {
   if (!metrics?.length) return null
   const layout = listing
-    ? 'flex flex-wrap gap-x-6 gap-y-4 sm:grid sm:auto-cols-fr sm:grid-flow-col'
+    ? 'grid auto-cols-fr grid-flow-col gap-x-4 text-center'
     : 'flex flex-wrap gap-x-10 gap-y-4'
   return (
     <dl className={`${layout} border-t border-border-12 pt-5 ${className}`}>
