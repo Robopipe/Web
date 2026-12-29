@@ -15,6 +15,7 @@ import { IndustryCardsComponent } from './IndustryCards/Component'
 import { IndustrySectionComponent } from './IndustrySection/Component'
 import { LogoCloudComponent } from './LogoCloud/Component'
 import { MediaBlockComponent } from './MediaBlock/Component'
+import { panelPlan } from './panelPlan'
 import { PlanComparisonComponent } from './PlanComparison/Component'
 import { PricingTableComponent } from './PricingTable/Component'
 import { ProcessStepsComponent } from './ProcessSteps/Component'
@@ -55,12 +56,15 @@ export const RenderBlocks: React.FC<{ blocks: Page['layout'] | null | undefined 
   blocks,
 }) => {
   if (!blocks?.length) return null
+  // Panel rule (issue #109 round 3): no two large panels in a row, see panelPlan.
+  const plan = panelPlan(blocks)
   return (
     <Fragment>
-      {blocks.map((block) => {
+      {blocks.map((block, i) => {
         const Component = components[block.blockType]
         if (!Component) return null
-        return <Component key={block.id ?? block.blockType} {...block} />
+        const flat = plan[i] === 'flat' ? { flat: true } : {}
+        return <Component key={block.id ?? block.blockType} {...block} {...flat} />
       })}
     </Fragment>
   )

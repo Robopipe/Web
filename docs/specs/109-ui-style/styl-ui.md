@@ -100,3 +100,24 @@ Měřeno v Chrome (Playwright, `getComputedStyle`), šířka 1440 px. Surová da
 | f6 panel | `surface-panel`, `panel-rule`, `panel-fade-left/right`, `label-tag` (blok TextMedia vedle obrázku, IndustrySection na /obory, úvodní blok Hero s rozložením vedle sebe, formulář katalogu) | radius 16 px, šedý přechod, linka pod nadpisem, štítek, rámeček s čísly a svislými linkami, odkaz v barvě značky se šipkou, fotka přechází do šedé | stín `--shadow-tile` navíc (Filip chce výrazné stíny). Snímek aplikace v okně se nepřekrývá přechodem |
 | Štítky | `Chip` = `label-tag` | šedý štítek s linkou | 12 px místo 10 px (čitelnost) |
 | Vedlejší tlačítko | obrys 1 px #dee0e3, bílé, po najetí #8f8f8f | tenká šedá linka | |
+
+## 3. kolo: pravidlo pro panely (29. 12. 2026)
+
+Filip k 2. kolu: „nelibi jak jdou dve karty za sebou v detailu oboru… navic druha karta je na sedem pozadi a vypada to divne“.
+Na detailu oboru stál pod úvodním panelem hned druhý panel („text + obrázek“) na šedém pruhu.
+
+### Pravidlo
+
+1. Velký panel (`surface-panel`, karta se stínem) leží vždy na bílém pozadí stránky. Nikdy neleží na šedém pruhu (`bg-surface-3`).
+2. Dva velké panely nikdy nejdou hned za sebou. Mezi dvěma panely stojí vždy alespoň jedna plochá sekce.
+3. Blok, který může být panelem a stojí hned za panelem, je plochý. Plochá sekce má bílé pozadí bez pruhu, nemá rámeček, stín ani šedý přechod. Mřížka zůstává: text vlevo, obrázek vpravo. Obrázek má radius 16 px. Nadpis, tenká linka pod ním, text a odkazy zůstávají.
+4. Stránka s úvodním blokem ve tvaru panelu má proto další sekci „text + obrázek“ plochou.
+5. Jde-li za sebou více bloků, které mohou být panelem, střídají se: panel, plochá, panel, plochá.
+
+### Provedení
+
+- Bloky, které mohou být panelem: úvodní blok s rozložením vedle sebe (Hero split), TextMedia s obrázkem vlevo nebo vpravo, IndustrySection a formulář katalogu.
+- `src/blocks/panelPlan.ts` projde pořadí bloků stránky a určí každému bloku `panel`, `flat` nebo nic. `RenderBlocks` předá blokům vlastnost `flat`. Úvodní blok je panel vždy.
+- Sekce TextMedia s obrázkem vedle textu a IndustrySection mají vždy bílé pozadí. Volba „Tinted“ v CMS u nich šedý pruh už nekreslí. U ostatních sekcí (TextMedia bez obrázku nebo se schématem pod textem) zůstává.
+- Bez změny schématu a obsahu v CMS, bez migrace. Test: `tests/int/panelPlan.int.spec.ts`.
+- Malé dlaždice (`surface-card`) na šedém pruhu pravidlo nemění. Nejsou to velké panely.

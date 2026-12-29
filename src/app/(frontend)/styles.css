@@ -221,6 +221,12 @@
 /*
  * Large panel after ui.com/integrations (f6): radius 16 px, a light grey gradient from the
  * left, the soft tile shadow. A picture at the inner edge fades into the grey (panel-fade).
+ *
+ * Panel rule (issue #109 round 3, Filip 29. 12.), applied in src/blocks/panelPlan.ts:
+ * - A panel always lies on the white page, never on a grey strip (bg-surface-3).
+ * - Two panels never follow each other. At least one flat section stands between them.
+ * - A block that could be a panel but follows a panel renders flat: white page, no frame,
+ *   no shadow, no gradient, the picture with radius 16 px (data-flat).
  */
 @utility surface-panel {
   border-radius: var(--radius-xl);

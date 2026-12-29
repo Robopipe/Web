@@ -46,10 +46,12 @@ export const HeroComponent: React.FC<HeroBlock> = ({
   const isIllustration = !!image && typeof image !== 'number' && image.mimeType === 'image/svg+xml'
 
   return (
-    <section className={centered ? 'bg-surface-page' : 'bg-surface-page pt-8 pb-4 lg:pt-10'}>
+    <section className={centered ? 'bg-surface-page' : 'bg-surface-page pt-8 pb-12 lg:pt-10'}>
       {/*
         The split hero is a large panel after ui.com/integrations (f6, issue #109 round 2):
         grey gradient, radius 16 px, soft shadow, a thin rule under the heading.
+        48 px of white below the panel (round 3): the gap to the next section matches the gap
+        between other sections, and no grey strip touches the panel.
       */}
       <div
         className={
