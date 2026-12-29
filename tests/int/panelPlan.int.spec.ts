@@ -26,12 +26,12 @@ describe('panel plan', () => {
     expect(panelPlan([hero('centered'), textMedia('left')])).toEqual([null, 'panel'])
   })
 
-  it('alternates panels and flat sections in a run', () => {
+  it('keeps every industry section of the overview flat', () => {
     expect(panelPlan([hero('centered'), industry(), industry(), industry(), industry()])).toEqual([
       null,
-      'panel',
       'flat',
-      'panel',
+      'flat',
+      'flat',
       'flat',
     ])
   })

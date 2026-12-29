@@ -12,6 +12,8 @@ type LayoutBlock = NonNullable<Page['layout']>[number]
  * 3. A flat section has a white background without a strip, no frame, no shadow and no grey
  *    gradient. It keeps the heading, the thin rule, the text, the links and the grid.
  *
+ * 4. The industry sections of the overview page (/obory) are always flat.
+ *
  * So after a split hero (a panel), the next text + picture section is flat. In a run of such
  * sections the panels alternate with flat sections: panel, flat, panel, flat.
  * The rule runs on the block order only. The CMS schema and content stay the same.
@@ -44,6 +46,11 @@ export const panelPlan = (blocks: LayoutBlock[]): Array<'panel' | 'flat' | null>
     if (!canBePanel(block)) {
       previousPanel = false
       return null
+    }
+    // The industry sections of the overview page are always flat (Filip 29. 12.): all look the same.
+    if (block.blockType === 'industrySection') {
+      previousPanel = false
+      return 'flat'
     }
     // A split hero is the first block of a page: it always stays a panel.
     const panel = block.blockType === 'hero' || !previousPanel
